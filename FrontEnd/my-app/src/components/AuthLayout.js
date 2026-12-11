@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import logo from '../bgImgs/Green_Acre.png';
-import loginBg from '../bgImgs/LoginBg.jpg';
-import registerBg from '../bgImgs/rebg.jpeg';
+import Logo from './Logo';
+import loginBg from '../assets/art/auth-dawn.svg';
+import registerBg from '../assets/art/auth-hills.svg';
 import '../styles/pages/auth.css';
 
 const POINTS = [
@@ -18,8 +18,8 @@ export default function AuthLayout({ title, subtitle, image = 'login', children,
         <div className="ga-auth">
             <aside className="ga-auth__aside" style={{ backgroundImage: `url(${photo})` }}>
                 <div className="ga-auth__aside-inner">
-                    <Link to="/" className="ga-auth__brand">
-                        <img src={logo} alt="GreenAcre home" />
+                    <Link to="/" className="ga-auth__brand" aria-label="GreenAcre home">
+                        <Logo tone="light" />
                     </Link>
                     <p className="ga-auth__headline">Find Land. Grow Opportunities.</p>
                     <ul className="ga-auth__points">

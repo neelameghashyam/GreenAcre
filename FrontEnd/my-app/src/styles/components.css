@@ -587,3 +587,15 @@ button.ga-stepper__btn:focus-visible .ga-stepper__num { box-shadow: var(--focus-
 .ga-sub-modal__later { color: rgba(255, 255, 255, 0.85); }
 .ga-sub-modal__later:hover { color: #fff; }
 .ga-sub-modal__note { margin: var(--sp-4) 0 0; font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.7); }
+
+/* ---------- Logo ---------- */
+.ga-logo { display: inline-flex; align-items: center; gap: 0.55rem; line-height: 1; }
+.ga-logo__mark { width: 36px; height: 36px; display: block; flex-shrink: 0; }
+.ga-logo__word { font-family: var(--ga-font-heading); font-weight: 800; font-size: 1.3rem; letter-spacing: -0.02em; color: var(--ga-forest); }
+.ga-logo__word span { color: var(--ga-leaf); }
+.ga-logo--light .ga-logo__word { color: #fff; }
+.ga-logo--light .ga-logo__word span { color: var(--ga-gold); }
+.ga-logo--sm .ga-logo__mark { width: 28px; height: 28px; }
+.ga-logo--sm .ga-logo__word { font-size: 1.05rem; }
+.ga-logo--lg .ga-logo__mark { width: 48px; height: 48px; }
+.ga-logo--lg .ga-logo__word { font-size: 1.7rem; }

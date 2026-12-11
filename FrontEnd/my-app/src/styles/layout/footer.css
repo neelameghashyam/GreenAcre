@@ -15,13 +15,7 @@
   grid-template-columns: 1.6fr repeat(3, 1fr) 1.4fr;
   padding-bottom: var(--sp-12);
 }
-.ga-footer__logo {
-  display: inline-block;
-  background: #fff;
-  border-radius: var(--r-md);
-  padding: var(--sp-2) var(--sp-3);
-}
-.ga-footer__logo img { height: 34px; width: auto; display: block; }
+.ga-footer__logo { display: inline-block; text-decoration: none; }
 .ga-footer__tagline {
   font-family: var(--ga-font-heading);
   font-weight: 700;

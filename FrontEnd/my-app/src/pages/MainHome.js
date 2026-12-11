@@ -6,13 +6,13 @@ import { PROPERTY_TYPES } from '../utils/labels';
 import { auctionStatus, formatDate, readingTime } from '../utils/format';
 import fileUrl from '../utils/fileUrl';
 import { AuctionCard, CardGridSkeleton, PropertyCard } from '../components/ui';
-import heroImg from '../bgImgs/homebg.jpg';
-import farmLandImg from '../bgImgs/circleLand.jpeg';
-import dairyImg from '../bgImgs/Isolatedfarm.jpeg';
-import poultryImg from '../bgImgs/poultry farm.jpeg';
-import agriIndustrialImg from '../bgImgs/Adv Agri.jpeg';
-import otherImg from '../bgImgs/Cheap Land.jpeg';
-import ctaImg from '../bgImgs/growthAg.jpeg';
+import heroImg from '../assets/art/hero-fields.svg';
+import farmLandImg from '../assets/art/cat-farmland.svg';
+import dairyImg from '../assets/art/cat-dairy.svg';
+import poultryImg from '../assets/art/cat-poultry.svg';
+import agriIndustrialImg from '../assets/art/cat-agri-industrial.svg';
+import otherImg from '../assets/art/cat-other.svg';
+import ctaImg from '../assets/art/growth.svg';
 import '../styles/pages/landing.css';
 
 const CATEGORY_IMAGES = {

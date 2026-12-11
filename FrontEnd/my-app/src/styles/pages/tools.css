@@ -117,7 +117,6 @@
     font-weight: 700;
     font-size: var(--fs-lg);
 }
-.page-receipt .tl-preview__band img { height: 28px; background: #fff; border-radius: 4px; padding: 2px 6px; }
 .page-receipt .tl-preview__body { padding: var(--sp-5); }
 .page-receipt .tl-preview__body p { line-height: 1.6; }
 .page-receipt .tl-preview__table { margin: 0; border: 1px solid var(--ga-border); border-radius: var(--r-sm); }

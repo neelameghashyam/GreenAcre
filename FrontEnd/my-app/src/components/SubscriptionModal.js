@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import axios from '../config/axios';
 import { toast } from 'react-toastify';
-import subscriptionVideo from '../bgImgs/subscription.mp4';
+import auctionArt from '../assets/art/auction.svg';
 
 // Starts Stripe checkout. Price and user are decided by the server.
 export async function startSubscription() {
@@ -32,9 +32,7 @@ export default function SubscriptionModal({ show, onHide }) {
         <Modal show={show} onHide={busy ? () => {} : onHide} centered contentClassName="ga-sub-modal" aria-labelledby="ga-sub-title">
             <Modal.Header closeButton={!busy} closeVariant="white" className="border-0 pb-0" />
             <Modal.Body className="pt-0">
-                <video className="ga-sub-modal__video" autoPlay muted loop playsInline aria-hidden="true">
-                    <source src={subscriptionVideo} type="video/mp4" />
-                </video>
+                <img src={auctionArt} alt="" className="ga-sub-modal__video" />
                 <h2 id="ga-sub-title" className="ga-sub-modal__title">
                     Subscribe to bid
                 </h2>
