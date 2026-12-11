@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import mapPin from '../../assets/art/map-pin.svg';
 import axios from '../../config/axios';
 import fileUrl from '../../utils/fileUrl';
 import { OWNERSHIP, PURPOSES, UNITS } from '../../utils/labels';
@@ -12,10 +11,10 @@ import { Avatar, EmptyState, ErrorState, Modal, PropertyCard, Skeleton, StatusBa
 import '../../styles/pages/property-details.css';
 
 const icon = new L.Icon({
-    iconUrl: mapPin,
-    iconSize: [30, 40],
-    iconAnchor: [15, 40],
-    popupAnchor: [0, -40],
+    iconUrl: require('../../bgImgs/iconLoc.png'),
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
 });
 
 // mapLocation is stored as ["lat,lng"]. Returns null unless both are valid, non-zero numbers.

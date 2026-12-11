@@ -5,7 +5,7 @@ import Nav from 'react-bootstrap/Nav';
 import NavDropdown from 'react-bootstrap/NavDropdown';
 import Offcanvas from 'react-bootstrap/Offcanvas';
 import AuthContext from '../context/AuthContext';
-import Logo from './Logo';
+import logo from '../bgImgs/Green_Acre.png';
 import { Avatar, StatusBadge } from './ui';
 import '../styles/layout/navbar.css';
 
@@ -52,8 +52,8 @@ const Navbar = () => {
             as="header"
         >
             <div className="ga-container ga-nav__inner">
-                <BsNavbar.Brand as={Link} to="/" className="ga-nav__brand" aria-label="GreenAcre home">
-                    <Logo />
+                <BsNavbar.Brand as={Link} to="/" className="ga-nav__brand">
+                    <img src={logo} alt="GreenAcre home" />
                 </BsNavbar.Brand>
 
                 <BsNavbar.Toggle aria-controls="ga-nav-menu" className="ga-nav__toggle">
@@ -64,7 +64,7 @@ const Navbar = () => {
                 <BsNavbar.Offcanvas id="ga-nav-menu" aria-labelledby="ga-nav-menu-title" placement="end" className="ga-nav__panel">
                     <Offcanvas.Header closeButton>
                         <Offcanvas.Title id="ga-nav-menu-title" as="div" className="ga-nav__panel-title">
-                            <Logo size="sm" />
+                            <img src={logo} alt="GreenAcre" />
                         </Offcanvas.Title>
                     </Offcanvas.Header>
                     <Offcanvas.Body className="ga-nav__body">

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import heroImg from '../assets/art/hero-fields.svg';
+import heroImg from '../bgImgs/growthAg.jpeg';
 import '../styles/pages/static.css';
 
 const OFFERS = [

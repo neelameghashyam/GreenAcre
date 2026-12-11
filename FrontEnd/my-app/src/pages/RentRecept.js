@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Page, Text, View, Document, StyleSheet, PDFDownloadLink, Svg, Rect, Circle, Path } from '@react-pdf/renderer';
-import Logo from '../components/Logo';
+import { Page, Text, View, Document, StyleSheet, PDFDownloadLink, Image } from '@react-pdf/renderer';
+import logo from '../bgImgs/Green_Acre.png';
 import { PageHeader } from '../components/ui';
 import '../styles/pages/tools.css';
 
@@ -10,9 +10,8 @@ const FOREST = '#173f2a';
 const styles = StyleSheet.create({
   page: { padding: 0, fontSize: 11, fontFamily: 'Helvetica', backgroundColor: '#fff', color: '#1c2a21' },
   band: { backgroundColor: FOREST, paddingVertical: 18, paddingHorizontal: 40, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brand: { flexDirection: 'row', alignItems: 'center' },
-  brandText: { color: '#fff', fontSize: 16, fontFamily: 'Helvetica-Bold', marginLeft: 8 },
-  brandAcre: { color: '#e7be69' },
+  logoBox: { backgroundColor: '#fff', borderRadius: 4, padding: 4 },
+  logo: { width: 96, height: 28, objectFit: 'contain' },
   bandTitle: { color: '#fff', fontSize: 20, fontFamily: 'Helvetica-Bold' },
   body: { paddingHorizontal: 40, paddingTop: 28 },
   intro: { fontSize: 11, lineHeight: 1.6, marginBottom: 18 },
@@ -37,26 +36,13 @@ const FIELDS = [
   ['endDate', 'Receipt End Date'],
 ];
 
-// Logo mark drawn with react-pdf primitives (the PDF renderer can't embed SVG files).
-const PdfMark = () => (
-  <Svg viewBox="0 0 64 64" style={{ width: 26, height: 26 }}>
-    <Rect x="0" y="0" width="64" height="64" rx="16" fill="#214e34" />
-    <Circle cx="44" cy="20" r="8" fill="#e7be69" />
-    <Path d="M6 46c12-9 40-9 52 0v4a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="#367a4c" />
-    <Path d="M20 42c0-13 9-21 22-21-1 13-9 21-22 21z" fill="#a9cc8a" />
-  </Svg>
-);
-
 // PDF Document component
 const RentReceiptDocument = ({ receiptData }) => (
   <Document>
     <Page size="A4" style={styles.page}>
       <View style={styles.band}>
-        <View style={styles.brand}>
-          <PdfMark />
-          <Text style={styles.brandText}>
-            Green<Text style={styles.brandAcre}>Acre</Text>
-          </Text>
+        <View style={styles.logoBox}>
+          <Image src={logo} style={styles.logo} />
         </View>
         <Text style={styles.bandTitle}>Rent Receipt</Text>
       </View>
@@ -173,7 +159,7 @@ export default function RentReceipt() {
         <aside className="tl-preview" aria-label="Receipt preview">
           <div className="tl-preview__paper">
             <div className="tl-preview__band">
-              <Logo tone="light" size="sm" />
+              <img src={logo} alt="GreenAcre" />
               <span>Rent Receipt</span>
             </div>
             <div className="tl-preview__body">

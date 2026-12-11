@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import Logo from './Logo';
+import logo from '../bgImgs/Green_Acre.png';
 import '../styles/layout/footer.css';
 
 const COLUMNS = [
@@ -41,7 +41,7 @@ function Footer() {
                 <div className="ga-footer__grid">
                     <div className="ga-footer__brand">
                         <Link to="/" className="ga-footer__logo" aria-label="GreenAcre home">
-                            <Logo tone="light" />
+                            <img src={logo} alt="" />
                         </Link>
                         <p className="ga-footer__tagline">Find Land. Grow Opportunities.</p>
                         <p className="ga-footer__about">
