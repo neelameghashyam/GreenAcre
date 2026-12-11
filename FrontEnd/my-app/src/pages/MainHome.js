@@ -21,7 +21,6 @@ const MainHome = () => {
           backgroundImage: `url(${homebg})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          backgroundAttachment: 'relative', // Ensure background remains fixed
           height: '100vh',
         }}
       >
@@ -40,7 +39,7 @@ const MainHome = () => {
 
         {/* Content on top of the overlay */}
         <div className="overlay d-flex align-items-center justify-content-center" style={{ position: 'relative', zIndex: 2 }}>
-          <div className="text-center text-white">
+          <div className="text-center text-white px-3">
             <br /><br /><br /><br />
             <h1 className="display-3" style={{ paddingTop: '40px' }}>
               <b> Find the Perfect Agricultural, Estate, and Agri-Industrial Lands with Ease</b>

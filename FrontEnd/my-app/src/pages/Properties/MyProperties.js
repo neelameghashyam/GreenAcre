@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import axios from '../../config/axios';
 import { useFormik } from "formik";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
 import StatesAndDistricts from "../../StatesAndDistricts.json";
 import fileUrl from '../../utils/fileUrl';
 
@@ -10,7 +9,6 @@ export default function MyProperties() {
     const [posts, setPosts] = useState([]);
     const [editMode, setEditMode] = useState(null);
     const [selectedFile, setSelectedFile] = useState(null);
-    const navigate = useNavigate();
     
     const initialValues = {
         type: "",

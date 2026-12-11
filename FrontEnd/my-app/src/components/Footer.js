@@ -83,7 +83,7 @@ function Footer() {
 
       {/* Footer Bottom */}
       <div className="text-center py-3 bg-dark text-white">
-        <p className="mb-0">© 2024 Green Acre. All rights reserved.</p>
+        <p className="mb-0">© {new Date().getFullYear()} Green Acre. All rights reserved.</p>
       </div>
     </footer>
   );

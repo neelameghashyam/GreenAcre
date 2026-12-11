@@ -11,8 +11,18 @@ html, body {
   font-family: Arial, sans-serif;
   background-color: #f4f4f4;
   color: #333;
-  height: 100%;
   width: 100%;
+}
+
+/* html is exactly the viewport; body is at least that tall and grows with the
+   page. (A fixed body height stopped the white background after one screen,
+   leaving a grey band behind long pages and a grey strip under short ones.) */
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
 }
 
 .app {
