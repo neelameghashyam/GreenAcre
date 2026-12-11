@@ -26,13 +26,9 @@
     align-items: center;
     gap: var(--sp-4);
 }
-.ga-auth__brand img {
-    height: 40px;
-    width: auto;
-    display: block;
-    background: #fff;
-    border-radius: var(--r-sm);
-    padding: 4px 8px;
+.ga-auth__brand { text-decoration: none; display: inline-flex; }
+@media (max-width: 991.98px) {
+    .ga-auth__brand .ga-logo__word { display: none; }
 }
 .ga-auth__headline {
     margin: 0;
@@ -170,7 +166,8 @@
         padding: var(--sp-16) var(--sp-12);
         max-width: 560px;
     }
-    .ga-auth__brand img { height: 52px; }
+    .ga-auth__brand .ga-logo__mark { width: 48px; height: 48px; }
+    .ga-auth__brand .ga-logo__word { font-size: 1.7rem; }
     .ga-auth__headline { font-size: var(--fs-4xl); line-height: 1.15; }
     .ga-auth__points {
         display: grid;

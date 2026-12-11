@@ -5,7 +5,7 @@ import StatesAndDistricts from '../../StatesAndDistricts.json';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import iconLoc from '../../bgImgs/iconLoc.png';
+import iconLoc from '../../assets/art/map-pin.svg';
 import debounce from 'lodash.debounce';
 import { OWNERSHIP, PROPERTY_TYPES, PURPOSES, UNITS } from '../../utils/labels';
 import { formatArea, formatINR } from '../../utils/format';
@@ -48,9 +48,9 @@ const STEP_TITLES = [
 
 const customIcon = new L.Icon({
     iconUrl: iconLoc,
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -32],
+    iconSize: [30, 40],
+    iconAnchor: [15, 40],
+    popupAnchor: [0, -40],
 });
 
 const ZoomToMarker = ({ position }) => {

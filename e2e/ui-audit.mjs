@@ -31,7 +31,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const MAIL = path.join(OUT, 'ui-mails.jsonl'); fs.writeFileSync(MAIL, '');
 const CTRL = path.join(OUT, 'ui-stripe.txt'); fs.writeFileSync(CTRL, 'paid');
 // A real photo from the app, so cards look like production
-const IMG = path.resolve(HERE, '../FrontEnd/my-app/src/bgImgs/circleLand.jpeg');
+const IMG = path.resolve(HERE, 'fixtures/sample-farm.png'); // rendered from the app's own farm-land art
 
 const mongo = await MongoMemoryServer.create();
 const uri = mongo.getUri('greenacre-ui');
@@ -75,7 +75,7 @@ tokens = { ...tokens, moderator: await tokenOf('moderator'), user: await tokenOf
 const withImage = (fields) => {
   const f = new FormData();
   Object.entries(fields).forEach(([k, v]) => f.append(k, v));
-  f.append('file', new Blob([fs.readFileSync(IMG)], { type: 'image/jpeg' }), 'photo.jpg');
+  f.append('file', new Blob([fs.readFileSync(IMG)], { type: 'image/png' }), 'photo.png');
   return f;
 };
 const props = [];
