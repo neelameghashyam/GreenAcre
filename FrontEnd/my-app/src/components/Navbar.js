@@ -1,170 +1,208 @@
-import React, { useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { useContext, useEffect, useState } from 'react';
+import { NavLink, Link, useLocation } from 'react-router-dom';
+import BsNavbar from 'react-bootstrap/Navbar';
+import Nav from 'react-bootstrap/Nav';
+import NavDropdown from 'react-bootstrap/NavDropdown';
+import Offcanvas from 'react-bootstrap/Offcanvas';
 import AuthContext from '../context/AuthContext';
-import logo from '../bgImgs/Green_Acre.png'; // Adjust the path as needed
-import accountIcon from '../bgImgs/account.png'; // Import the account icon
-import 'bootstrap/dist/css/bootstrap.min.css';
-import '../css/Navbar.css'; // Import custom CSS for additional styles
+import logo from '../bgImgs/Green_Acre.png';
+import { Avatar, StatusBadge } from './ui';
+import '../styles/layout/navbar.css';
+
+// Staff links shown in the account menu. Same role rules as the routes in App.js.
+const STAFF_LINKS = [
+    { to: '/all-properties', label: 'All properties', icon: 'fa-solid fa-map-location-dot' },
+    { to: '/all-auctions', label: 'All auctions', icon: 'fa-solid fa-gavel' },
+    { to: '/results-calculation-auctions', label: 'Auction results', icon: 'fa-solid fa-trophy' },
+    { to: '/list-users', label: 'Users', icon: 'fa-solid fa-users', adminOnly: true },
+    { to: '/article', label: 'New article', icon: 'fa-solid fa-pen-nib' },
+];
+
+const isUnder = (pathname, paths) => paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 const Navbar = () => {
-  const { state, handleLogout } = useContext(AuthContext);
+    const { state, handleLogout } = useContext(AuthContext);
+    const { pathname } = useLocation();
+    const [expanded, setExpanded] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
 
-  const logout = () => {
-    handleLogout();
-  };
+    const user = state.user;
+    const role = user?.role;
+    const isStaff = role === 'admin' || role === 'moderator';
 
-  return (
-    <nav className="navbar navbar-expand-lg navbar-light bg-white shadow thin-navbar">
-      <div className="container">
-        <Link className="navbar-brand" to="/">
-          <img src={logo} alt="Green Acre" style={{ height: '60px' }} />
-        </Link>
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span className="navbar-toggler-icon"></span>
-        </button>
-        <div className="collapse navbar-collapse" id="navbarNav">
-          <ul className="navbar-nav ms-auto">
-            <li className="nav-item dropdown">
-              <button 
-                className="nav-link dropdown-toggle post-property-btn btn" 
-                id="postPropertyDropdown" 
-                type="button" 
-                data-bs-toggle="dropdown" 
-                aria-expanded="false"
-              >
-                Post Property
-              </button>
-              <ul className="dropdown-menu" aria-labelledby="postPropertyDropdown">
-                <li>
-                  <Link className="dropdown-item" to="/property">Create Property</Link>
-                </li>
-                <li>
-                  <Link className="dropdown-item" to="/auction">Create Auction</Link>
-                </li>
-              </ul>
-            </li>
+    // Close the mobile menu after navigating.
+    useEffect(() => setExpanded(false), [pathname]);
 
-            <li className="nav-item dropdown">
-              <button 
-                className="nav-link dropdown-toggle btn" 
-                id="auctionDropdown" 
-                type="button" 
-                data-bs-toggle="dropdown" 
-                aria-expanded="false"
-              >
-                Properties
-              </button>
-              <ul className="dropdown-menu" aria-labelledby="auctionDropdown">
-                <li>
-                  <Link className="dropdown-item" to="/home">Properties</Link>
-                </li>
-                <li>
-                  <Link className="dropdown-item" to="/auctions">Auctions</Link>
-                </li>
-                {/* Results show winners' names, so this page is for logged-in users only */}
-                {state.isLoggedIn && (
-                  <li>
-                    <Link className="dropdown-item" to="/completed-auctions">Completed Auctions</Link>
-                  </li>
-                )}
-              </ul>
-            </li>
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 4);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
-            {/* Check if user exists and has a role */}
-            {(state.user && (state.user.role === 'admin' || state.user.role === 'moderator')) && (
-              <li className="nav-item dropdown">
-                <button 
-                  className="nav-link dropdown-toggle btn" 
-                  id="articleDropdown" 
-                  type="button" 
-                  data-bs-toggle="dropdown" 
-                  aria-expanded="false"
-                >
-                  Articles
-                </button>
-                <ul className="dropdown-menu" aria-labelledby="articleDropdown">
-                  <li>
-                    <Link className="dropdown-item" to="/article">Create Article</Link>
-                  </li>
-                  <li>
-                    <Link className="dropdown-item" to="/articles">All Articles</Link>
-                  </li>
-                </ul>
-              </li>
-            )}
+    const dropdownClass = (paths) => `ga-nav__dropdown${isUnder(pathname, paths) ? ' is-active' : ''}`;
 
-            {state.isLoggedIn ? (
-              <>
-                {state.user && state.user.role === 'admin' && (
-                  <>
-                  <li className="nav-item">
-                    <Link className="nav-link" to="/admin-dashboard">Admin Dashboard</Link>
-                  </li>
-                  <li className="nav-item">
-                  <button className="btn btn-danger" onClick={logout}>Logout</button>
-                </li>
-                </>
-                )}
-                {state.user && state.user.role === 'moderator' && (
-                  <>
-                  <li className="nav-item">
-                    <Link className="nav-link" to="/moderator-dashboard">Moderator Dashboard</Link>
-                  </li>
-                  <li className="nav-item">
-                  <button className="btn btn-danger" onClick={logout}>Logout</button>
-                </li>
-                </>
-                )}
-                {state.user && state.user.role === 'user'&&(
-                    <li className="nav-item dropdown">
-                    <button 
-                      className="nav-link dropdown-toggle btn account-btn" 
-                      id="accountDropdown" 
-                      type="button" 
-                      data-bs-toggle="dropdown" 
-                      aria-expanded="false"
-                    >
-                      <div className="avatar-container">
-                        <img src={accountIcon} alt="Account" style={{ height: '30px', width: '30px' }} /> {/* Account Icon */}
-                      </div>
-                    </button>
-                    <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
-                      <li>
-                        <Link className="dropdown-item" to="/profile">Profile</Link>
-                      </li>
-                      <li>
-                        <Link className="dropdown-item" to="/my-properties">My Properties</Link>
-                      </li>
-                      <li>
-                        <Link className="dropdown-item" to="/my-auctions">My Auctions</Link>
-                      </li>
-                      <li><hr className="dropdown-divider" /></li>
-                      <li>
-                        <button className="dropdown-item text-danger" onClick={logout}>Logout</button>
-                      </li>
-                    </ul>
-                  </li>
-                )}
-               
-              </>
-            ) : (
-              <>
-                <li className="nav-item">
-                  <Link className="btn btn-outline-primary me-2" to="/login">Login</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="btn btn-outline-primary" to="/register">Register</Link>
-                </li>
-              </>
-            )}
+    return (
+        <BsNavbar
+            expand="lg"
+            sticky="top"
+            expanded={expanded}
+            onToggle={setExpanded}
+            className={`ga-nav${scrolled ? ' is-scrolled' : ''}`}
+            as="header"
+        >
+            <div className="ga-container ga-nav__inner">
+                <BsNavbar.Brand as={Link} to="/" className="ga-nav__brand">
+                    <img src={logo} alt="GreenAcre home" />
+                </BsNavbar.Brand>
 
-            
-          
-          </ul>
-        </div>
-      </div>
-    </nav>
-  );
+                <BsNavbar.Toggle aria-controls="ga-nav-menu" className="ga-nav__toggle">
+                    <i className="fa-solid fa-bars" aria-hidden="true" />
+                    <span className="ga-visually-hidden">Open menu</span>
+                </BsNavbar.Toggle>
+
+                <BsNavbar.Offcanvas id="ga-nav-menu" aria-labelledby="ga-nav-menu-title" placement="end" className="ga-nav__panel">
+                    <Offcanvas.Header closeButton>
+                        <Offcanvas.Title id="ga-nav-menu-title" as="div" className="ga-nav__panel-title">
+                            <img src={logo} alt="GreenAcre" />
+                        </Offcanvas.Title>
+                    </Offcanvas.Header>
+                    <Offcanvas.Body className="ga-nav__body">
+                        <Nav as="nav" aria-label="Main" className="ga-nav__primary">
+                            <NavDropdown
+                                title="Properties"
+                                id="propertiesDropdown"
+                                renderMenuOnMount
+                                className={dropdownClass(['/home', '/property', '/area-converter', '/rent-receipt'])}
+                            >
+                                <NavDropdown.Item as={NavLink} to="/home">
+                                    <i className="fa-solid fa-magnifying-glass" aria-hidden="true" /> Browse properties
+                                </NavDropdown.Item>
+                                <NavDropdown.Item as={NavLink} to="/area-converter">
+                                    <i className="fa-solid fa-ruler-combined" aria-hidden="true" /> Area converter
+                                </NavDropdown.Item>
+                                <NavDropdown.Item as={NavLink} to="/rent-receipt">
+                                    <i className="fa-solid fa-file-invoice" aria-hidden="true" /> Rent receipt
+                                </NavDropdown.Item>
+                            </NavDropdown>
+
+                            <NavDropdown
+                                title="Auctions"
+                                id="auctionDropdown"
+                                renderMenuOnMount
+                                className={dropdownClass(['/auctions', '/auction', '/completed-auctions', '/my-auctions'])}
+                            >
+                                <NavDropdown.Item as={NavLink} to="/auctions">
+                                    <i className="fa-solid fa-gavel" aria-hidden="true" /> Live auctions
+                                </NavDropdown.Item>
+                                {/* Results show winners' names, so this page is for logged-in users only */}
+                                {state.isLoggedIn && (
+                                    <NavDropdown.Item as={NavLink} to="/completed-auctions">
+                                        <i className="fa-solid fa-trophy" aria-hidden="true" /> Completed auctions
+                                    </NavDropdown.Item>
+                                )}
+                            </NavDropdown>
+
+                            <Nav.Link as={NavLink} to="/articles" className="ga-nav__link">
+                                Articles
+                            </Nav.Link>
+                        </Nav>
+
+                        <Nav className="ga-nav__secondary">
+                            {role === 'admin' && (
+                                <Nav.Link as={NavLink} to="/admin-dashboard" className="ga-nav__dashboard">
+                                    <i className="fa-solid fa-gauge-high" aria-hidden="true" /> Admin Dashboard
+                                </Nav.Link>
+                            )}
+                            {role === 'moderator' && (
+                                <Nav.Link as={NavLink} to="/moderator-dashboard" className="ga-nav__dashboard">
+                                    <i className="fa-solid fa-gauge-high" aria-hidden="true" /> Moderator Dashboard
+                                </Nav.Link>
+                            )}
+
+                            <NavDropdown
+                                title={
+                                    <>
+                                        <i className="fa-solid fa-plus" aria-hidden="true" /> Post Property
+                                    </>
+                                }
+                                id="postPropertyDropdown"
+                                renderMenuOnMount
+                                align="end"
+                                className="ga-nav__post"
+                            >
+                                <NavDropdown.Item as={NavLink} to="/property">
+                                    <i className="fa-solid fa-house-chimney" aria-hidden="true" /> Create Property
+                                </NavDropdown.Item>
+                                <NavDropdown.Item as={NavLink} to="/auction">
+                                    <i className="fa-solid fa-gavel" aria-hidden="true" /> Create Auction
+                                </NavDropdown.Item>
+                            </NavDropdown>
+
+                            {state.isLoggedIn ? (
+                                <NavDropdown
+                                    title={
+                                        <>
+                                            <Avatar name={user?.name || user?.email || ''} size={36} />
+                                            <span className="ga-nav__account-name">{user?.name || 'Account'}</span>
+                                        </>
+                                    }
+                                    id="accountDropdown"
+                                    renderMenuOnMount
+                                    align="end"
+                                    className="ga-nav__account"
+                                >
+                                    {user && (
+                                        <div className="ga-nav__account-head">
+                                            <Avatar name={user.name || user.email} size={40} />
+                                            <div className="ga-nav__account-meta">
+                                                <strong>{user.name}</strong>
+                                                <span>{user.email}</span>
+                                                <StatusBadge status={user.role} />
+                                            </div>
+                                        </div>
+                                    )}
+                                    <NavDropdown.Item as={NavLink} to="/profile">
+                                        <i className="fa-regular fa-user" aria-hidden="true" /> Profile
+                                    </NavDropdown.Item>
+                                    <NavDropdown.Item as={NavLink} to="/my-properties">
+                                        <i className="fa-solid fa-house" aria-hidden="true" /> My Properties
+                                    </NavDropdown.Item>
+                                    <NavDropdown.Item as={NavLink} to="/my-auctions">
+                                        <i className="fa-solid fa-gavel" aria-hidden="true" /> My Auctions
+                                    </NavDropdown.Item>
+                                    {isStaff && (
+                                        <>
+                                            <NavDropdown.Divider />
+                                            <NavDropdown.Header>{role === 'admin' ? 'Administration' : 'Moderation'}</NavDropdown.Header>
+                                            {STAFF_LINKS.filter((l) => !l.adminOnly || role === 'admin').map((l) => (
+                                                <NavDropdown.Item key={l.to} as={NavLink} to={l.to}>
+                                                    <i className={l.icon} aria-hidden="true" /> {l.label}
+                                                </NavDropdown.Item>
+                                            ))}
+                                        </>
+                                    )}
+                                    <NavDropdown.Divider />
+                                    <NavDropdown.Item as="button" onClick={handleLogout} className="ga-nav__logout">
+                                        <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" /> Logout
+                                    </NavDropdown.Item>
+                                </NavDropdown>
+                            ) : (
+                                <div className="ga-nav__auth">
+                                    <Link className="btn btn-link ga-nav__login" to="/login">
+                                        Login
+                                    </Link>
+                                    <Link className="btn btn-outline-primary" to="/register">
+                                        Register
+                                    </Link>
+                                </div>
+                            )}
+                        </Nav>
+                    </Offcanvas.Body>
+                </BsNavbar.Offcanvas>
+            </div>
+        </BsNavbar>
+    );
 };
 
 export default Navbar;
