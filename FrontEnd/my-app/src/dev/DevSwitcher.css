@@ -1,0 +1,215 @@
+/* Dev-only user switcher. Everything is scoped under .dev-switcher because
+   CRA bundles CSS globally. */
+.dev-switcher {
+  --dev-bg: #0d1b2a;
+  --dev-bg-2: #13263a;
+  --dev-line: #24405c;
+  --dev-text: #e6eef7;
+  --dev-muted: #8aa1b8;
+  --dev-accent: #3fb6ff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.dev-switcher .dev-tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border: 1px solid var(--dev-accent);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
+  background: var(--dev-bg);
+  color: var(--dev-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+}
+.dev-switcher .dev-tab span { writing-mode: horizontal-tb; font-size: 18px; line-height: 1; }
+
+.dev-switcher .dev-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, .25);
+}
+
+.dev-switcher .dev-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2001;
+  width: min(380px, 100vw);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 16px;
+  background: var(--dev-bg);
+  color: var(--dev-text);
+  box-shadow: -6px 0 24px rgba(0, 0, 0, .35);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform .2s ease, visibility .2s;
+}
+.dev-switcher .dev-panel.open { transform: none; visibility: visible; }
+
+.dev-switcher .dev-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.dev-switcher .dev-header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--dev-accent);
+}
+.dev-switcher .dev-close { background: none; border: none; color: var(--dev-muted); font-size: 24px; line-height: 1; cursor: pointer; }
+.dev-switcher .dev-close:hover { color: var(--dev-text); }
+
+.dev-switcher .dev-whoami {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--dev-line);
+  border-radius: 6px;
+  background: var(--dev-bg-2);
+  font-size: 12px;
+  color: var(--dev-muted);
+  overflow-wrap: anywhere;
+}
+.dev-switcher .dev-whoami span { flex: 1 1 auto; min-width: 0; }
+.dev-switcher .dev-whoami b { color: var(--dev-text); }
+.dev-switcher .dev-whoami button,
+.dev-switcher .dev-actions button {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--dev-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dev-text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.dev-switcher .dev-whoami button:hover,
+.dev-switcher .dev-actions button:hover:not(:disabled) { border-color: var(--dev-accent); }
+.dev-switcher .dev-actions button:disabled { opacity: .4; cursor: default; }
+
+.dev-switcher .dev-tabs, .dev-switcher .dev-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dev-switcher .dev-chip {
+  padding: 2px 10px;
+  border: 1px solid var(--dev-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dev-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.dev-switcher .dev-chip span { color: var(--dev-muted); margin-left: 2px; }
+.dev-switcher .dev-chip:hover { border-color: var(--dev-accent); }
+.dev-switcher .dev-chip.active { background: var(--dev-accent); border-color: var(--dev-accent); color: #04121f; font-weight: 600; }
+.dev-switcher .dev-chip.active span { color: #04121f; }
+
+.dev-switcher .dev-search {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--dev-line);
+  border-radius: 4px;
+  background: var(--dev-bg-2);
+  color: var(--dev-text);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+}
+.dev-switcher .dev-search::placeholder { color: var(--dev-muted); }
+.dev-switcher .dev-search:focus { outline: none; border-color: var(--dev-accent); }
+
+.dev-switcher .dev-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--dev-muted);
+}
+.dev-switcher .dev-actions { display: flex; gap: 6px; letter-spacing: 0; text-transform: none; }
+.dev-switcher .dev-loading { font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+.dev-switcher .dev-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--dev-line);
+  border-radius: 4px;
+}
+
+.dev-switcher .dev-user-row {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid var(--dev-line);
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--dev-text);
+  text-align: left;
+  cursor: pointer;
+}
+.dev-switcher .dev-user-row:hover { background: var(--dev-bg-2); }
+.dev-switcher .dev-user-row.is-current { border-left-color: var(--dev-accent); background: var(--dev-bg-2); cursor: default; }
+.dev-switcher .dev-user-email { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; word-break: break-all; }
+.dev-switcher .dev-user-meta { display: block; margin-top: 2px; font-size: 11px; color: var(--dev-muted); }
+.dev-switcher .dev-current-tag {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--dev-accent);
+  color: #04121f;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dev-switcher .dev-role-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dev-muted); }
+.dev-switcher .dev-role-dot.role-admin { background: #ff6b6b; }
+.dev-switcher .dev-role-dot.role-moderator { background: #ffc145; }
+.dev-switcher .dev-role-dot.role-user { background: #4cd98a; }
+
+.dev-switcher .dev-show-all {
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px dashed var(--dev-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dev-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.dev-switcher .dev-show-all:hover { border-color: var(--dev-accent); }
+
+.dev-switcher .dev-empty, .dev-switcher .dev-hint { padding: 10px; font-size: 12px; color: var(--dev-muted); margin: 0; }
+.dev-switcher .dev-hint { padding: 0 0 8px; }
+.dev-switcher .dev-error {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid #ff6b6b;
+  border-radius: 4px;
+  color: #ffb3b3;
+  font-size: 12px;
+}
+
+.dev-switcher .dev-mail-body { padding: 8px 10px; border-bottom: 1px solid var(--dev-line); background: #fff; }
+.dev-switcher .dev-mail-body iframe { width: 100%; height: 260px; border: none; background: #fff; }
+.dev-switcher .dev-mail-body pre { margin: 0; white-space: pre-wrap; color: #111; font-size: 12px; }
+.dev-switcher .dev-mail-body .dev-user-meta { color: #555; }

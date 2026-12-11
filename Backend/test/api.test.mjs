@@ -28,7 +28,7 @@ const uploadsBefore = new Set(fs.readdirSync(UPLOADS));
 
 const server = spawn(process.execPath, ['index.js'], {
   cwd: BACKEND,
-  env: { ...process.env, DB_URL: uri, JWT_SECRET: SECRET, PORT: String(PORT), EMAIL_USER: 'x@example.com', EMAIL_APP_PASS: 'x', STRIPE_KEY: 'sk_test_invalid', CLIENT_URL: 'http://localhost:3000' },
+  env: { ...process.env, DB_URL: uri, JWT_SECRET: SECRET, PORT: String(PORT), EMAIL_USER: 'x@example.com', EMAIL_APP_PASS: 'x', STRIPE_KEY: 'sk_test_invalid', CLIENT_URL: 'http://localhost:3000', DEV_MODE: 'false' },
 });
 let serverLog = '';
 server.stdout.on('data', d => { serverLog += d; });
@@ -233,6 +233,8 @@ try {
   check('missing article -> 404', r.status === 404);
   r = await api('POST', '/api/user/login', { raw: '{bad json' });
   check('malformed JSON -> 400', r.status === 400);
+  r = await api('GET', '/api/dev/users');
+  check('dev tools not mounted when DEV_MODE is off', r.status === 404);
   check('server still running', !exited);
 } catch (e) {
   fail++;

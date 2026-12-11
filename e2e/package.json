@@ -7,7 +7,8 @@
     "setup": "npx playwright install chromium",
     "build-app": "cd ../FrontEnd/my-app && cross-env REACT_APP_API_URL=http://localhost:2099 BUILD_PATH=../../e2e/.build CI=false npx react-scripts build",
     "test": "node e2e.test.mjs",
-    "ui-audit": "node ui-audit.mjs"
+    "ui-audit": "node ui-audit.mjs",
+    "test:dev-mode": "node dev-mode.test.mjs"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
