@@ -129,7 +129,7 @@ export default function AllProperties() {
                             <div className="card-body">
                                 <h5 className="card-title">{post.type}</h5>
                                 <p className="card-text"><strong>Property Type:</strong> {post.propertyType}</p>
-                                <p className="card-text"><strong>Location:</strong> {`${post.city}, ${post.locality}, ${post.address}`}</p>
+                                <p className="card-text"><strong>Location:</strong> {[post.address, post.city, post.state].filter(Boolean).join(', ')}</p>
                                 <p className="card-text"><strong>Area:</strong> {`${post.area} ${post.unitMeasurement}`}</p>
                                 <p className="card-text"><strong>Price:</strong> {post.price}</p>
                                 <p className="card-text"><strong>Approved:</strong> {post.approved ? "Yes" : "No"}</p>

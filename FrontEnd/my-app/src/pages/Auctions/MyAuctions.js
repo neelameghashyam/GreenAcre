@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import axios from "../../config/axios";
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
 import fileUrl from '../../utils/fileUrl';
+import { toast } from 'react-toastify';
 
 export default function MyAuctions() {
     const [auctions, setAuctions] = useState([]);
@@ -75,17 +76,21 @@ export default function MyAuctions() {
                 formData.append('file', file); // Append the selected file if present
             }
 
-            const response = await axios.put(`/api/auction/edit/${auctionId}`, formData, {
+            await axios.put(`/api/auction/edit/${auctionId}`, formData, {
                 headers: {
                     'Authorization': localStorage.getItem('token')
                 }
             });
 
-            setAuctions(auctions.map(auction => auction._id === auctionId ? response.data : auction));
+            // The API answers with a message, so merge the edited values locally.
+            setAuctions(auctions.map(auction => auction._id === auctionId ? { ...auction, ...editData } : auction));
+            toast.success('Auction updated', { autoClose: 1000 });
             setEditMode(null); // Exit edit mode after update
             setFile(null); // Reset file input after submission
         } catch (err) {
             console.error('Error updating auction:', err);
+            const data = err.response?.data;
+            toast.error(data?.errors?.[0]?.msg || data?.error || 'Could not update auction', { autoClose: 2500 });
         }
     };
 

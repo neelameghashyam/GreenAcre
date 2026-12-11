@@ -19,15 +19,16 @@
   }
   
   /* Form text styling */
-  h2, .form-label {
+  /* Scoped to the form: unscoped, these turned headings/labels white app-wide */
+  .register-form h2, .register-form .form-label {
     color: #ffffff; /* Dark color for better visibility */
   }
   
-  a {
+  .register-form a {
     color: #007bff; /* Blue for links */
   }
   
-  a:hover {
+  .register-form a:hover {
     text-decoration: underline;
   }
   
