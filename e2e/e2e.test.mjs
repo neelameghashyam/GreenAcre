@@ -196,18 +196,25 @@ try {
   await step(seller, 'create property via form with image', async () => {
     await go(seller, '/property');
     const f = seller.locator('form');
-    await f.locator('select[name=type]').selectOption('sale');
-    await f.locator('select[name=propertyType]').selectOption('Farm Land');
+    // 6-step wizard: purpose → details → address → map → photo & price → review
+    await f.getByText('For Sale', { exact: true }).click();
+    await f.getByText('Farm Land', { exact: true }).click();
+    await f.getByRole('button', { name: 'Next' }).click();
+    await f.locator('[name=description]').fill('Fertile farm land with borewell');
+    await f.locator('input[name=area]').fill('5');
+    await f.locator('select[name=unitMeasurement]').selectOption('acres');
+    await f.locator('select[name=ownerShip]').selectOption('owned');
+    await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('select[name=state]').selectOption('Telangana');
     await f.locator('select[name=city]').selectOption({ index: 1 });
     await f.locator('input[name=pincode]').fill('502001');
-    await f.locator('select[name=ownerShip]').selectOption('owned');
-    await f.locator('[name=description]').fill('Fertile farm land with borewell');
     await f.locator('input[name=address]').fill('Survey 12, Medak');
-    await f.locator('input[name=area]').fill('5');
-    await f.locator('select[name=unitMeasurement]').selectOption('acres');
-    await f.locator('input[name=price]').fill('2500000');
+    await f.getByRole('button', { name: 'Next' }).click();
+    await f.locator('.leaflet-container').click(); // drop the pin
+    await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('input[type=file]').setInputFiles(IMG);
+    await f.locator('input[name=price]').fill('2500000');
+    await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('button[type=submit]').click();
     await toast(seller, /created successfully/i);
     await seller.waitForURL('**/home');
@@ -217,6 +224,7 @@ try {
     expect(prop && prop.approved === false, 'not saved or already approved');
     expect(/^\/uploads\/\d+-[0-9a-f]{16}\.png$/.test(prop.file), `file=${prop.file}`);
     expect(prop.state === 'Telangana' && prop.price === 2500000, JSON.stringify(prop));
+    expect(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(String(prop.mapLocation?.[0])), `mapLocation=${prop.mapLocation}`);
   });
   await step(anon, 'unapproved property not listed publicly', async () => {
     await go(anon, '/home'); await settle(anon);
