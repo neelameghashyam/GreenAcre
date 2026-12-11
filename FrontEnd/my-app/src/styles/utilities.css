@@ -50,3 +50,7 @@
   animation: ga-shimmer 1.4s infinite;
 }
 @keyframes ga-shimmer { to { transform: translateX(100%); } }
+
+/* App pages (lists, forms, dashboards): less top space than marketing sections */
+.ga-page { padding-block: var(--sp-8) var(--sp-16); }
+@media (min-width: 992px) { .ga-page { padding-block: var(--sp-10) var(--sp-20); } }
