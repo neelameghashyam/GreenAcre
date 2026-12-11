@@ -1,6 +1,6 @@
 import { useContext, useState, useEffect } from "react";
 import AuthContext from '../../context/AuthContext';
-import axios from "../../config/axios";
+import axios from "axios"; // third-party call: not the API client (no login token)
 import 'bootstrap/dist/css/bootstrap.min.css'; 
 import StatesAndDistricts from "../../StatesAndDistricts.json";
 import { MapContainer, TileLayer, Marker, Popup,useMap } from 'react-leaflet';
@@ -27,11 +27,15 @@ export default function Property() {
         popupAnchor: [0, -32] 
     });
 
+    // CRA only exposes REACT_APP_* variables to the browser.
+    const LOCATIONIQ_KEY = process.env.REACT_APP_LOCATIONIQ_KEY;
+
     const fetchCoordinates = debounce(async () => {
+        if (!LOCATIONIQ_KEY) return; // no key configured: user places the marker manually
         try {
             const response = await axios.get(`https://us1.locationiq.com/v1/search.php`, {
                 params: {
-                    key: process.env.LOCATIO_IQ_KEY,
+                    key: LOCATIONIQ_KEY,
                     q: `${pincode}, ${selectedDistrict}`,
                     format: 'json'
                 }

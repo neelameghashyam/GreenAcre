@@ -61,9 +61,12 @@ const Navbar = () => {
                 <li>
                   <Link className="dropdown-item" to="/auctions">Auctions</Link>
                 </li>
-                <li>
-                  <Link className="dropdown-item" to="/completed-auctions">Completed Auctions</Link>
-                </li>
+                {/* Results show winners' names, so this page is for logged-in users only */}
+                {state.isLoggedIn && (
+                  <li>
+                    <Link className="dropdown-item" to="/completed-auctions">Completed Auctions</Link>
+                  </li>
+                )}
               </ul>
             </li>
 
