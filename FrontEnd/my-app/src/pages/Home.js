@@ -124,7 +124,7 @@ export default function Home() {
                                 </div>
                                 <div className="property-details-wrapper flex-grow-1 p-3">
                                     <h5 className="card-title">{post.propertyType}</h5>
-                                    <p className="card-text mb-1"><strong>Location:</strong> {post.city}, {post.locality}</p>
+                                    <p className="card-text mb-1"><strong>Location:</strong> {[post.city, post.state].filter(Boolean).join(', ')}</p>
                                     <p className="card-text mb-1"><strong>Area:</strong> {post.area} {post.unitMeasurement}</p>
                                     <p className="card-text mb-1"><strong>Price:</strong> ₹{post.price}</p>
                                     <Link to={`/property/${post._id}`} className="btn btn-primary btn-sm mt-auto">View Details</Link>

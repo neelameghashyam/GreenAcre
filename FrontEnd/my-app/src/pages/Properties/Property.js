@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useMemo } from "react";
 import AuthContext from '../../context/AuthContext';
 import axios from "axios"; // third-party call: not the API client (no login token)
 import 'bootstrap/dist/css/bootstrap.min.css'; 
@@ -8,6 +8,9 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet'; // Import Leaflet
 import iconLoc from '../../bgImgs/iconLoc.png'
 import debounce from 'lodash.debounce'
+
+// CRA only exposes REACT_APP_* variables to the browser.
+const LOCATIONIQ_KEY = process.env.REACT_APP_LOCATIONIQ_KEY;
 
 export default function Property() {
     const { handlePropertyCreation } = useContext(AuthContext);
@@ -27,37 +30,38 @@ export default function Property() {
         popupAnchor: [0, -32] 
     });
 
-    // CRA only exposes REACT_APP_* variables to the browser.
-    const LOCATIONIQ_KEY = process.env.REACT_APP_LOCATIONIQ_KEY;
-
-    const fetchCoordinates = debounce(async () => {
+    // Created once (useMemo) so the debounce actually works across renders:
+    // looks up coordinates 1s after the user stops typing the pincode.
+    const fetchCoordinates = useMemo(() => debounce(async (pin, district) => {
         if (!LOCATIONIQ_KEY) return; // no key configured: user places the marker manually
         try {
             const response = await axios.get(`https://us1.locationiq.com/v1/search.php`, {
                 params: {
                     key: LOCATIONIQ_KEY,
-                    q: `${pincode}, ${selectedDistrict}`,
+                    q: `${pin}, ${district}`,
                     format: 'json'
                 }
             });
-    
+
             if (Array.isArray(response.data) && response.data.length > 0) {
                 const { lat, lon } = response.data[0];
                 const loc = [parseFloat(lat), parseFloat(lon)];
                 setPosition(loc);
-
+                setMapLocation(loc); // what gets submitted, not just where the marker sits
             }
         } catch (err) {
             console.error("Error fetching coordinates:", err);
         }
-    }, 1000); 
-    
-    
+    }, 1000), []);
+
     useEffect(() => {
         if (pincode && selectedDistrict) {
-            fetchCoordinates();
+            fetchCoordinates(pincode, selectedDistrict);
         }
-    }, [pincode]);
+    }, [pincode, selectedDistrict, fetchCoordinates]);
+
+    // Drop a pending lookup when leaving the page.
+    useEffect(() => () => fetchCoordinates.cancel(), [fetchCoordinates]);
     
     const toggleDraggable = () => {
         setDraggable(!draggable);
