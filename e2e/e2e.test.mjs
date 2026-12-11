@@ -471,8 +471,8 @@ try {
   area = 'Delete actions';
   await step(admin, 'delete article', async () => {
     await go(admin, '/articles');
-    admin.once('dialog', d => d.accept());
-    await admin.getByRole('button', { name: 'Delete', exact: true }).first().click(); await settle(admin, 800);
+    await admin.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await admin.locator('.modal.show').getByRole('button', { name: 'Delete article' }).click(); await settle(admin, 800);
     expect(await db.collection('articles').countDocuments() === 0, 'article not deleted');
     expect(!fs.existsSync(`${UPLOADS}/${article.file.split('/').pop()}`), 'article image not removed');
   });
