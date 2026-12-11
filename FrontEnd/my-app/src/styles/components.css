@@ -571,3 +571,17 @@ button.ga-stepper__btn:focus-visible .ga-stepper__num { box-shadow: var(--focus-
   .ga-stepper__compact { display: block; }
   .ga-stepper__list { display: none; }
 }
+
+/* ---------- Subscription modal ---------- */
+.ga-sub-modal { background: var(--ga-forest); color: #fff; border: 0; text-align: center; }
+.ga-sub-modal .modal-header { padding-bottom: 0; }
+.ga-sub-modal__video { width: 100%; border-radius: var(--r-lg); margin-bottom: var(--sp-5); }
+.ga-sub-modal__title { color: #fff; font-size: var(--fs-2xl); margin-bottom: var(--sp-2); }
+.ga-sub-modal__text { color: rgba(255, 255, 255, 0.85); }
+.ga-sub-modal__list { list-style: none; padding: 0; margin: 0 auto var(--sp-6); display: inline-flex; flex-direction: column; gap: var(--sp-2); text-align: left; }
+.ga-sub-modal__list i { color: var(--ga-gold); margin-right: var(--sp-2); }
+.ga-sub-modal__actions { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.ga-sub-modal__actions .btn-gold { min-width: 220px; }
+.ga-sub-modal__later { color: rgba(255, 255, 255, 0.85); }
+.ga-sub-modal__later:hover { color: #fff; }
+.ga-sub-modal__note { margin: var(--sp-4) 0 0; font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.7); }
