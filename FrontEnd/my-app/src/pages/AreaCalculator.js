@@ -88,6 +88,7 @@ const selectStyles = {
     }),
     option: (base, s) => ({ ...base, backgroundColor: s.isSelected ? '#173f2a' : s.isFocused ? '#eef4ef' : '#fff', color: s.isSelected ? '#fff' : '#1c2a21' }),
     menu: (base) => ({ ...base, zIndex: 20 }),
+    placeholder: (base) => ({ ...base, color: '#5f6b61' }),
 };
 
 export default function AreaConverter() {

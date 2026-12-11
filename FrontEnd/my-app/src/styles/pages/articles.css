@@ -140,3 +140,6 @@
 }
 .page-create-article .cp-footer { justify-content: flex-end; gap: var(--sp-3); }
 .page-articles .art-featured .art-actions { margin-top: var(--sp-3); justify-content: flex-start; }
+.art-card__media, .page-articles .art-featured__media { overflow: hidden; }
+.art-card__media .art-img, .page-articles .art-featured__media .art-img { transition: transform var(--dur) var(--ease); }
+.art-card:hover .art-card__media .art-img, .page-articles .art-featured:hover .art-img { transform: scale(1.03); }

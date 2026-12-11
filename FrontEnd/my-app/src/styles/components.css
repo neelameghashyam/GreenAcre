@@ -497,6 +497,7 @@
   padding: 0 0.45rem;
   border-radius: var(--r-pill);
   background: var(--ga-surface-3);
+  color: var(--ga-text);
   font-size: var(--fs-xs);
 }
 
@@ -521,6 +522,7 @@
 @media (pointer: coarse) {
   .btn, .ga-chip, .ga-tabs__tab, .page-link { min-height: 44px; }
   .btn-sm { min-height: 40px; }
+  .ga-password__toggle, .btn-close { min-width: 44px; min-height: 44px; }
 }
 
 /* ---------- Stepper (multi-step forms) ---------- */

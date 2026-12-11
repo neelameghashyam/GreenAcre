@@ -17,16 +17,16 @@
   /* Text and lines */
   --ga-text: #26352b;
   --ga-text-2: #5f6b61; /* brief's #748075 darkened slightly to pass WCAG AA on white */
-  --ga-text-3: #748075;
+  --ga-text-3: #66726a; /* darkened from #748075 for WCAG AA */
   --ga-border: #dde5d9;
   --ga-border-strong: #c9d4c4;
 
   /* Status */
-  --ga-error: #d9534f;
+  --ga-error: #c0392b; /* darkened from #d9534f for WCAG AA */
   --ga-error-bg: #fbeceb;
   --ga-success: #367a4c;
   --ga-success-bg: #e6f1e8;
-  --ga-warning: #9a6b12;
+  --ga-warning: #855c0f;
   --ga-warning-bg: #fbf3df;
   --ga-info: #2f6690;
   --ga-info-bg: #e7f0f7;
