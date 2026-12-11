@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom';
+import StatusPage from '../components/StatusPage';
 
 export default function Forbidden() {
     return (
-        <div className="container text-center py-5">
-            <h2 className="mb-3">You don't have access</h2>
-            <p className="text-muted mb-4">This page is only available to accounts with a different role.</p>
-            <Link to="/" className="btn btn-primary">Back to Home</Link>
-        </div>
+        <StatusPage
+            code="403"
+            icon="fa-solid fa-lock"
+            title="You don't have access"
+            text="This page is only available to accounts with a different role."
+        />
     );
 }
