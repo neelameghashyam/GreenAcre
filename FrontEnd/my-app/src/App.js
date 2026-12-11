@@ -47,10 +47,11 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 function App() {
   return (
     
-    <div >
+    <div className="d-flex flex-column min-vh-100">
       <Navbar />
-      
-      <div > 
+
+      {/* flex-grow keeps the footer at the bottom of short pages */}
+      <main className="flex-grow-1">
        <Routes>
           <Route path="/" element={<MainHome />} />
           <Route path="/profile" element={<PrivateRoute><Account /></PrivateRoute>} />
@@ -87,7 +88,7 @@ function App() {
           <Route path="/terms" element={<TermsAndCon />} />
 
         </Routes>
-      </div>
+      </main>
       <ToastContainer />
       <Footer/>
     </div>

@@ -1,5 +1,5 @@
 .footer {
-  padding: 2rem 0;
+  padding: 2rem 0 0; /* no bottom padding: the copyright bar is the last thing on the page */
 }
 
 .footer h5 {

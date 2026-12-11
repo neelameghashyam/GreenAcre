@@ -118,26 +118,28 @@ export default function AllAuctions() {
         {currentAuctions.map((auction) => (
           <div key={auction._id} className="col-md-4 mb-4">
             <div className="card h-100 shadow-sm">
-              <img
-                src={auction.file ? fileUrl(auction.file) : 'placeholder-image-url'} // Replace with an actual placeholder URL if needed
-                alt={auction.title}
-                className="card-img-top"
-                style={{ maxHeight: "200px", objectFit: "cover" }}
-              />
+              {auction.file && (
+                <img
+                  src={fileUrl(auction.file)}
+                  alt={auction.title}
+                  className="card-img-top"
+                  style={{ maxHeight: "200px", objectFit: "cover" }}
+                />
+              )}
               <div className="card-body">
                 <h5 className="card-title">{auction.title}</h5>
                 <p className="card-text">{auction.description}</p>
                 <p className="card-text"><strong>Category:</strong> {auction.category}</p>
                 <p className="card-text"><strong>Start Date:</strong> {formatDate(auction.startDate)}</p>
                 <p className="card-text"><strong>End Date:</strong> {formatDate(auction.endDate)}</p>
-                <p className="card-text"><strong>Starting Bid:</strong> {auction.startBid}</p>
-                <Link to={`/auction/${auction._id}`} className="btn btn-primary">Show Auction</Link><br/>
-
-                {!auction.approved && (
-                  <button className="btn btn-success mt-2" onClick={() => approveAuction(auction._id)}>Approve Auction</button>
-                )}
-                <br/>
-                <button className="btn btn-danger mt-2" onClick={() => deleteAuction(auction._id)}>Delete Auction</button>
+                <p className="card-text"><strong>Starting Bid:</strong> ₹{auction.startBid}</p>
+                <div className="d-grid gap-2">
+                  <Link to={`/auction/${auction._id}`} className="btn btn-primary">Show Auction</Link>
+                  {!auction.approved && (
+                    <button className="btn btn-success" onClick={() => approveAuction(auction._id)}>Approve Auction</button>
+                  )}
+                  <button className="btn btn-danger" onClick={() => deleteAuction(auction._id)}>Delete Auction</button>
+                </div>
               </div>
             </div>
           </div>

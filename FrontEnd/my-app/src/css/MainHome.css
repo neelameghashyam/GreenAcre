@@ -37,3 +37,11 @@
 .hero-section {
   background-attachment: fixed; /* Makes the background image fixed */
 }
+
+/* Phones/tablets: fixed backgrounds are unsupported on iOS and size the image to
+   the screen, leaving the bottom of the hero uncovered (a grey block). */
+@media (max-width: 768px) {
+  .hero-section {
+    background-attachment: scroll !important;
+  }
+}
