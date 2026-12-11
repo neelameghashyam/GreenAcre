@@ -1,0 +1,24 @@
+/* Payment result pages */
+.page-payment .pay-card {
+    max-width: 520px;
+    margin: var(--sp-8) auto;
+    padding: var(--sp-10) var(--sp-6);
+    text-align: center;
+}
+.page-payment .pay-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    font-size: 2rem;
+    margin-bottom: var(--sp-5);
+}
+.page-payment .pay-icon--success { background: var(--ga-success-bg); color: var(--ga-leaf); }
+.page-payment .pay-icon--danger { background: var(--ga-error-bg); color: #a3332f; }
+.page-payment .pay-icon--warning { background: var(--ga-warning-bg); color: var(--ga-warning); }
+.page-payment .pay-icon--neutral { background: var(--ga-surface-2); color: var(--ga-forest); }
+.page-payment .pay-title { font-size: var(--fs-2xl); margin-bottom: var(--sp-3); }
+.page-payment .pay-text p { color: var(--ga-text-2); margin-bottom: var(--sp-6); }
+.page-payment .pay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
