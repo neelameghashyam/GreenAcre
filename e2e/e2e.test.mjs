@@ -45,7 +45,7 @@ const start = (args, opts, ready) => new Promise((resolve) => {
 });
 const backend = await start(['--import', pathToFileURL(path.join(HERE, 'fakes/preload.mjs')).href, 'index.js'], {
   cwd: BACKEND,
-  env: { ...process.env, DB_URL: uri, JWT_SECRET: 'e2e-secret', PORT: '2099', CLIENT_URL: WEB, EMAIL_USER: 'noreply@test', EMAIL_APP_PASS: 'x', STRIPE_KEY: 'sk_fake', FAKE_MAIL_FILE: MAIL, FAKE_STRIPE_CONTROL: STRIPE_CTRL },
+  env: { ...process.env, DB_URL: uri, JWT_SECRET: 'e2e-secret', PORT: '2099', CLIENT_URL: WEB, DEV_MODE: 'false', EMAIL_USER: 'noreply@test', EMAIL_APP_PASS: 'x', STRIPE_KEY: 'sk_fake', FAKE_MAIL_FILE: MAIL, FAKE_STRIPE_CONTROL: STRIPE_CTRL },
 }, 'Server is running');
 await start([path.join(HERE, 'spa.mjs'), BUILD, '3099'], {}, 'spa on');
 

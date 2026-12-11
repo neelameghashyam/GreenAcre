@@ -44,7 +44,7 @@ const start = (args, opts, ready) => new Promise((resolve) => {
 });
 await start(['--import', pathToFileURL(path.join(HERE, 'fakes/preload.mjs')).href, 'index.js'], {
   cwd: BACKEND,
-  env: { ...process.env, DB_URL: uri, JWT_SECRET: 'ui-secret', PORT: '2099', CLIENT_URL: WEB, FAKE_MAIL_FILE: MAIL, FAKE_STRIPE_CONTROL: CTRL },
+  env: { ...process.env, DB_URL: uri, JWT_SECRET: 'ui-secret', PORT: '2099', CLIENT_URL: WEB, DEV_MODE: 'false', FAKE_MAIL_FILE: MAIL, FAKE_STRIPE_CONTROL: CTRL },
 }, 'Server is running');
 await start([path.join(HERE, 'spa.mjs'), BUILD, '3099'], {}, 'spa on');
 await mongoose.connect(uri);
