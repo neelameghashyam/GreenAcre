@@ -316,9 +316,12 @@ try {
     await admin.getByRole('button', { name: 'Approve Auction' }).first().click(); await settle(admin, 800);
     expect((await db.collection('auctions').findOne({ _id: auction._id })).approved === true, 'not approved');
   });
-  await step(buyer, 'active auctions list shows it + subscribe modal', async () => {
+  await step(buyer, 'active auctions list shows it + subscribe banner/modal', async () => {
     await go(buyer, '/auctions'); await buyer.getByText('Mango orchard').first().waitFor({ timeout: 4000 });
+    // Unsubscribed users get a banner; its Subscribe button opens the modal.
+    await buyer.locator('.auc-banner').getByRole('button', { name: 'Subscribe' }).click();
     await buyer.locator('.modal.show').waitFor({ timeout: 4000 });
+    await buyer.locator('.modal.show').getByRole('button', { name: 'Maybe later' }).click();
   });
   await step(buyer, 'cancelled checkout -> failed page, status failed', async () => {
     fs.writeFileSync(STRIPE_CTRL, 'cancel');
