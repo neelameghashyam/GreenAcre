@@ -168,7 +168,33 @@ export const userForgotPassword={
 }
 
 
+export const userOtpVerificationSchema={
+    email: userForgotPassword.email,
+    otp: {
+        exists: {
+            errorMessage: "otp field is required"
+        },
+        trim: true,
+        matches: {
+            options: [/^\d{6}$/],
+            errorMessage: "otp must be a 6 digit code"
+        }
+    }
+}
+
 export const userResetForgetPassSchema={
+    email: userForgotPassword.email,
+    resetToken: {
+        exists: {
+            errorMessage: "resetToken field is required"
+        },
+        notEmpty: {
+            errorMessage: "resetToken cannot be empty"
+        },
+        isJWT: {
+            errorMessage: "resetToken is invalid"
+        }
+    },
     newPassword: {
         exists: {
             errorMessage: "password field is required"

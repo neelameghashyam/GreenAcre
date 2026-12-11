@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "../../config/axios";
 import { useParams,useNavigate } from "react-router-dom";
+import fileUrl from '../../utils/fileUrl';
 
 
 
@@ -19,19 +20,10 @@ export default function AuctionResCalculation() {
         const response = await axios.get(`/api/auction/get/${id}`);
         setAuction(response.data);
 
-        // Check if auction already has a final bid greater than 0
-        if (response.data.finalBid && response.data.finalBid.bid > 0) {
-          const highestBid = response.data.finalBid;
-          setFinalBid(highestBid); // Set the final bid state
-
-          if (highestBid.user) {
-            const userResponse = await axios.get(`/api/user/${highestBid.user}`, {
-              headers: { Authorization: localStorage.getItem("token") },
-            });
-            setBidderName(userResponse.data.name); // Set bidder's name
-          } else {
-            setError("User ID is missing in the final bid.");
-          }
+        // Already finalized: show the stored result.
+        if (response.data.finalBid > 0) {
+          setFinalBid({ bid: response.data.finalBid });
+          setBidderName(response.data.bidderName);
         }
       } catch (err) {
         console.log(err);
@@ -46,47 +38,18 @@ export default function AuctionResCalculation() {
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
+  // The server picks the highest bid, saves the result and emails the winner.
   const handleClick = async () => {
     try {
-      const bidders = await axios.get(`/api/bidder/get-all-of-auction/${id}`, {
-        headers: { Authorization: localStorage.getItem("token") },
-      });
-
-      const sortedBidders = bidders.data.sort((a, b) => b.bid - a.bid); // Sort bids in descending order
-      
-      if (sortedBidders.length > 0) {
-        const highestBid = sortedBidders[0]; // This contains the full bidder object
-        setFinalBid(highestBid); // Update state with full object
-
-        // Fetch bidder's details if user ID is available
-        if (highestBid.user) {
-          const userResponse = await axios.get(`/api/user/${highestBid.user}`, {
-            headers: { Authorization: localStorage.getItem("token") },
-          });
-          
-          const userName = userResponse.data.name;
-          const email=userResponse.data.email
-          setBidderName(userName); // Set the bidder's name
-          
-          await axios.put(
-            `/api/auction/final-bid/${id}`,
-            { highestBid: highestBid.bid, bidderName: userName,email:email },
-            {
-              headers: { Authorization: localStorage.getItem("token") },
-            }
-          );
-
-            navigate('/all-auctions')
-
-        } else {
-          setError("User ID is missing in the highest bid.");
-        }
-      } else {
-        setError("No bidders available for this auction.");
-      }
+      setError(null);
+      const response = await axios.put(`/api/auction/final-bid/${id}`);
+      setFinalBid(response.data.winningBid);
+      setBidderName(response.data.auction.bidderName);
+      navigate('/all-auctions');
     } catch (err) {
       console.log(err);
-      setError("Error calculating the results. Please try again.");
+      const data = err.response?.data;
+      setError(data?.message || data?.error || "Error calculating the results. Please try again.");
     }
   };
 
@@ -99,7 +62,7 @@ export default function AuctionResCalculation() {
         <div className="card-body">
           {auction.file && (
             <img
-              src={`http://localhost:2002${auction.file}`}
+              src={fileUrl(auction.file)}
               alt={auction.title}
               className="img-fluid mb-3"
               style={{ maxHeight: "400px", objectFit: "cover" }} // Increased image size
@@ -120,7 +83,9 @@ export default function AuctionResCalculation() {
           <h3 className="display-5">Highest Bid</h3> {/* Increased header size */}
           <p className="lead"><strong>Bid Amount:</strong> ₹{finalBid.bid}</p> {/* Render specific properties */}
           <p className="lead"><strong>Bidder Name:</strong> {bidderName}</p> {/* Render the bidder's name */}
-          <p className="lead"><strong>Paid Status:</strong> {finalBid.paid ? "Yes" : "No"}</p> {/* Show if it's paid */}
+          {finalBid.paid !== undefined && (
+            <p className="lead"><strong>Paid Status:</strong> {finalBid.paid ? "Yes" : "No"}</p>
+          )}
         </div>
       ) : (
         <div className="text-center">

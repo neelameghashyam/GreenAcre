@@ -1,4 +1,5 @@
 import { useState, useContext } from 'react';
+import { Link } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import 'bootstrap/dist/css/bootstrap.min.css'; 
 import '../css/Login.css'; 
@@ -81,6 +82,9 @@ export default function Login() {
               required
             />
             {errors.password && <div className="invalid-feedback">{errors.password}</div>}
+            <div className="text-end mt-2">
+              <Link to="/forgot-password" className="custom-link small">Forgot password?</Link>
+            </div>
           </div>
 
           <button type="submit" className="btn btn-primary w-100">Login</button>

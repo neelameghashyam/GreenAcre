@@ -4,6 +4,7 @@ import { fetchArticles, editArticle, deleteArticle } from "../../redux-slices/ar
 import { toast } from "react-toastify";
 import AuthContext from "../../context/AuthContext";
 import { Link } from "react-router-dom"
+import fileUrl from '../../utils/fileUrl';
 
 export default function ArticlesAll() {
     const dispatch = useDispatch();
@@ -113,7 +114,7 @@ export default function ArticlesAll() {
                             <div className="card-body">
                                 {article.file ? (
                                     <img
-                                        src={`http://localhost:2002${article.file}`}
+                                        src={fileUrl(article.file)}
                                         alt={article.title}
                                         className="img-fluid"
                                         style={{ maxHeight: "200px", objectFit: "cover" }}

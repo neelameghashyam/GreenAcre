@@ -3,6 +3,7 @@ import axios from "../../config/axios";
 import { Link } from 'react-router-dom';
 import { Pie } from 'react-chartjs-2'; // Import Pie chart from Chart.js
 import "../../css/AllAuctions.css"; // Import your custom CSS
+import fileUrl from '../../utils/fileUrl';
 
 export default function AllAuctions() {
   const [auctions, setAuctions] = useState([]);
@@ -118,7 +119,7 @@ export default function AllAuctions() {
           <div key={auction._id} className="col-md-4 mb-4">
             <div className="card h-100 shadow-sm">
               <img
-                src={auction.file ? `http://localhost:2002${auction.file}` : 'placeholder-image-url'} // Replace with an actual placeholder URL if needed
+                src={auction.file ? fileUrl(auction.file) : 'placeholder-image-url'} // Replace with an actual placeholder URL if needed
                 alt={auction.title}
                 className="card-img-top"
                 style={{ maxHeight: "200px", objectFit: "cover" }}

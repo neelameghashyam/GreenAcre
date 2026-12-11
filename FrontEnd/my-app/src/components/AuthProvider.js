@@ -37,7 +37,10 @@ function AuthProvider(props) {
                     dispatch({ type: 'LOGIN_USER', payload: userResponse.data });
                 } catch (err) {
                     console.error('Error fetching user data:', err);
-                    // Optionally handle the error here, such as logging out the user or redirecting
+                    // Expired or invalid token: drop it so protected pages send the user to login.
+                    if (err.response?.status === 401) {
+                        localStorage.removeItem('token');
+                    }
                 }
             }
         })();
@@ -78,41 +81,58 @@ function AuthProvider(props) {
         navigate('/login');
     };
 
+    // Shows the API's error message (validation errors or { error }) in a toast.
+    const toastApiError = (err, fallback) => {
+        const data = err.response?.data;
+        const message = data?.errors?.[0]?.msg || data?.error || data?.message || fallback;
+        toast.error(message, { autoClose: 2000 });
+    };
+
     const handleResetPassword = async (formData) => {
         try {
-            await axios.put('/api/user/reset', formData, { headers: { 'Authorization': localStorage.getItem('token') }});
+            await axios.put('/api/user/reset', formData);
             toast('Successfully Reset Password', { autoClose: 1000 });
-            navigate('/dashboard');
+            navigate('/');
         } catch (err) {
-            console.log(err);
+            toastApiError(err, 'Could not reset password');
         }
     };
 
+    // Forgot password, step 1: email a one-time code. formData: { email }
     const handleForgotPassword = async (formData) => {
         try {
-            await axios.post('/api/users/forget-password', formData);
-            toast('Password reset link sent', { autoClose: 1000 });
+            await axios.post('/api/user/forget-password', formData);
+            toast('If an account exists with that email, an OTP has been sent', { autoClose: 2000 });
+            return true;
         } catch (err) {
-            console.log(err);
+            toastApiError(err, 'Could not send OTP');
+            return false;
         }
     };
 
+    // Forgot password, step 2: verify the code. formData: { email, otp }
+    // Returns the reset token needed for step 3, or null.
     const handleOtpVerification = async (formData) => {
         try {
-            await axios.put('/api/user/otp-verification', formData);
+            const response = await axios.put('/api/user/otp-verification', formData);
             toast('OTP successfully verified', { autoClose: 1000 });
+            return response.data.resetToken;
         } catch (err) {
-            console.log(err);
+            toastApiError(err, 'Invalid OTP');
+            return null;
         }
     };
 
+    // Forgot password, step 3: formData: { email, resetToken, newPassword }
     const handleResetForgotPassword = async (formData) => {
         try {
-            await axios.put('/api/users/reset-forget-password', formData);
+            await axios.put('/api/user/reset-forget-password', formData);
             toast('Password successfully reset', { autoClose: 1000 });
             navigate('/login');
+            return true;
         } catch (err) {
-            console.log(err);
+            toastApiError(err, 'Could not reset password');
+            return false;
         }
     };
 

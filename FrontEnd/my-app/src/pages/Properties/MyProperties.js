@@ -4,6 +4,7 @@ import { useFormik } from "formik";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import StatesAndDistricts from "../../StatesAndDistricts.json";
+import fileUrl from '../../utils/fileUrl';
 
 export default function MyProperties() {
     const [posts, setPosts] = useState([]);
@@ -310,7 +311,7 @@ export default function MyProperties() {
                                  <div className="property-img-wrapper">
                                  {post.file && (
                                     <img
-                                          src={`http://localhost:2002${post.file}`}
+                                          src={fileUrl(post.file)}
                                           className="img-fluid"
                                           alt={post.title}
                                              />

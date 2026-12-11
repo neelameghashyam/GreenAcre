@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "../../config/axios";
+import fileUrl from '../../utils/fileUrl';
 
 export default function CompletedAuctions() {
   const [auctions, setAuctions] = useState([]);
@@ -40,7 +41,7 @@ export default function CompletedAuctions() {
               <div className="card h-100 shadow-sm">
                 {auction.file && (
                   <img
-                    src={`http://localhost:2002${auction.file}`}
+                    src={fileUrl(auction.file)}
                     alt={auction.title}
                     className="card-img-top"
                     style={{ maxHeight: "200px", objectFit: "cover" }}

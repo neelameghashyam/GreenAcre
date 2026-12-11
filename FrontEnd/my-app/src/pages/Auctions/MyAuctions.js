@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "../../config/axios";
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
+import fileUrl from '../../utils/fileUrl';
 
 export default function MyAuctions() {
     const [auctions, setAuctions] = useState([]);
@@ -113,7 +114,7 @@ export default function MyAuctions() {
                         <div key={auction._id} className="col-md-4 mb-4">
                             <div className="card shadow-sm">
                                 <img
-                                    src={auction.file ? `http://localhost:2002${auction.file}` : "https://via.placeholder.com/300"}
+                                    src={auction.file ? fileUrl(auction.file) : "https://via.placeholder.com/300"}
                                     alt={auction.title}
                                     className="card-img-top"
                                     style={{ height: '200px', objectFit: 'cover' }}

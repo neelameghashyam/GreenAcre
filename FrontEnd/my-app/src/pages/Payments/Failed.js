@@ -11,7 +11,7 @@ export default function Failed() {
         
         if (stripeId) {
 
-          await axios.put(`/api/payment/edit/${stripeId}`,{paymentStatus:'failed'}, {
+          await axios.put(`/api/payment/verify/${stripeId}`, {}, {
             headers: { 'Authorization': localStorage.getItem('token') },
           });
         } else {

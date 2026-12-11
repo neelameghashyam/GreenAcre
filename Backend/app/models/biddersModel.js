@@ -10,6 +10,8 @@ const biddersSchema=new Schema({
       }
 },{timestamps:true})
 
+biddersSchema.index({ auction: 1, bid: -1 })
+
 const Bidder=model('Bidder',biddersSchema)
 
 export default Bidder

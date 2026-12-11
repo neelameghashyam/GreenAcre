@@ -1,218 +1,160 @@
-import { validationResult } from "express-validator";
+import path from "path";
+import { fileURLToPath } from "url";
 import Auction from "../models/auctionModel.js";
-import nodemailer from 'nodemailer';
+import Bidder from "../models/biddersModel.js";
+import User from "../models/userModel.js";
+import { sendMail } from "../utils/mailer.js";
+import { rejectIfInvalid, pick, assignDefined, ownedFilter, isStaff, canView } from "../utils/helpers.js";
+import { removeUpload } from "../utils/files.js";
 
+const LOGO_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../assets/Green_Acre.png');
 
 const auctionCntrl = {};
 
+const EDITABLE_FIELDS = ['title', 'description', 'category', 'startDate', 'endDate', 'startBid'];
+
 // Create an auction
 auctionCntrl.create = async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
-    }
+    if (rejectIfInvalid(req, res)) return;
 
-    const body = req.body;
-    const file = req.file ? `/uploads/${req.file.filename}` : undefined; // Handle file upload
-    if (file) body.file = file; // Attach file to body if exists
-
-    try {
-        const auction = new Auction({ ...body, user: req.userId });
-        await auction.save();
-        res.status(201).json(auction);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    const auction = new Auction({ ...pick(req.body, EDITABLE_FIELDS), user: req.userId });
+    if (req.file) auction.file = `/uploads/${req.file.filename}`;
+    await auction.save();
+    res.status(201).json(auction);
 };
 
-// Edit an auction
+// Edit an auction (staff: any auction, users: their own, and only before bidding starts)
 auctionCntrl.edit = async (req, res) => {
-    const { id } = req.params;
+    if (rejectIfInvalid(req, res)) return;
 
-    let auction;
-    if (req.role === 'admin' || req.role === 'moderator') {
-        auction = await Auction.findById(id); // Admins and moderators can edit any auction
-    } else {
-        auction = await Auction.findOne({ _id: id, user: req.userId }); // Users can only edit their auctions
-    }
+    const discardUpload = () => req.file && removeUpload(`/uploads/${req.file.filename}`);
 
+    const auction = await Auction.findOne(ownedFilter(req, req.params.id));
     if (!auction) {
+        discardUpload();
         return res.status(404).json({ error: "Auction not found or you're not authorized to edit" });
     }
 
-    const body = req.body;
-    const file = req.file ? `/uploads/${req.file.filename}` : undefined; // Handle file upload in edit
-    if (file) auction.file = file; // Update the file if a new one is uploaded
-
-    // Update other fields conditionally
-    auction.title = body.title || auction.title;
-    auction.description = body.description || auction.description;
-    auction.category = body.category || auction.category;
-    auction.startDate = body.startDate || auction.startDate;
-    auction.endDate = body.endDate || auction.endDate;
-    auction.startBid = body.startBid || auction.startBid;
-
-    try {
-        await auction.save();
-        res.status(200).json("Auction edited successfully");
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    if (!isStaff(req) && (await Bidder.exists({ auction: auction._id }))) {
+        discardUpload();
+        return res.status(400).json({ error: "This auction already has bids and can no longer be edited" });
     }
+
+    assignDefined(auction, req.body, EDITABLE_FIELDS);
+    if (auction.endDate <= auction.startDate) {
+        discardUpload();
+        return res.status(400).json({ error: "End Date must be greater than Start Date" });
+    }
+    if (req.file) {
+        removeUpload(auction.file);
+        auction.file = `/uploads/${req.file.filename}`;
+    }
+
+    await auction.save();
+    res.status(200).json("Auction edited successfully");
 };
 
-// Delete an auction
+// Delete an auction (staff: any auction, users: their own)
 auctionCntrl.delete = async (req, res) => {
-    const { id } = req.params;
-
-    try {
-        let auction;
-        if (req.role === 'admin' || req.role === 'moderator') {
-            auction = await Auction.findByIdAndDelete(id); // Admins and moderators can delete any auction
-        } else {
-            auction = await Auction.findOneAndDelete({ _id: id, user: req.userId }); // Users can only delete their own auctions
-        }
-
-        if (!auction) {
-            return res.status(404).json({ message: "Auction not found or you're not authorized" });
-        }
-
-        res.status(200).json({ message: "Auction deleted successfully" });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
+    const auction = await Auction.findOneAndDelete(ownedFilter(req, req.params.id));
+    if (!auction) {
+        return res.status(404).json({ message: "Auction not found or you're not authorized" });
     }
+    await Bidder.deleteMany({ auction: auction._id });
+    removeUpload(auction.file);
+    res.status(200).json({ message: "Auction deleted successfully" });
 };
 
-
-// Get all auctions
+// Get all auctions: the public sees approved auctions, staff see everything
 auctionCntrl.getAll = async (req, res) => {
-    try {
-        const auctions = await Auction.find(); // Retrieve all auctions
-        res.status(200).json(auctions);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    const filter = isStaff(req) ? {} : { approved: true };
+    const auctions = await Auction.find(filter);
+    res.status(200).json(auctions);
 };
 
 // Get auctions created by the logged-in user
 auctionCntrl.getMyAuctions = async (req, res) => {
-    try {
-        const auctions = await Auction.find({ user: req.userId }); // Get auctions created by the logged-in user
-        res.status(200).json(auctions);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    const auctions = await Auction.find({ user: req.userId });
+    res.status(200).json(auctions);
 };
 
 // Get a specific auction by ID
 auctionCntrl.get = async (req, res) => {
-    const { id } = req.params;
-
-    try {
-        const auction = await Auction.findById(id); // Retrieve auction by ID
-
-        if (!auction) {
-            return res.status(404).json({ message: "Auction not found" });
-        }
-
-        res.status(200).json(auction);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
+    const auction = await Auction.findById(req.params.id);
+    if (!auction || !canView(req, auction)) {
+        return res.status(404).json({ message: "Auction not found" });
     }
+    res.status(200).json(auction);
 };
 
-// Finalize the auction results
+// Finalize the auction: the winner is determined here, from the stored bids,
+// never from values sent by the client.
 auctionCntrl.finalResults = async (req, res) => {
-    const { id } = req.params;
-
-    // Check if the user is an admin or moderator
-    if (req.role !== 'admin' && req.role !== 'moderator') {
-        return res.status(403).json({ message: "You are not authorized to finalize auction results" });
+    const auction = await Auction.findById(req.params.id);
+    if (!auction) {
+        return res.status(404).json({ message: "Auction not found" });
     }
 
-    try {
-        const auction = await Auction.findById(id); // Retrieve auction by ID
+    if (new Date() < auction.endDate) {
+        return res.status(400).json({ message: "Auction has not ended yet" });
+    }
 
-        if (!auction) {
-            return res.status(404).json({ message: "Auction not found" });
-        }
+    if (auction.finalBid) {
+        return res.status(409).json({ message: "Auction result already finalized", auction });
+    }
 
-        const currentDate = new Date();
-        if (currentDate < auction.endDate) {
-            return res.status(400).json({ message: "Auction has not ended yet" });
-        }
+    // Highest bid wins; on a tie the earliest bid wins.
+    const winningBid = await Bidder.findOne({ auction: auction._id }).sort({ bid: -1, createdAt: 1 });
+    if (!winningBid || winningBid.bid <= auction.startBid) {
+        return res.status(400).json({ message: "No valid bids above the starting bid" });
+    }
 
-        const { highestBid, bidderName,email } = req.body;
+    const winner = await User.findById(winningBid.user);
+    auction.finalBid = winningBid.bid;
+    auction.bidderName = winner ? winner.name : 'Unknown bidder';
+    auction.winner = winningBid.user;
+    await auction.save();
 
-        if (highestBid > auction.startBid) {
-            auction.finalBid = highestBid;
-            auction.bidderName = bidderName;
-            await auction.save();
-
-            const transporter = nodemailer.createTransport({
-                service: 'Gmail',
-                auth: {
-                    user: process.env.EMAIL_USER,
-                    pass: process.env.EMAIL_APP_PASS
-                }
-            });
-
-            const dateObject = new Date(auction.endDate);
-            const options = { year: 'numeric', month: 'long', day: 'numeric' };
-            const formattedDate = dateObject.toLocaleDateString('en-US', options);
-
-            const mailOptions = {
-                from: process.env.EMAIL_USER,
-                to: email,
+    let emailSent = false;
+    if (winner) {
+        const formattedDate = new Date(auction.endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        try {
+            await sendMail({
+                to: winner.email,
                 subject: 'Congratulations! You’ve Won the Auction!',
                 html: `
                     <div>
-                        <img 
-                         src="cid:green_acre_image" 
-                         alt="Green Acre" 
-                         style="max-width: 100%; height: auto; display: block; margin: 0 auto;" 
-                        />
-                        <p>Dear ${bidderName},</p>
-                        <p>We are thrilled to inform you that you have won the auction for Congratulations!</p>
+                        <img src="cid:green_acre_image" alt="Green Acre"
+                             style="max-width: 100%; height: auto; display: block; margin: 0 auto;" />
+                        <p>Dear ${winner.name},</p>
+                        <p>Congratulations! We are thrilled to inform you that you have won the auction.</p>
                         <p>Auction Details:</p>
                         <p>Item/Property Name: ${auction.title}</p>
-                        <p>Winning Bid: ₹${highestBid}</p>
+                        <p>Winning Bid: ₹${winningBid.bid}</p>
                         <p>Auction Date: ${formattedDate}</p>
-                        <p>To proceed with the payment and finalize the transaction, please visit your account on our platform or contact our customer service team at [Customer Service Email/Phone Number].</p>
-                        <p>We would like to thank you for participating in our auction and hope you enjoy your new [item/property]. If you have any questions or need further assistance, please don’t hesitate to reach out.</p>
-                        <p>Once again, congratulations on your win!</p>
+                        <p>To proceed with the payment and finalize the transaction, please visit your account on our platform or contact our customer service team.</p>
+                        <p>Thank you for participating in our auction. If you have any questions or need further assistance, please don’t hesitate to reach out.</p>
                         <p>Best regards,<br />Green Acre</p>
                     </div>
                 `,
-                attachments: [
-                    {
-                        filename: 'Green_Acre.png',
-                        path: 'C:/Portifolio-Project/FrontEnd/my-app/src/bgImgs/Green_Acre.png',
-                        cid: 'green_acre_image' 
-                    }
-                ]
-            };
-            
-            await transporter.sendMail(mailOptions);
-            res.status(200).json({ message: "Auction result finalized", auction });
-        } else {
-            res.status(400).json({ message: "No valid bids above the starting bid" });
+                attachments: [{ filename: 'Green_Acre.png', path: LOGO_PATH, cid: 'green_acre_image' }]
+            });
+            emailSent = true;
+        } catch (err) {
+            // The result is saved either way; a mail outage must not lose it.
+            console.error('Could not send auction winner email:', err.message);
         }
-    } catch (error) {
-        res.status(500).json({ error: error.message });
     }
+
+    res.status(200).json({ message: "Auction result finalized", auction, winningBid, emailSent });
 };
 
 auctionCntrl.approveAuctions = async (req, res) => {
-    const { id } = req.params;
-    try {
-        const auction = await Auction.findByIdAndUpdate(id, { approved: true }, { new: true })
-        if (!auction) {
-            return res.status(404).json({ error: "Auction not found" });
-        }
-        res.status(200).json("Auction approved successfully");
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    const auction = await Auction.findByIdAndUpdate(req.params.id, { approved: true }, { new: true });
+    if (!auction) {
+        return res.status(404).json({ error: "Auction not found" });
     }
+    res.status(200).json("Auction approved successfully");
 };
 
 export default auctionCntrl;
