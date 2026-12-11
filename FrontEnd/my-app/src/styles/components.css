@@ -521,3 +521,52 @@
   .btn, .ga-chip, .ga-tabs__tab, .page-link { min-height: 44px; }
   .btn-sm { min-height: 40px; }
 }
+
+/* ---------- Stepper (multi-step forms) ---------- */
+.ga-stepper { margin-bottom: var(--sp-8); }
+.ga-stepper__compact { display: none; margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--ga-text-2); }
+.ga-stepper__compact strong { color: var(--ga-text); margin-left: var(--sp-2); }
+.ga-stepper__bar { height: 4px; border-radius: var(--r-pill); background: var(--ga-surface-3); overflow: hidden; }
+.ga-stepper__bar span { display: block; height: 100%; background: var(--ga-leaf); transition: width var(--dur) var(--ease); }
+.ga-stepper__list { list-style: none; padding: 0; margin: var(--sp-4) 0 0; display: flex; justify-content: space-between; gap: var(--sp-2); }
+.ga-stepper__item { flex: 1 1 0; min-width: 0; }
+.ga-stepper__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ga-text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+}
+button.ga-stepper__btn { cursor: pointer; }
+button.ga-stepper__btn:hover .ga-stepper__label { color: var(--ga-forest); text-decoration: underline; }
+button.ga-stepper__btn:focus-visible { outline: none; }
+button.ga-stepper__btn:focus-visible .ga-stepper__num { box-shadow: var(--focus-ring); }
+.ga-stepper__num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ga-border-strong);
+  background: var(--ga-surface);
+  color: var(--ga-text-2);
+  font-size: var(--fs-sm);
+  transition: all var(--dur) var(--ease);
+}
+.ga-stepper__item.is-done .ga-stepper__num { background: var(--ga-success-bg); border-color: var(--ga-leaf); color: var(--ga-forest); }
+.ga-stepper__item.is-done .ga-stepper__btn { color: var(--ga-text-2); }
+.ga-stepper__item.is-current .ga-stepper__num { background: var(--ga-forest); border-color: var(--ga-forest); color: #fff; }
+.ga-stepper__item.is-current .ga-stepper__btn { color: var(--ga-text); }
+.ga-stepper__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+@media (max-width: 767.98px) {
+  .ga-stepper__compact { display: block; }
+  .ga-stepper__list { display: none; }
+}

@@ -16,3 +16,4 @@ export { default as StatCard } from './StatCard';
 export { default as DataTable } from './DataTable';
 export { default as PropertyCard } from './PropertyCard';
 export { default as AuctionCard } from './AuctionCard';
+export { default as Stepper } from './Stepper';

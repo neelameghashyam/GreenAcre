@@ -1,0 +1,154 @@
+/* Create-property wizard (/property). The .cp-* classes are reused by the auction wizard. */
+
+.cp-card { max-width: 880px; margin-inline: auto; padding: var(--sp-8); }
+.cp-step-head { margin-bottom: var(--sp-6); }
+.cp-step-head__title { font-size: var(--fs-2xl); margin-bottom: var(--sp-1); }
+.cp-step-head__title:focus { outline: none; }
+.cp-step-head__text { color: var(--ga-text-2); margin: 0; }
+.cp-step { min-height: 240px; }
+
+.cp-fieldset { border: 0; padding: 0; margin: 0 0 var(--sp-6); min-width: 0; }
+.cp-fieldset legend { float: none; width: auto; padding: 0; font-size: var(--fs-sm); }
+
+/* Selectable tiles (radio inputs inside labels) */
+.cp-tiles { display: grid; gap: var(--sp-3); }
+.cp-tiles--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cp-tiles--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cp-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 108px;
+  padding: var(--sp-4) var(--sp-3);
+  border: 1.5px solid var(--ga-border-strong);
+  border-radius: var(--r-lg);
+  background: var(--ga-surface);
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.cp-tile i { font-size: 1.5rem; color: var(--ga-leaf); }
+.cp-tile:hover { border-color: var(--ga-leaf); }
+.cp-tile.is-selected { border-color: var(--ga-forest); background: var(--ga-success-bg); box-shadow: inset 0 0 0 1px var(--ga-forest); }
+.cp-tile.is-selected::after {
+  content: "\f00c";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.75rem;
+  color: var(--ga-forest);
+}
+.cp-tile:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+
+.cp-counter { font-size: var(--fs-xs); color: var(--ga-text-2); margin-top: var(--sp-1); }
+
+/* Map step */
+.cp-map-hint { display: flex; align-items: center; gap: var(--sp-2); color: var(--ga-text-2); }
+.cp-map-hint i { color: var(--ga-leaf); }
+.cp-map {
+  height: 380px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--ga-border);
+  position: relative;
+  z-index: 0;
+}
+.cp-map.is-invalid { border-color: var(--ga-error); }
+.cp-map .leaflet-container { cursor: crosshair; }
+.cp-coords { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ga-text-2); }
+.cp-coords strong { color: var(--ga-text); font-variant-numeric: tabular-nums; margin-left: var(--sp-1); }
+
+/* Photo drop zone */
+.cp-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 220px;
+  padding: var(--sp-6);
+  border: 2px dashed var(--ga-border-strong);
+  border-radius: var(--r-lg);
+  background: var(--ga-surface-2);
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.cp-drop:hover, .cp-drop.is-over { border-color: var(--ga-leaf); background: var(--ga-success-bg); }
+.cp-drop.is-invalid { border-color: var(--ga-error); }
+#cp-file:focus-visible + .cp-file-name, .page-create-property label.cp-drop:focus-within { box-shadow: var(--focus-ring); }
+.cp-drop__icon { font-size: 2.25rem; color: var(--ga-leaf); }
+.cp-drop__title { font-weight: 600; }
+.cp-drop__hint { font-size: var(--fs-sm); color: var(--ga-text-2); }
+.cp-drop.has-preview { padding: 0; min-height: 0; aspect-ratio: 16 / 9; border-style: solid; }
+.cp-drop__preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cp-drop__change {
+  position: absolute;
+  bottom: var(--sp-3);
+  right: var(--sp-3);
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ga-forest);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  box-shadow: var(--sh-2);
+}
+.cp-file-name { font-size: var(--fs-sm); color: var(--ga-text-2); margin: var(--sp-2) 0 0; overflow-wrap: anywhere; }
+.cp-price .form-control { max-width: 320px; }
+
+/* Review */
+.cp-review__img { width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--r-lg); margin-bottom: var(--sp-5); }
+.cp-review__group { border: 1px solid var(--ga-border); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-4); }
+.cp-review__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.cp-review__head h3 { font-size: var(--fs-md); margin: 0; }
+.cp-review dl { margin: 0; }
+.cp-review__row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--ga-border); }
+.cp-review__row:first-child { border-top: 0; }
+.cp-review dt { font-size: var(--fs-sm); font-weight: 600; color: var(--ga-text-2); }
+.cp-review dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Footer: sticky on mobile */
+.cp-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--ga-border);
+}
+.cp-footer .btn { min-width: 132px; }
+
+@media (max-width: 767.98px) {
+  .cp-card { padding: var(--sp-5); }
+  .cp-tiles--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-tiles--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cp-tile { min-height: 92px; font-size: var(--fs-sm); }
+  .cp-map { height: 300px; }
+  .cp-review__row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cp-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-inline: calc(-1 * var(--sp-5));
+    margin-bottom: calc(-1 * var(--sp-5));
+    padding: var(--sp-3) var(--sp-5);
+    background: var(--ga-surface);
+    box-shadow: 0 -6px 16px rgba(23, 63, 42, 0.08);
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  .cp-footer .btn { flex: 1; min-width: 0; }
+}
+@media (max-width: 399.98px) {
+  .cp-tiles--3 { grid-template-columns: minmax(0, 1fr); }
+  .cp-tile { flex-direction: row; justify-content: flex-start; min-height: 56px; text-align: left; }
+}
