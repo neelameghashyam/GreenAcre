@@ -378,7 +378,7 @@ try {
   // ---------------------------------------------------------------- account
   area = 'Account & passwords';
   await step(buyer, 'profile shows details + edit name', async () => {
-    await go(buyer, '/profile'); await buyer.getByText(users.buyer.email).first().waitFor({ timeout: 4000 });
+    await go(buyer, '/profile'); await buyer.locator('main').getByText(users.buyer.email).first().waitFor({ timeout: 4000 });
     await buyer.getByRole('button', { name: 'Edit' }).click();
     await buyer.fill('#name', 'Bina B'); await buyer.getByRole('button', { name: 'Save' }).click(); await settle(buyer, 800);
     expect((await db.collection('users').findOne({ email: users.buyer.email })).name === 'Bina B', 'name not saved');
@@ -485,7 +485,7 @@ try {
     expect(!(await db.collection('users').findOne({ email: users.mod.email })), 'user not removed');
   });
   await step(admin, 'admin logout', async () => {
-    await go(admin, '/'); await admin.getByRole('button', { name: 'Logout' }).click(); await admin.waitForURL('**/login');
+    await go(admin, '/'); await admin.locator('#accountDropdown').click(); await admin.getByRole('button', { name: 'Logout' }).click(); await admin.waitForURL('**/login');
   });
 } catch (e) {
   results.push({ area, name: 'test harness', ok: false, detail: e.stack });
