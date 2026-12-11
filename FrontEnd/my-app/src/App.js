@@ -21,10 +21,11 @@ import AuctionsResults from './pages/Auctions/AuctionResults';
 import AuctionResCalculation from './pages/Auctions/AuctionResCalculation';
 import CompletedAuctions from './pages/Auctions/CompletedAuctions';
 import MyProperties from './pages/Properties/MyProperties';
-import RentReceipt from './pages/RentRecept';
 import ListUsers from './pages/ListUsers';
 import Forbidden from './pages/Forbidden';
 import NotFound from './pages/NotFound';
+import Loader from './components/ui/Loader';
+
 import AuthorizRoute from './components/AuthorizeRoute';
 import AllProperties from './pages/Properties/AllProperties-ad-mod';
 import AdminDashboard from './pages/AdminDashboard';
@@ -50,6 +51,8 @@ const DevSwitcher = process.env.NODE_ENV === 'development' && process.env.REACT_
   ? lazy(() => import('./dev/DevSwitcher'))
   : null;
 
+// @react-pdf/renderer is heavy: load the receipt tool only when it is opened.
+const RentReceipt = lazy(() => import('./pages/RentRecept'));
 
 function App() {
   // Keyed on the path so each page gets a short fade-in (disabled under reduced motion).
@@ -89,7 +92,7 @@ function App() {
           <Route path="/list-users" element={<PrivateRoute><AuthorizRoute permittedRoles={['admin', 'moderator']}><ListUsers /></AuthorizRoute></PrivateRoute>} />
           <Route path="/area-converter" element={<AreaConverter />} />
           <Route path="/home" element={<Home />} />
-          <Route path="/rent-receipt" element={<RentReceipt />} />
+          <Route path="/rent-receipt" element={<Suspense fallback={<Loader label="Loading receipt tool" />}><RentReceipt /></Suspense>} />
           <Route path="/auctions" element={<AuctionList />} />
           <Route path="/articles" element={<ArticlesAll />} />
           <Route path="/about" element={<AboutUs />} />
