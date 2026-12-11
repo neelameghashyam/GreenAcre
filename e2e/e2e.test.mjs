@@ -485,8 +485,8 @@ try {
   });
   await step(seller, 'delete own auction (removes its bids)', async () => {
     await go(seller, '/my-auctions');
-    seller.once('dialog', d => d.accept());
-    await seller.getByRole('button', { name: 'Delete' }).first().click(); await settle(seller, 800);
+    await seller.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await seller.locator('.modal.show').getByRole('button', { name: 'Delete auction' }).click(); await settle(seller, 800);
     expect(await db.collection('auctions').countDocuments() === 0 && await db.collection('bidders').countDocuments() === 0, 'auction/bids not deleted');
   });
   await step(admin, 'admin removes a user', async () => {
