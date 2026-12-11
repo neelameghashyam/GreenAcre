@@ -6,7 +6,7 @@
   --bs-success: var(--ga-leaf);
   --bs-success-rgb: 54, 122, 76;
   --bs-danger: var(--ga-error);
-  --bs-danger-rgb: 217, 83, 79;
+  --bs-danger-rgb: 192, 57, 43;
   --bs-warning: var(--ga-gold);
   --bs-warning-rgb: 231, 190, 105;
   --bs-body-font-family: var(--ga-font-body);
@@ -76,8 +76,8 @@
 .btn-danger {
   --bs-btn-bg: var(--ga-error);
   --bs-btn-border-color: var(--ga-error);
-  --bs-btn-hover-bg: #c2413d;
-  --bs-btn-hover-border-color: #c2413d;
+  --bs-btn-hover-bg: #a93226;
+  --bs-btn-hover-border-color: #a93226;
 }
 .btn-secondary {
   --bs-btn-bg: var(--ga-surface-2);
