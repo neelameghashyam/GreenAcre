@@ -14,7 +14,6 @@ export default function AuctionForm() {
             startDate: "",
             endDate: "",
             startBid: "",
-            finalBid: "",
         },
 
         validate: (values) => {
@@ -64,7 +63,6 @@ export default function AuctionForm() {
             formData.append('startDate', values.startDate);
             formData.append('endDate', values.endDate);
             formData.append('startBid', values.startBid);
-            formData.append('finalBid', values.finalBid);
 
             if (file) {
                 formData.append('file', file); // Append file to formData
@@ -163,16 +161,6 @@ export default function AuctionForm() {
                     {formik.errors.startBid ? <div className="invalid-feedback">{formik.errors.startBid}</div> : null}
                 </div>
 
-                <div className="mb-3">
-                    <label className="form-label" style={{ color: 'black' }}>Final Bid</label>
-                    <input
-                        type="number"
-                        name="finalBid"
-                        className="form-control"
-                        value={formik.values.finalBid}
-                        onChange={formik.handleChange}
-                    />
-                </div>
 
                 <div className="mb-3">
                     <label className="form-label" style={{ color: 'black' }}>Upload File</label>
