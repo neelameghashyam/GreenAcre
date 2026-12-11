@@ -57,5 +57,10 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^axios$": "axios/dist/node/axios.cjs"
+    }
   }
 }
