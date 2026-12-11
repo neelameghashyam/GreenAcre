@@ -1,11 +1,10 @@
 import './App.css'
 import { Routes, Route} from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PrivateRoute from './components/PrivateRoute';
-import AuthContext from './context/AuthContext';
 import ResetPassword from './pages/ResetPassword';
 import Property from './pages/Properties/Property';
 import Auction from './pages/Auctions/Auction';
@@ -32,9 +31,7 @@ import ModeratorDashboard from './pages/ModeratorDashboard';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap/dist/js/bootstrap.bundle.min.js'; 
-import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import TermsAndCon from './pages/TermsAndCon';
 import Account from './pages/Account';
 import AboutUs from './pages/AboutUs';
@@ -46,17 +43,7 @@ import ArticleDetails from './pages/Articles/ArticleDetails';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
 
-
-import { useContext } from 'react';
-
 function App() {
-  const { handleLogout } = useContext(AuthContext);
-
-  const logout = () => {
-    handleLogout();
-    toast.success('You have successfully logged out!')
-  };
-
   return (
     
     <div >

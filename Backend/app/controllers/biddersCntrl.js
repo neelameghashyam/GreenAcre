@@ -1,134 +1,114 @@
-import { validationResult } from "express-validator";
+import mongoose from "mongoose";
 import Bidder from "../models/biddersModel.js";
+import Auction from "../models/auctionModel.js";
+import Payment from "../models/paymentModel.js";
+import { rejectIfInvalid, isStaff } from "../utils/helpers.js";
 
 const bidderCntrl = {};
 
-// Create Bidder
-bidderCntrl.create = async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
+// Checks whether a bid amount is acceptable for an auction right now.
+// Returns an error message, or null if the bid is allowed.
+const checkBid = async (auction, amount, { ignoreBidId } = {}) => {
+  if (!auction || !auction.approved) return "Auction not found";
 
-  const { bid, auction } = req.body;
+  const now = new Date();
+  if (auction.startDate && now < auction.startDate) return "This auction has not started yet";
+  if (auction.endDate && now > auction.endDate) return "This auction has already ended";
 
-  try {
-    const bidder = new Bidder({
-      user: req.userId, // assuming req.userId comes from the authentication middleware
-      auction,
-      bid,
-    });
+  const others = { auction: auction._id };
+  if (ignoreBidId) others._id = { $ne: ignoreBidId };
+  const highest = await Bidder.findOne(others).sort({ bid: -1 });
 
-    await bidder.save();
-    res.status(201).json(bidder);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  const minimum = Math.max(auction.startBid || 0, highest ? highest.bid : 0);
+  if (!(amount > minimum)) return `Your bid must be greater than ₹${minimum}`;
+  return null;
 };
 
-// Edit Bidder
-bidderCntrl.edit = async (req, res) => {
-  const { id } = req.params;
+const hasPaidSubscription = (userId) => Payment.exists({ user: userId, paymentStatus: 'success' });
 
-  let bidder;
-  if (req.role === 'admin' || req.role === 'moderator') {
-    // Admins and moderators can edit any bidder
-    bidder = await Bidder.findById(id);
-  } else {
-    // Regular users can only edit their own bids
-    bidder = await Bidder.findOne({ _id: id, user: req.userId });
+// Place a bid
+bidderCntrl.create = async (req, res) => {
+  if (rejectIfInvalid(req, res)) return;
+
+  const { auction: auctionId } = req.body;
+  const amount = Number(req.body.bid);
+
+  if (!mongoose.isValidObjectId(auctionId)) {
+    return res.status(400).json({ error: "Invalid auction id" });
   }
 
+  const auction = await Auction.findById(auctionId);
+  if (auction && String(auction.user) === String(req.userId)) {
+    return res.status(400).json({ error: "You can't bid on your own auction" });
+  }
+
+  if (!(await hasPaidSubscription(req.userId))) {
+    return res.status(402).json({ error: "An active subscription is required to bid" });
+  }
+
+  const problem = await checkBid(auction, amount);
+  if (problem) {
+    return res.status(400).json({ error: problem });
+  }
+
+  const bidder = await Bidder.create({ user: req.userId, auction: auction._id, bid: amount });
+  res.status(201).json(bidder);
+};
+
+// Change a bid (staff: any bid, users: their own) - same rules as placing one
+bidderCntrl.edit = async (req, res) => {
+  if (rejectIfInvalid(req, res)) return;
+
+  const filter = isStaff(req) ? { _id: req.params.id } : { _id: req.params.id, user: req.userId };
+  const bidder = await Bidder.findOne(filter);
   if (!bidder) {
     return res.status(404).json({ error: "Bidder not found or you're not authorized to edit" });
   }
 
-  const { bid } = req.body;
-  bidder.bid = bid || bidder.bid;
-
-  try {
-    await bidder.save();
-    res.status(200).json("Edited successfully");
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  const amount = Number(req.body.bid);
+  const auction = await Auction.findById(bidder.auction);
+  const problem = await checkBid(auction, amount, { ignoreBidId: bidder._id });
+  if (problem) {
+    return res.status(400).json({ error: problem });
   }
+
+  bidder.bid = amount;
+  await bidder.save();
+  res.status(200).json("Edited successfully");
 };
 
-// Delete Bidder
+// Delete a bid (admin / moderator - enforced by the route)
 bidderCntrl.delete = async (req, res) => {
-  const { id } = req.params;
-
-  let bidder;
-  if (req.role === 'admin' || req.role === 'moderator') {
-    // Admins and moderators can delete any bidder
-    bidder = await Bidder.findById(id);
-  } else {
-    // Regular users can only delete their own bids
-    bidder = await Bidder.findOne({ _id: id, user: req.userId });
-  }
-
+  const bidder = await Bidder.findByIdAndDelete(req.params.id);
   if (!bidder) {
-    return res.status(404).json({ error: "Bidder not found or you're not authorized" });
+    return res.status(404).json({ error: "Bidder not found" });
   }
-
-  try {
-    await bidder.remove(); // Using remove to delete the bidder
-    res.status(200).json("Deleted successfully");
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  res.status(200).json("Deleted successfully");
 };
 
-// Get All Bidders of one auction
+// Get all bids of one auction
 bidderCntrl.getAllOfAuction = async (req, res) => {
-  const { id } = req.params;
-
-  try {
-    const bidders = await Bidder.find({ auction: id });
-    if (bidders.length > 0) {
-      res.status(200).json(bidders);
-    } else {
-      res.status(404).json({ message: "No bidders found" });
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  const bidders = await Bidder.find({ auction: req.params.id });
+  res.status(200).json(bidders);
 };
 
-// Get One Bidder
+// Get one bid (owner or staff)
 bidderCntrl.getOne = async (req, res) => {
-  const { id } = req.params;
-
-  try {
-    const bidder = await Bidder.findOne({ _id: id }).populate('auction').populate('user');
-    if (!bidder) {
-      return res.status(404).json({ message: "Bidder not found" });
-    }
-
-    res.status(200).json(bidder);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  const filter = isStaff(req) ? { _id: req.params.id } : { _id: req.params.id, user: req.userId };
+  const bidder = await Bidder.findOne(filter).populate('auction').populate('user', '-password');
+  if (!bidder) {
+    return res.status(404).json({ message: "Bidder not found" });
   }
+  res.status(200).json(bidder);
 };
 
-// Check if a user has bidded in an auction
+// Check if the logged-in user has bid in an auction
 bidderCntrl.bidded = async (req, res) => {
-  const { id } = req.params;
-  if (!id) {
-    return res.status(400).json({ message: "Auction ID is required" });
+  const bidder = await Bidder.findOne({ auction: req.params.id, user: req.userId });
+  if (!bidder) {
+    return res.status(404).json({ message: "Bidder not found" });
   }
-
-  try {
-    const bidder = await Bidder.findOne({ auction: id, user: req.userId });
-    
-    if (!bidder) {
-      return res.status(404).json({ message: "Bidder not found" });
-    }
-    
-    res.status(200).json(bidder);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  res.status(200).json(bidder);
 };
 
 export default bidderCntrl;

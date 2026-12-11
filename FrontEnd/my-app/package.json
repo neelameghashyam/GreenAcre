@@ -12,7 +12,6 @@
     "axios": "^1.7.7",
     "bootstrap": "^5.3.3",
     "chart.js": "^4.4.4",
-    "dotenv": "^16.4.5",
     "formik": "^2.4.6",
     "leaflet": "^1.9.4",
     "lodash.debounce": "^4.0.8",

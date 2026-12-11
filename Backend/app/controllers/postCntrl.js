@@ -1,154 +1,94 @@
-import { validationResult } from 'express-validator';
 import Post from '../models/postModel.js';
+import { rejectIfInvalid, pick, assignDefined, ownedFilter, isStaff, canView } from '../utils/helpers.js';
+import { removeUpload } from '../utils/files.js';
 
 const postCntrl = {};
 
+const EDITABLE_FIELDS = [
+    'type', 'propertyType', 'mapLocation', 'description', 'state', 'city',
+    'pincode', 'address', 'area', 'unitMeasurement', 'ownerShip', 'price'
+];
+
 // Create a post
 postCntrl.create = async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
-    }
+    if (rejectIfInvalid(req, res)) return;
 
-    const body = req.body;
-    const file = req.file ? `/uploads/${req.file.filename}` : undefined; // Handle file upload
-    if (file) body.file = file; // Attach file to body if it exists
-
-    try {
-        const post = new Post({ ...body, user: req.userId }); // Include user in post creation
-        await post.save();
-        res.status(201).json(post);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    const post = new Post({ ...pick(req.body, EDITABLE_FIELDS), user: req.userId });
+    if (req.file) post.file = `/uploads/${req.file.filename}`;
+    await post.save();
+    res.status(201).json(post);
 };
 
-// Edit a post
+// Edit a post (staff: any post, users: their own)
 postCntrl.edit = async (req, res) => {
-    const { id } = req.params;
+    if (rejectIfInvalid(req, res)) return;
 
-    let post;
-    if (req.role === 'admin' || req.role === 'moderator') {
-        post = await Post.findById(id); // Admins and moderators can edit any post
-    } else {
-        post = await Post.findOne({ _id: id, user: req.userId }); // Regular users can only edit their own posts
-    }
-
-    if (post) {
-        const body = req.body;
-        const file = req.file ? `/uploads/${req.file.filename}` : undefined; // Handle file upload in edit
-        if (file) post.file = file; // Update the file if a new one is uploaded
-
-        // Update other fields conditionally
-        post.type = body.type || post.type;
-        post.propertyType = body.propertyType || post.propertyType;
-        post.mapLocation = body.mapLocation || post.mapLocation;
-        post.description = body.description || post.description;
-        post.city = body.city || post.city;
-        post.pincode = body.pincode || post.pincode;
-        post.locality = body.locality || post.locality;
-        post.address = body.address || post.address;
-        post.area = body.area || post.area;
-        post.unitMeasurement = body.unitMeasurement || post.unitMeasurement;
-        post.ownerShip = body.ownerShip || post.ownerShip;
-        post.price = body.price || post.price;
-
-        await post.save();
-        res.status(200).json(post);
-    } else {
-        res.status(404).json({ error: "Post not found or you are not authorized to edit it" });
-    }
-};
-
-// Delete a post
-postCntrl.deletePost = async (req, res) => {
-    const { id } = req.params;
-
-    let post;
-    if (req.role === 'admin' || req.role === 'moderator') {
-        post = await Post.findByIdAndDelete(id); // Admins and moderators can delete any post
-    } else {
-        post = await Post.findOneAndDelete({ _id: id, user: req.userId }); // Users can only delete their own posts
-    }
-
+    const post = await Post.findOne(ownedFilter(req, req.params.id));
     if (!post) {
-        return res.status(404).json({ error: "Post not found" });
+        if (req.file) removeUpload(`/uploads/${req.file.filename}`);
+        return res.status(404).json({ error: "Post not found or you are not authorized to edit it" });
     }
+
+    assignDefined(post, req.body, EDITABLE_FIELDS);
+    if (req.file) {
+        removeUpload(post.file);
+        post.file = `/uploads/${req.file.filename}`;
+    }
+
+    await post.save();
     res.status(200).json(post);
 };
 
-
-// Get all posts
-postCntrl.allPosts = async (req, res) => {
-    try {
-        const posts = await Post.find();
-        if (posts.length > 0) {
-            res.status(200).json(posts);
-        } else {
-            res.status(404).json("No posts found");
-        }
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+// Delete a post (staff: any post, users: their own)
+postCntrl.deletePost = async (req, res) => {
+    const post = await Post.findOneAndDelete(ownedFilter(req, req.params.id));
+    if (!post) {
+        return res.status(404).json({ error: "Post not found" });
     }
+    removeUpload(post.file);
+    res.status(200).json(post);
 };
 
-// Get all posts of a user
+// Get all posts: the public sees approved posts, staff see everything
+postCntrl.allPosts = async (req, res) => {
+    const filter = isStaff(req) ? {} : { approved: true };
+    const posts = await Post.find(filter);
+    res.status(200).json(posts);
+};
+
+// Get all posts of the logged-in user
 postCntrl.allPostsOfUser = async (req, res) => {
-    try {
-        const posts = await Post.find({ user: req.userId });
-        if (posts.length > 0) {
-            res.status(200).json(posts);
-        } else {
-            res.status(404).json("No posts found");
-        }
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    const posts = await Post.find({ user: req.userId });
+    res.status(200).json(posts);
 };
 
 // Get a single post by ID
 postCntrl.getPost = async (req, res) => {
-    const { id } = req.params;
-    try {
-        const post = await Post.findById(id);
-        if (post) {
-            res.status(200).json(post);
-        } else {
-            res.status(404).json("No post found");
-        }
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    const post = await Post.findById(req.params.id);
+    if (!post || !canView(req, post)) {
+        return res.status(404).json({ error: "No post found" });
     }
+    res.status(200).json(post);
 };
 
 postCntrl.approvePosts = async (req, res) => {
-    const { id } = req.params;
-    try {
-        const post = await Post.findByIdAndUpdate(id, { approved: true }, { new: true })
-        if (!post) {
-            return res.status(404).json({ error: "Post not found" });
-        }
-        res.status(200).json("Post approved successfully");
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    const post = await Post.findByIdAndUpdate(req.params.id, { approved: true }, { new: true });
+    if (!post) {
+        return res.status(404).json({ error: "Post not found" });
     }
+    res.status(200).json("Post approved successfully");
 };
 
 postCntrl.views = async (req, res) => {
-    const { id } = req.params;
-
-    try {
-        const post = await Post.findById(id);
-        if (!post) {
-            return res.status(404).json({ error: "Post not found" });
-        }
-        post.views += 1;
-        await post.save();
-        res.status(200)
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    const post = await Post.findOneAndUpdate(
+        { _id: req.params.id, approved: true },
+        { $inc: { views: 1 } },
+        { new: true }
+    );
+    if (!post) {
+        return res.status(404).json({ error: "Post not found" });
     }
+    res.status(200).json({ views: post.views });
 };
-
 
 export default postCntrl;

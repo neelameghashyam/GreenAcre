@@ -4,6 +4,7 @@ import axios from '../../config/axios';
 import AuthContext from "../../context/AuthContext";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import subscriptionVideo from '../../bgImgs/subscription.mp4';
+import fileUrl from '../../utils/fileUrl';
 
 export default function AuctionList() {
   const [auctions, setAuctions] = useState([]);
@@ -30,7 +31,7 @@ export default function AuctionList() {
   useEffect(() => {
     const fetchPayment = async () => {
       try {
-        const response = await axios.get(`/api/payment/get/${state.user._id}`, { // Fixed extra curly bracket
+        const response = await axios.get('/api/payment/my-status', { // Fixed extra curly bracket
           headers: { 'Authorization': localStorage.getItem('token') },
         });
 
@@ -116,14 +117,8 @@ export default function AuctionList() {
   // Handle subscription
   const handleSubscribe = async () => {
     try {
-      const body = {
-        amount: "299",
-        user: state.user._id, 
-      };
-
-      const response = await axios.post('/api/payment/create', body, { 
-        headers: { 'Authorization': localStorage.getItem('token') } 
-      });
+      // Price and user are decided by the server.
+      const response = await axios.post('/api/payment/create');
 
       localStorage.setItem('stripeId', response.data.id);
       window.location = response.data.url;
@@ -141,7 +136,7 @@ export default function AuctionList() {
             <div className="card shadow-sm">
               {auction.file && (
                 <img
-                  src={`http://localhost:2002${auction.file}`}
+                  src={fileUrl(auction.file)}
                   alt={auction.title}
                   className="card-img-top"
                   style={{ maxHeight: '200px', objectFit: 'cover' }}

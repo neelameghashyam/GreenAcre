@@ -88,6 +88,40 @@ Welcome to **Green Acre** – a comprehensive platform for buying, selling, and 
 
 - **Backend Optimization**: Troubleshot, optimized, and maintained backend code for performance and scalability, ensuring efficient data handling with **MongoDB**.
 
+## 🚀 Getting Started
+
+**Prerequisites:** Node.js 22, MongoDB, a Gmail account with an app password (for emails), and a Stripe test key.
+
+### Backend
+
+```bash
+cd Backend
+cp .env.example .env    # then fill in the values
+npm install
+npm run dev             # or: npm start
+```
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DB_URL` | yes | MongoDB connection string |
+| `JWT_SECRET` | yes | Long random string used to sign login tokens |
+| `PORT` | no | API port (default `2002`) |
+| `CLIENT_URL` | no | Frontend origin(s), comma separated; used for CORS and Stripe redirects (default: CORS allows `https://greenacre-frontend.onrender.com` and `http://localhost:3000`; Stripe redirects to `http://localhost:3000`, so **set this in production**) |
+| `EMAIL_USER`, `EMAIL_APP_PASS` | for email | Gmail account and app password for OTP and auction-winner emails |
+| `STRIPE_KEY` | for payments | Stripe secret key |
+| `SUBSCRIPTION_AMOUNT` | no | Subscription price in INR (default `299`) |
+
+The first account to register becomes the **admin**. Uploaded images are stored in `Backend/uploads/` and are not committed to git.
+
+### Frontend
+
+```bash
+cd FrontEnd/my-app
+cp .env.example .env    # optional: dev defaults to http://localhost:2002, production builds to the Render backend
+npm install
+npm start
+```
+
 
 ## 👨‍💻 Author
 
