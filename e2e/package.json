@@ -1,0 +1,16 @@
+{
+  "name": "green-acre-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end browser tests: real backend + frontend build, in-memory MongoDB, fake Stripe and mailer",
+  "scripts": {
+    "setup": "npx playwright install chromium",
+    "build-app": "cd ../FrontEnd/my-app && cross-env REACT_APP_API_URL=http://localhost:2099 BUILD_PATH=../../e2e/.build CI=false npx react-scripts build",
+    "test": "node e2e.test.mjs"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "mongodb-memory-server": "^12.0.0",
+    "playwright": "^1.66.0"
+  }
+}

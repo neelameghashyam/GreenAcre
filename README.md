@@ -122,6 +122,32 @@ npm install
 npm start
 ```
 
+| Variable | Required | Purpose |
+|---|---|---|
+| `REACT_APP_API_URL` | no | Backend URL (defaults: `http://localhost:2002` in development, the Render backend in production builds) |
+| `REACT_APP_LOCATIONIQ_KEY` | no | LocationIQ key: finds map coordinates from the pincode when posting a property. Without it, users place the marker by hand |
+
+## 🧪 Testing
+
+Both suites use an in-memory MongoDB, so they never touch your real database.
+
+**API tests** (`Backend/test/`): about 70 checks covering auth, the password-reset flow, uploads, listings, bidding, auction results and payments.
+
+```bash
+cd Backend
+npm test
+```
+
+**End-to-end browser tests** (`e2e/`): drives the real frontend in headless Chromium as a visitor, user, moderator and admin, through every page and feature. Stripe and the mailer are replaced by test-only fakes, so the payment and email flows run for real. Failures save screenshots to `e2e/.output/screenshots/`.
+
+```bash
+cd e2e
+npm install
+npm run setup       # once: downloads Chromium
+npm run build-app   # after any frontend change
+npm test
+```
+
 
 ## 👨‍💻 Author
 
