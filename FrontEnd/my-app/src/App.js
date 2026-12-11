@@ -24,6 +24,7 @@ import MyProperties from './pages/Properties/MyProperties';
 import RentReceipt from './pages/RentRecept';
 import ListUsers from './pages/ListUsers';
 import Forbidden from './pages/Forbidden';
+import NotFound from './pages/NotFound';
 import AuthorizRoute from './components/AuthorizeRoute';
 import AllProperties from './pages/Properties/AllProperties-ad-mod';
 import AdminDashboard from './pages/AdminDashboard';
@@ -94,6 +95,7 @@ function App() {
           <Route path="/about" element={<AboutUs />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/terms" element={<TermsAndCon />} />
+          <Route path="*" element={<NotFound />} />
 
         </Routes>
       </main>

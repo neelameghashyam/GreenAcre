@@ -1,98 +1,157 @@
-import React from 'react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Accordion from 'react-bootstrap/Accordion';
-import '../css/Faq.css'; // Import your custom CSS file
+import { EmptyState, PageHeader, SearchBar } from '../components/ui';
+import '../styles/pages/static.css';
+
+// `text` is the searchable plain-text version of each answer.
+const FAQ = [
+    {
+        topic: 'About GreenAcre',
+        items: [
+            {
+                q: 'What is Green Acre?',
+                text: 'Green Acre is an innovative online platform dedicated to the buying, selling, and leasing of agricultural lands, dairy farms, and eco-friendly properties. We aim to create a seamless marketplace that connects farmers and buyers, making transactions easier and more efficient.',
+            },
+            {
+                q: 'Is Green Acre a registered company?',
+                text: 'Yes, Green Acre operates under Szuper Agridigital Solutions Private Ltd, which is registered with the Registrar of Companies (ROC) under the Companies Act, 2013.',
+            },
+            {
+                q: 'Is my information safe?',
+                text: 'Yes. Passwords are stored securely hashed, never in plain text, and your contact details are only shown to logged-in users who choose to view a listing owner.',
+            },
+        ],
+    },
+    {
+        topic: 'Account',
+        items: [
+            {
+                q: 'How do I register on Green Acre?',
+                text: 'Click Register, fill in your name, email, phone number and a password, then submit. You can log in straight away.',
+                body: (
+                    <ol>
+                        <li>Click <strong>Register</strong> in the top bar.</li>
+                        <li>Fill in your name, email, 10 digit phone number and a password.</li>
+                        <li>Submit the form, then log in with your email and password.</li>
+                    </ol>
+                ),
+            },
+            {
+                q: 'I forgot my password. What do I do?',
+                text: 'On the login page choose Forgot password, enter your email and we send a 6 digit code. Enter the code, then choose a new password.',
+                body: (
+                    <>
+                        On the <Link to="/login">login page</Link> choose <strong>Forgot password?</strong>, enter your email and we'll send you a 6 digit code.
+                        Enter the code, then choose a new password.
+                    </>
+                ),
+            },
+        ],
+    },
+    {
+        topic: 'Listing a property',
+        items: [
+            {
+                q: 'How do I list or post a property on Green Acre?',
+                text: 'Log in, click Post Property, choose the purpose and property type, fill in details, address, map location, photo and price, then submit. Your listing is subject to approval by Green Acre.',
+                body: (
+                    <>
+                        <ol>
+                            <li>Log in to your account. If you don’t have an account, please register first.</li>
+                            <li>Click <strong>Post Property</strong> in the header.</li>
+                            <li>Choose the purpose (sale, rent or lease) and the property type: Farm Land, Dairy Farm, Poultry Farm, Agri Industrial or Other.</li>
+                            <li>Fill in the details, address and map location, then add a photo and the price.</li>
+                            <li>Review everything and click <strong>Submit</strong>.</li>
+                        </ol>
+                        <em>Note: Your listing is subject to approval by Green Acre.</em>
+                    </>
+                ),
+            },
+            {
+                q: 'Is there any fee for listing a property on Green Acre?',
+                text: 'No, there is no fee for listing agricultural properties. Listing is free for all users.',
+            },
+        ],
+    },
+    {
+        topic: 'Auctions',
+        items: [
+            {
+                q: 'How do I participate in an auction on Green Acre?',
+                text: 'Log in, subscribe once to unlock bidding, open a live auction, review the details and place a bid higher than the current highest bid.',
+                body: (
+                    <ol>
+                        <li>Log in to your account.</li>
+                        <li>Subscribe once to unlock bidding (a one-time lifetime subscription).</li>
+                        <li>Browse the <Link to="/auctions">live auctions</Link> and open the one you’re interested in.</li>
+                        <li>Review the details and bidding instructions.</li>
+                        <li>Enter an amount higher than the current highest bid and submit it.</li>
+                    </ol>
+                ),
+            },
+            {
+                q: 'What are the bidding increments for auction listings?',
+                text: 'Bidding increments vary depending on the auction and will be specified in the auction details. Ensure you read the bidding instructions carefully before placing a bid.',
+            },
+            {
+                q: 'Can I withdraw my bid once it has been placed?',
+                text: 'Once a bid has been placed, it cannot be withdrawn. Please ensure that you are confident in your bid amount before submitting it.',
+            },
+        ],
+    },
+];
 
 export default function Faq() {
+    const [query, setQuery] = useState('');
+
+    const groups = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return FAQ;
+        return FAQ.map((g) => ({ ...g, items: g.items.filter((i) => `${i.q} ${i.text}`.toLowerCase().includes(q)) })).filter((g) => g.items.length);
+    }, [query]);
+
     return (
-        <div className="container mt-5">
-            <h2 className="faq-title">Frequently Asked Questions (FAQs)</h2>
-            <Accordion defaultActiveKey="0">
-                {faqData.map((faq, index) => (
-                    <Accordion.Item key={index} eventKey={index.toString()}>
-                        <Accordion.Header>
-                            <strong>{faq.question}</strong>
-                        </Accordion.Header>
-                        <Accordion.Body>
-                            {faq.answer}
-                        </Accordion.Body>
-                    </Accordion.Item>
-                ))}
-            </Accordion>
-            <div className="mt-4 faq-contact">
-               <b> For any further inquiries or assistance, feel free to contact our support team at Green Acre. We are here to help!</b>
+        <div className="page-static page-faq ga-container ga-page">
+            <PageHeader
+                breadcrumb={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]}
+                eyebrow="Help"
+                title="Frequently Asked Questions"
+                subtitle="Answers about accounts, listings and auctions."
+            />
+            <div className="st-narrow">
+                <SearchBar id="faq-search" value={query} onSearch={setQuery} placeholder="Search questions" label="Search questions" />
+
+                {groups.length === 0 ? (
+                    <EmptyState icon="fa-regular fa-circle-question" title="No matching questions">
+                        Try different words, or contact us below.
+                    </EmptyState>
+                ) : (
+                    groups.map((g, gi) => (
+                        <section key={g.topic} className="st-faq-group" aria-labelledby={`faq-${gi}`}>
+                            <h2 id={`faq-${gi}`} className="st-faq-topic">{g.topic}</h2>
+                            <Accordion defaultActiveKey={gi === 0 && !query ? '0' : undefined} alwaysOpen={!!query}>
+                                {g.items.map((item, i) => (
+                                    <Accordion.Item key={item.q} eventKey={String(i)}>
+                                        <Accordion.Header as="h3">{item.q}</Accordion.Header>
+                                        <Accordion.Body>{item.body || item.text}</Accordion.Body>
+                                    </Accordion.Item>
+                                ))}
+                            </Accordion>
+                        </section>
+                    ))
+                )}
+
+                <aside className="ga-card st-help">
+                    <h2>Still have questions?</h2>
+                    <p>Our support team is here to help.</p>
+                    <ul>
+                        <li><i className="fa-solid fa-phone" aria-hidden="true" /> Toll free: <a href="tel:18999999999">1899 99 99999</a></li>
+                        <li><i className="fa-regular fa-clock" aria-hidden="true" /> 9:30 AM to 6:30 PM (Mon–Sun)</li>
+                        <li><i className="fa-regular fa-envelope" aria-hidden="true" /> <a href="mailto:feedback@GreenAcre.com">feedback@GreenAcre.com</a></li>
+                    </ul>
+                </aside>
             </div>
         </div>
     );
 }
-
-// Sample data for FAQs
-const faqData = [
-    {
-        question: "What is Green Acre?",
-        answer: "Green Acre is an innovative online platform dedicated to the buying, selling, and leasing of agricultural lands, dairy farms, and eco-friendly properties. We aim to create a seamless marketplace that connects farmers and buyers, making transactions easier and more efficient."
-    },
-    {
-        question: "Is Green Acre a registered company?",
-        answer: "Yes, Green Acre operates under Szuper Agridigital Solutions Private Ltd, which is registered with the Registrar of Companies (ROC) under the Companies Act, 2013."
-    },
-    {
-        question: "How do I register on Green Acre?",
-        answer: (
-            <>
-                To register, follow these steps:
-                <ol>
-                    <li>Click on the <strong>Sign Up</strong> button.</li>
-                    <li>Fill in your name, password, email ID, and mobile number in the registration form.</li>
-                    <li>Confirm your mobile number with the OTP received.</li>
-                    <li>Submit the registration form.</li>
-                    <li>Verify your email through the link sent to your email address to activate your account.</li>
-                </ol>
-            </>
-        )
-    },
-    {
-        question: "Is my information safe?",
-        answer: "Yes, your information is safe and securely stored in an encrypted format. We have a comprehensive Privacy Policy in place to protect your information."
-    },
-    {
-        question: "How do I list or post a property on Green Acre?",
-        answer: (
-            <>
-                <ol>
-                    <li>Log in to your account. If you don’t have an account, please sign up first.</li>
-                    <li>Once logged in, click on <strong>Add a Listing</strong> in the header or profile menu bar.</li>
-                    <li>Select the category: <strong>Farm Lands</strong>, <strong>Dairy Farms</strong>, or <strong>Agricultural Properties</strong> from the drop-down list.</li>
-                    <li>Fill in the listing form with the property description, price, acreage, location, etc.</li>
-                    <li>Upload images of your property and click <strong>Submit</strong>.</li>
-                </ol>
-                <em>Note: Your listing is subject to approval by Green Acre.</em>
-            </>
-        )
-    },
-    {
-        question: "Is there any fee for listing a property on Green Acre?",
-        answer: "No, there is no fee for listing agricultural properties. Listing is free for all users. If a seller wishes to promote their property or utilize additional features, they may opt for <strong>PRO</strong> or <strong>PRO PLUS</strong> services."
-    },
-    {
-        question: "How do I participate in an auction on Green Acre?",
-        answer: (
-            <>
-                <ol>
-                    <li>Log in to your account.</li>
-                    <li>Browse the auction listings available on the platform.</li>
-                    <li>Click on the auction you’re interested in.</li>
-                    <li>Review the property details and bidding instructions.</li>
-                    <li>Place your bid by entering your desired amount and confirming your bid.</li>
-                </ol>
-            </>
-        )
-    },
-    {
-        question: "What are the bidding increments for auction listings?",
-        answer: "Bidding increments vary depending on the auction and will be specified in the auction details. Ensure you read the bidding instructions carefully before placing a bid."
-    },
-    {
-        question: "Can I withdraw my bid once it has been placed?",
-        answer: "Once a bid has been placed, it cannot be withdrawn. Please ensure that you are confident in your bid amount before submitting it."
-    }
-];
