@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import PrivateRoute from './components/PrivateRoute';
 import ResetPassword from './pages/ResetPassword';
+import ForgotPassword from './pages/ForgotPassword';
 import Property from './pages/Properties/Property';
 import Auction from './pages/Auctions/Auction';
 import Article from './pages/Articles/Article';
@@ -55,6 +56,7 @@ function App() {
           <Route path="/profile" element={<PrivateRoute><Account /></PrivateRoute>} />
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/article/:id" element={<ArticleDetails />} />
           <Route path="/success" element={<PrivateRoute><Success /></PrivateRoute>} />
           <Route path="/failed" element={<PrivateRoute><Failed /></PrivateRoute>} />
