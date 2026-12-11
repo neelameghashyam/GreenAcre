@@ -133,3 +133,4 @@
 .page-dashboard .dash-list--stack li { flex-wrap: wrap; align-items: flex-start; }
 .page-dashboard .dash-list--stack .dash-list__main { flex-basis: 100%; }
 .page-dashboard .dash-list--stack .dash-list__actions { width: auto; }
+.page-dashboard .mod-actions .btn { white-space: nowrap; }
