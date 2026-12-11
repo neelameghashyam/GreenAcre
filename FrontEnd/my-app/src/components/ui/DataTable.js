@@ -59,7 +59,7 @@ export default function DataTable({ columns, rows, rowKey = (r) => r._id, empty,
                     {sorted.map((row) => (
                         <tr key={rowKey(row)} className={rowClassName ? rowClassName(row) : undefined}>
                             {columns.map((c) => (
-                                <td key={c.key} data-label={c.header} className={c.className}>
+                                <td key={c.key} data-label={typeof c.header === 'string' ? c.header : c.label || ''} className={c.className}>
                                     {c.render ? c.render(row) : row[c.key]}
                                 </td>
                             ))}

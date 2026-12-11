@@ -177,10 +177,10 @@ try {
   await step(admin, 'admin dashboard shows counts', async () => { await routeRenders(admin, '/admin-dashboard', 'Overview'); });
   await step(admin, 'list users shows all 4', async () => {
     await go(admin, '/list-users'); await settle(admin);
-    expect(await admin.locator('.list-group-item').count() === 4, 'expected 4 users listed');
+    expect(await admin.locator('.user-row').count() === 4, 'expected 4 users listed');
   });
   await step(admin, 'promote user to moderator via dropdown', async () => {
-    const row = admin.locator('.list-group-item', { hasText: users.mod.email });
+    const row = admin.locator('.user-row', { hasText: users.mod.email });
     await row.locator('select').selectOption('moderator'); await settle(admin);
     const u = await db.collection('users').findOne({ email: users.mod.email });
     expect(u.role === 'moderator', `role is ${u.role}`);
@@ -490,8 +490,8 @@ try {
   });
   await step(admin, 'admin removes a user', async () => {
     await go(admin, '/list-users');
-    admin.once('dialog', d => d.accept());
-    await admin.locator('.list-group-item', { hasText: users.mod.email }).getByRole('button', { name: 'Remove' }).click(); await settle(admin, 800);
+    await admin.locator('.user-row', { hasText: users.mod.email }).getByRole('button', { name: 'Remove' }).click();
+    await admin.locator('.modal.show').getByRole('button', { name: 'Remove user' }).click(); await settle(admin, 800);
     expect(!(await db.collection('users').findOne({ email: users.mod.email })), 'user not removed');
   });
   await step(admin, 'admin logout', async () => {
