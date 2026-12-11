@@ -10,9 +10,13 @@ const instance = axios.create({
 })
 
 // Attach the login token to every request, so pages don't have to.
+// Only for our own API: relative URLs or ones on API_URL. Third-party
+// services (e.g. LocationIQ) must never receive the user's token.
+const isApiRequest = (url = '') => !/^https?:\/\//i.test(url) || url.startsWith(API_URL)
+
 instance.interceptors.request.use((config) => {
     const token = localStorage.getItem('token')
-    if (token && !config.headers.Authorization) {
+    if (token && isApiRequest(config.url) && !config.headers.Authorization) {
         config.headers.Authorization = token
     }
     return config

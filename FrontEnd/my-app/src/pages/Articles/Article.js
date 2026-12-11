@@ -33,12 +33,12 @@ export default function ArticleForm() {
                 }
 
                 // Dispatch createArticle action
-                await dispatch(createArticle(formData))
+                await dispatch(createArticle(formData)).unwrap()
                 toast.success("Article created successfully", { autoClose: 1000 });
                 resetForm();
                 setFile(null);
             } catch (err) {
-                toast.error("Article creation failed. " + err.message);
+                toast.error("Article creation failed. " + (err?.errors?.[0]?.msg || err?.error || err?.message || ''));
             }
         },
     });

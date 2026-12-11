@@ -19,15 +19,16 @@
 
 
 /* Form text styling */
-h1, .form-label {
+/* Scoped to the form: unscoped, these turned headings/labels white app-wide */
+.login-form h1, .login-form .form-label {
   color: #fff; /* White color for better visibility */
 }
 
-a {
+.login-form a {
   color: #00ccff; /* Light blue for links */
 }
 
-a:hover {
+.login-form a:hover {
   text-decoration: underline;
 }
 

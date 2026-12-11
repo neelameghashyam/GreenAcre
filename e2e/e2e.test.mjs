@@ -1,0 +1,514 @@
+// End-to-end browser test of Green Acre: real backend + real frontend build,
+// in-memory MongoDB, fake Stripe + fake mailer (test-only module hooks in ./fakes).
+// Run: npm run setup (once), npm run build-app (after frontend changes), npm test
+import { MongoMemoryServer } from 'mongodb-memory-server';
+import { chromium } from 'playwright';
+import { spawn } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BACKEND = path.resolve(HERE, '../Backend');
+const BUILD = path.join(HERE, '.build');
+const OUT = path.join(HERE, '.output');
+const { default: mongoose } = await import(pathToFileURL(path.join(BACKEND, 'node_modules/mongoose/index.js')).href);
+if (!fs.existsSync(path.join(BUILD, 'index.html'))) {
+  console.error('No frontend build found: run "npm run build-app" first.');
+  process.exit(1);
+}
+fs.mkdirSync(OUT, { recursive: true });
+const UPLOADS = `${BACKEND}/uploads`;
+const API = 'http://localhost:2099';
+const WEB = 'http://localhost:3099';
+const MAIL = `${OUT}/mails.jsonl`;
+const STRIPE_CTRL = `${OUT}/stripe-outcome.txt`;
+const SHOTS = `${OUT}/screenshots`;
+const IMG = `${OUT}/test-image.png`;
+fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS);
+fs.writeFileSync(MAIL, ''); fs.writeFileSync(STRIPE_CTRL, 'paid');
+fs.writeFileSync(IMG, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+
+const results = []; // { area, name, ok, detail }
+const issues = [];  // console / network problems seen during steps
+let area = '';
+
+const mongo = await MongoMemoryServer.create();
+const uri = mongo.getUri('greenacre');
+const uploadsBefore = new Set(fs.readdirSync(UPLOADS));
+
+const procs = [];
+const start = (args, opts, ready) => new Promise((resolve) => {
+  const p = spawn(process.execPath, args, opts); procs.push(p);
+  let log = ''; p.stdout.on('data', d => { log += d; if (log.includes(ready)) resolve(p); }); p.stderr.on('data', d => { log += d; });
+  p.getLog = () => log;
+});
+const backend = await start(['--import', pathToFileURL(path.join(HERE, 'fakes/preload.mjs')).href, 'index.js'], {
+  cwd: BACKEND,
+  env: { ...process.env, DB_URL: uri, JWT_SECRET: 'e2e-secret', PORT: '2099', CLIENT_URL: WEB, EMAIL_USER: 'noreply@test', EMAIL_APP_PASS: 'x', STRIPE_KEY: 'sk_fake', FAKE_MAIL_FILE: MAIL, FAKE_STRIPE_CONTROL: STRIPE_CTRL },
+}, 'Server is running');
+await start([path.join(HERE, 'spa.mjs'), BUILD, '3099'], {}, 'spa on');
+
+await mongoose.connect(uri);
+const db = mongoose.connection.db;
+const browser = await chromium.launch();
+
+const PW = 'Passw0rd!x';
+const users = {
+  admin: { name: 'Asha Admin', phone: '9000000001', email: 'admin@e2e.test' },
+  seller: { name: 'Sanjay Seller', phone: '9000000002', email: 'seller@e2e.test' },
+  buyer: { name: 'Bina Buyer', phone: '9000000003', email: 'buyer@e2e.test' },
+  mod: { name: 'Mohan Mod', phone: '9000000004', email: 'mod@e2e.test' },
+};
+
+// One browser context per person, with listeners that record problems.
+const newPage = async (who) => {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  page.who = who;
+  page.on('pageerror', e => issues.push({ area, who, kind: 'page error', detail: e.message }));
+  page.on('console', m => { if (m.type() === 'error') issues.push({ area, who, kind: 'console', detail: m.text().slice(0, 300) }); });
+  page.on('response', r => {
+    if (r.url().startsWith(API) && r.status() >= 400) issues.push({ area, who, kind: `HTTP ${r.status()}`, detail: `${r.request().method()} ${r.url().replace(API, '')}` });
+  });
+  page.on('requestfailed', r => issues.push({ area, who, kind: 'request failed', detail: `${r.url().slice(0, 120)} (${r.failure()?.errorText})` }));
+  return page;
+};
+
+let shotN = 0;
+const step = async (page, name, fn) => {
+  try {
+    await fn();
+    results.push({ area, name, ok: true });
+  } catch (e) {
+    const file = `${String(++shotN).padStart(2, '0')}-${name.replace(/[^a-z0-9]+/gi, '_').slice(0, 50)}.png`;
+    if (page) await page.screenshot({ path: `${SHOTS}/${file}`, fullPage: true }).catch(() => {});
+    results.push({ area, name, ok: false, detail: e.message.split('\n')[0].slice(0, 220) + (page ? `  [shot: ${file}]` : '') });
+  }
+};
+const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
+const go = (page, p) => page.goto(WEB + p, { waitUntil: 'networkidle' });
+const toast = async (page, re, timeout = 6000) => {
+  const t = page.locator('.Toastify__toast', { hasText: re }).first();
+  await t.waitFor({ timeout });
+  return t.textContent();
+};
+const settle = (page, ms = 600) => page.waitForTimeout(ms);
+const lastMail = (to) => fs.readFileSync(MAIL, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).filter(m => m.to === to).pop();
+
+const register = async (page, u) => {
+  await go(page, '/register');
+  await page.fill('#name', u.name); await page.fill('#phone', u.phone);
+  await page.fill('#email', u.email); await page.fill('#password', PW);
+  await page.click('button[type=submit]');
+  await page.waitForURL('**/login', { timeout: 8000 });
+};
+const login = async (page, email, password = PW) => {
+  await go(page, '/login');
+  await page.fill('#email', email); await page.fill('#password', password);
+  await page.click('button[type=submit]');
+  await page.waitForURL(WEB + '/', { timeout: 8000 });
+  await settle(page);
+};
+const routeRenders = async (page, p, expectText) => {
+  await go(page, p);
+  await settle(page, 300);
+  const body = await page.locator('body').innerText();
+  expect(body.trim().length > 50, `page ${p} looks empty`);
+  if (expectText) expect(new RegExp(expectText, 'i').test(body), `"${expectText}" not found on ${p}`);
+};
+
+try {
+  // ---------------------------------------------------------------- public
+  area = 'Public pages (logged out)';
+  const anon = await newPage('visitor');
+  for (const [p, text] of [['/', 'Green Acre|Agri|farm'], ['/home', 'Property Type'], ['/auctions', 'Active Auctions'], ['/articles', ''],     ['/area-converter', 'Area Converter'], ['/rent-receipt', 'Rent Receipt'], ['/about', ''], ['/faq', ''], ['/terms', ''], ['/login', 'Login'], ['/register', 'Register'], ['/forgot-password', 'Forgot Password'], ['/forbidden', '']]) {
+    await step(anon, `renders ${p}`, () => routeRenders(anon, p, text));
+  }
+  await step(anon, 'navbar hides Completed Auctions when logged out', async () => {
+    await go(anon, '/');
+    expect(await anon.locator('a[href="/completed-auctions"]').count() === 0, 'link shown to visitors');
+  });
+  for (const p of ['/completed-auctions', '/property', '/auction', '/profile', '/my-properties', '/my-auctions', '/admin-dashboard', '/list-users', '/article']) {
+    await step(anon, `protected ${p} redirects to /login`, async () => { await go(anon, p); expect(anon.url().endsWith('/login'), `ended at ${anon.url()}`); });
+  }
+
+  // ---------------------------------------------------------------- auth
+  area = 'Register / login / logout';
+  const admin = await newPage('admin');
+  await step(admin, 'register shows validation errors on empty submit', async () => {
+    await go(admin, '/register'); await admin.click('button[type=submit]');
+    // inputs are "required": the browser blocks the submit natively
+    expect(admin.url().endsWith('/register') && await admin.locator('#name:invalid').count() === 1, 'empty form was submitted');
+    await admin.fill('#name', 'A'); await admin.fill('#phone', '12'); await admin.fill('#email', 'x@y.z'); await admin.fill('#password', 'weak');
+    await admin.click('button[type=submit]');
+    await admin.locator('.invalid-feedback').first().waitFor({ timeout: 3000 });
+  });
+  await step(admin, 'first user registers via UI', () => register(admin, users.admin));
+  await step(admin, 'duplicate email is rejected', async () => {
+    await go(admin, '/register');
+    await admin.fill('#name', 'Dup'); await admin.fill('#phone', '9000000009'); await admin.fill('#email', users.admin.email); await admin.fill('#password', PW);
+    await admin.click('button[type=submit]');
+    await toast(admin, /./);
+    expect(admin.url().endsWith('/register'), 'navigated away despite duplicate email');
+  });
+  await step(admin, 'wrong password shows error', async () => {
+    await go(admin, '/login'); await admin.fill('#email', users.admin.email); await admin.fill('#password', 'Wrong1!pass');
+    await admin.click('button[type=submit]'); await toast(admin, /invalid/i);
+  });
+  await step(admin, 'admin logs in, sees Admin Dashboard link', async () => {
+    await login(admin, users.admin.email);
+    await admin.getByRole('link', { name: 'Admin Dashboard' }).waitFor({ timeout: 4000 });
+  });
+  const seller = await newPage('seller');
+  const buyer = await newPage('buyer');
+  const mod = await newPage('moderator');
+  await step(seller, 'seller registers + logs in', async () => { await register(seller, users.seller); await login(seller, users.seller.email); });
+  await step(buyer, 'buyer registers + logs in', async () => { await register(buyer, users.buyer); await login(buyer, users.buyer.email); });
+  await step(mod, 'moderator-to-be registers', () => register(mod, users.mod));
+  await step(seller, 'normal user gets /forbidden on admin pages', async () => { await go(seller, '/admin-dashboard'); await settle(seller); expect(seller.url().endsWith('/forbidden'), `ended at ${seller.url()}`); });
+  await step(null, 'registered roles are correct in DB', async () => {
+    const roles = Object.fromEntries((await db.collection('users').find().toArray()).map(u => [u.email, u.role]));
+    expect(roles[users.admin.email] === 'admin' && roles[users.seller.email] === 'user', JSON.stringify(roles));
+  });
+
+  // ---------------------------------------------------------------- admin users
+  area = 'Admin: users & roles';
+  await step(admin, 'admin dashboard shows counts', async () => { await routeRenders(admin, '/admin-dashboard', 'Overview'); });
+  await step(admin, 'list users shows all 4', async () => {
+    await go(admin, '/list-users'); await settle(admin);
+    expect(await admin.locator('.list-group-item').count() === 4, 'expected 4 users listed');
+  });
+  await step(admin, 'promote user to moderator via dropdown', async () => {
+    const row = admin.locator('.list-group-item', { hasText: users.mod.email });
+    await row.locator('select').selectOption('moderator'); await settle(admin);
+    const u = await db.collection('users').findOne({ email: users.mod.email });
+    expect(u.role === 'moderator', `role is ${u.role}`);
+  });
+  await step(mod, 'moderator logs in, sees Moderator Dashboard', async () => {
+    await login(mod, users.mod.email);
+    await mod.getByRole('link', { name: 'Moderator Dashboard' }).waitFor({ timeout: 4000 });
+    await routeRenders(mod, '/moderator-dashboard');
+  });
+
+  // ---------------------------------------------------------------- properties
+  area = 'Properties';
+  await step(seller, 'create property via form with image', async () => {
+    await go(seller, '/property');
+    const f = seller.locator('form');
+    await f.locator('select[name=type]').selectOption('sale');
+    await f.locator('select[name=propertyType]').selectOption('Farm Land');
+    await f.locator('select[name=state]').selectOption('Telangana');
+    await f.locator('select[name=city]').selectOption({ index: 1 });
+    await f.locator('input[name=pincode]').fill('502001');
+    await f.locator('select[name=ownerShip]').selectOption('owned');
+    await f.locator('[name=description]').fill('Fertile farm land with borewell');
+    await f.locator('input[name=address]').fill('Survey 12, Medak');
+    await f.locator('input[name=area]').fill('5');
+    await f.locator('select[name=unitMeasurement]').selectOption('acres');
+    await f.locator('input[name=price]').fill('2500000');
+    await f.locator('input[type=file]').setInputFiles(IMG);
+    await f.locator('button[type=submit]').click();
+    await toast(seller, /created successfully/i);
+    await seller.waitForURL('**/home');
+  });
+  const prop = await db.collection('posts').findOne({});
+  await step(null, 'property saved unapproved with uploaded image', async () => {
+    expect(prop && prop.approved === false, 'not saved or already approved');
+    expect(/^\/uploads\/\d+-[0-9a-f]{16}\.png$/.test(prop.file), `file=${prop.file}`);
+    expect(prop.state === 'Telangana' && prop.price === 2500000, JSON.stringify(prop));
+  });
+  await step(anon, 'unapproved property not listed publicly', async () => {
+    await go(anon, '/home'); await settle(anon);
+    expect(await anon.getByText('View Details').count() === 0, 'property visible before approval');
+  });
+  await step(seller, 'my properties shows it', async () => { await go(seller, '/my-properties'); await seller.getByText('Fertile farm land').first().waitFor({ timeout: 4000 }); });
+  await step(seller, 'edit property price', async () => {
+    await seller.getByRole('button', { name: 'Edit' }).first().click();
+    await seller.locator('input[name=price]').fill('2400000');
+    await seller.getByRole('button', { name: 'Update' }).click(); await settle(seller, 1000);
+    const p = await db.collection('posts').findOne({ _id: prop._id });
+    expect(p.price === 2400000 && p.description === prop.description, `price=${p.price}`);
+  });
+  await step(mod, 'moderator approves property', async () => {
+    await go(mod, '/all-properties');
+    mod.once('dialog', d => d.accept());
+    await mod.getByRole('button', { name: 'Approve', exact: true }).first().click(); await settle(mod, 800);
+    expect((await db.collection('posts').findOne({ _id: prop._id })).approved === true, 'not approved');
+  });
+  await step(anon, 'approved property listed + search by state filters', async () => {
+    await go(anon, '/home'); await anon.getByText('View Details').first().waitFor({ timeout: 4000 });
+    await anon.locator('#state').selectOption('Kerala'); await anon.getByRole('button', { name: 'Search' }).click();
+    expect(await anon.getByText('View Details').count() === 0, 'Kerala search still shows Telangana property');
+    await anon.locator('#state').selectOption('Telangana'); await anon.getByRole('button', { name: 'Search' }).click();
+    expect(await anon.getByText('View Details').count() === 1, 'Telangana search missing property');
+  });
+  await step(anon, 'property image loads from API', async () => {
+    const img = anon.locator(`img[src="${API}${(await db.collection('posts').findOne({ _id: prop._id })).file}"]`).first();
+    await img.waitFor({ timeout: 4000 });
+    expect(await img.evaluate(i => i.complete && i.naturalWidth > 0), 'image not loaded');
+  });
+  await step(buyer, 'property details + view owner details', async () => {
+    await go(buyer, `/property/${prop._id}`);
+    await buyer.getByRole('button', { name: /owner/i }).click();
+    await buyer.getByText(users.seller.email).waitFor({ timeout: 4000 });
+    await settle(buyer);
+    expect((await db.collection('posts').findOne({ _id: prop._id })).views === 1, 'views not incremented');
+  });
+
+  // ---------------------------------------------------------------- articles
+  area = 'Articles';
+  await step(admin, 'create article with image', async () => {
+    await go(admin, '/article');
+    await admin.locator('form input[name=title]').fill('Drip irrigation basics');
+    await admin.locator('form [name=body]').fill('Drip irrigation saves water and improves yield.');
+    await admin.locator('select[name=category]').selectOption('blog');
+    await admin.locator('input[type=file]').setInputFiles(IMG);
+    await admin.getByRole('button', { name: 'Submit' }).click();
+    await toast(admin, /created successfully/i); await settle(admin);
+    const a = await db.collection('articles').findOne({});
+    expect(a && a.title === 'Drip irrigation basics' && a.file, `saved: ${JSON.stringify(a)}`);
+  });
+  const article = await db.collection('articles').findOne({});
+  await step(anon, 'article listed publicly + detail page', async () => {
+    await go(anon, '/articles'); await anon.getByText('Drip irrigation basics').first().waitFor({ timeout: 4000 });
+    await go(anon, `/article/${article?._id}`); await anon.getByText('saves water').waitFor({ timeout: 4000 });
+  });
+  await step(admin, 'edit article title', async () => {
+    await go(admin, '/articles');
+    await admin.locator('button.btn-warning').first().click();
+    await admin.locator('.modal input[name=title], form input[name=title]').last().fill('Drip irrigation guide');
+    await admin.locator('.modal button[type=submit], form button[type=submit]').last().click(); await settle(admin, 1000);
+    expect((await db.collection('articles').findOne({ _id: article._id })).title === 'Drip irrigation guide', 'title not updated');
+  });
+  await step(seller, 'normal user cannot open create-article page', async () => { await go(seller, '/article'); await settle(seller); expect(seller.url().endsWith('/forbidden'), seller.url()); });
+
+  // ---------------------------------------------------------------- auctions
+  area = 'Auctions & bidding';
+  const today = new Date(); const ymd = d => d.toISOString().slice(0, 10);
+  await step(seller, 'create auction via form', async () => {
+    await go(seller, '/auction');
+    await seller.locator('form input[name=title]').fill('Mango orchard 10 acres');
+    await seller.locator('form [name=description]').fill('Alphonso orchard with drip');
+    await seller.locator('form select[name=category]').selectOption('realEstate');
+    await seller.locator('form input[name=startDate]').fill(ymd(new Date(today.getTime() - 86400e3)));
+    await seller.locator('form input[name=endDate]').fill(ymd(new Date(today.getTime() + 3 * 86400e3)));
+    await seller.locator('form input[name=startBid]').fill('100000');
+    await seller.locator('form input[type=file]').setInputFiles(IMG);
+    await seller.getByRole('button', { name: 'Submit' }).click();
+    await toast(seller, /success/i);
+  });
+  const auction = await db.collection('auctions').findOne({});
+  await step(null, 'auction saved unapproved', async () => expect(auction && auction.approved === false && auction.startBid === 100000, JSON.stringify(auction)));
+  await step(seller, 'my auctions shows it', async () => { await go(seller, '/my-auctions'); await seller.getByText('Mango orchard').first().waitFor({ timeout: 4000 }); });
+  await step(admin, 'admin approves auction', async () => {
+    await go(admin, '/all-auctions');
+    await admin.getByRole('button', { name: 'Show Not Approved Auctions' }).click();
+    admin.once('dialog', d => d.accept());
+    await admin.getByRole('button', { name: 'Approve Auction' }).first().click(); await settle(admin, 800);
+    expect((await db.collection('auctions').findOne({ _id: auction._id })).approved === true, 'not approved');
+  });
+  await step(buyer, 'active auctions list shows it + subscribe modal', async () => {
+    await go(buyer, '/auctions'); await buyer.getByText('Mango orchard').first().waitFor({ timeout: 4000 });
+    await buyer.locator('.modal.show').waitFor({ timeout: 4000 });
+  });
+  await step(buyer, 'cancelled checkout -> failed page, status failed', async () => {
+    fs.writeFileSync(STRIPE_CTRL, 'cancel');
+    await go(buyer, `/auction/${auction._id}`);
+    await buyer.getByRole('button', { name: 'Place a Bid' }).click();
+    await buyer.locator('.modal.show').getByRole('button', { name: /subscribe|pay/i }).first().click();
+    await buyer.waitForURL('**/failed', { timeout: 8000 }); await settle(buyer, 1000);
+    const p = await db.collection('payments').find({}).sort({ _id: -1 }).limit(1).next();
+    expect(p && p.paymentStatus === 'failed' && p.amount === 299, JSON.stringify(p));
+  });
+  await step(buyer, 'paid checkout -> success page, status success', async () => {
+    fs.writeFileSync(STRIPE_CTRL, 'paid');
+    await go(buyer, `/auction/${auction._id}`);
+    await buyer.getByRole('button', { name: 'Place a Bid' }).click();
+    await buyer.locator('.modal.show').getByRole('button', { name: /subscribe|pay/i }).first().click();
+    await buyer.waitForURL('**/success', { timeout: 8000 }); await settle(buyer, 1000);
+    const p = await db.collection('payments').findOne({ paymentStatus: 'success' });
+    expect(p && String(p.user) === String((await db.collection('users').findOne({ email: users.buyer.email }))._id), 'no successful payment for buyer');
+  });
+  await step(buyer, 'bid below start bid shows error', async () => {
+    await go(buyer, `/auction/${auction._id}`);
+    await buyer.getByRole('button', { name: 'Place a Bid' }).click();
+    await buyer.fill('input[placeholder="Enter bid amount"]', '5000'); await buyer.getByRole('button', { name: 'Submit Bid' }).click();
+    await toast(buyer, /greater than/i);
+  });
+  await step(buyer, 'valid bid accepted', async () => {
+    await buyer.fill('input[placeholder="Enter bid amount"]', '150000'); await buyer.getByRole('button', { name: 'Submit Bid' }).click();
+    await toast(buyer, /placed bid/i);
+    expect(await db.collection('bidders').countDocuments() === 1, 'bid not stored');
+  });
+  await step(buyer, 'view auction owner details (subscriber)', async () => {
+    await go(buyer, `/auction/${auction._id}`);
+    await buyer.getByRole('button', { name: 'View Owner Details' }).click();
+    await buyer.getByText(users.seller.email).waitFor({ timeout: 4000 });
+  });
+  await step(seller, 'owner cannot edit auction once it has bids', async () => {
+    await go(seller, '/my-auctions');
+    await seller.getByRole('button', { name: 'Edit' }).first().click();
+    await seller.locator('input[name=startBid]').fill('1');
+    await seller.getByRole('button', { name: 'Save' }).click();
+    await toast(seller, /already has bids/i);
+    expect((await db.collection('auctions').findOne({ _id: auction._id })).startBid === 100000, 'startBid changed');
+  });
+  await db.collection('auctions').updateOne({ _id: auction._id }, { $set: { endDate: new Date(Date.now() - 60000) } });
+  await step(admin, 'results page lists ended auction', async () => { await go(admin, '/results-calculation-auctions'); await admin.getByText('Mango orchard').first().waitFor({ timeout: 4000 }); });
+  await step(admin, 'calculate results -> winner saved + emailed', async () => {
+    await go(admin, `/auction-calculation/${auction._id}`);
+    await admin.getByRole('button', { name: 'Calculate Results' }).click();
+    await admin.waitForURL('**/all-auctions', { timeout: 6000 });
+    const a = await db.collection('auctions').findOne({ _id: auction._id });
+    expect(a.finalBid === 150000 && a.bidderName === users.buyer.name, JSON.stringify(a));
+    const m = lastMail(users.buyer.email);
+    expect(m && /won the auction/i.test(m.subject) && m.attachments[0]?.exists, `mail: ${JSON.stringify(m)}`);
+  });
+  await step(admin, 'finalized result shown on calculation page', async () => {
+    await go(admin, `/auction-calculation/${auction._id}`);
+    await admin.getByText(users.buyer.name).waitFor({ timeout: 4000 });
+  });
+  await step(buyer, 'navbar shows Completed Auctions when logged in', async () => {
+    await go(buyer, '/');
+    expect(await buyer.locator('a[href="/completed-auctions"]').count() === 1, 'link missing for users');
+  });
+  await step(buyer, 'completed auctions page shows result', async () => { await go(buyer, '/completed-auctions'); await buyer.getByText('Mango orchard').first().waitFor({ timeout: 4000 }); });
+
+  // ---------------------------------------------------------------- account
+  area = 'Account & passwords';
+  await step(buyer, 'profile shows details + edit name', async () => {
+    await go(buyer, '/profile'); await buyer.getByText(users.buyer.email).first().waitFor({ timeout: 4000 });
+    await buyer.getByRole('button', { name: 'Edit' }).click();
+    await buyer.fill('#name', 'Bina B'); await buyer.getByRole('button', { name: 'Save' }).click(); await settle(buyer, 800);
+    expect((await db.collection('users').findOne({ email: users.buyer.email })).name === 'Bina B', 'name not saved');
+  });
+  await step(buyer, 'change password while logged in', async () => {
+    await go(buyer, '/reset-password');
+    const inputs = buyer.locator('input[type=password]');
+    await inputs.nth(0).fill(PW); await inputs.nth(1).fill('Changed1!pw');
+    await buyer.getByRole('button', { name: 'Reset Password' }).click();
+    await toast(buyer, /successfully reset/i);
+  });
+  await step(buyer, 'logout then login with changed password', async () => {
+    await go(buyer, '/');
+    await buyer.locator('#accountDropdown').click(); await buyer.getByRole('button', { name: 'Logout' }).click();
+    await buyer.waitForURL('**/login');
+    await login(buyer, users.buyer.email, 'Changed1!pw');
+  });
+  const fp = await newPage('visitor-forgot');
+  await step(fp, 'forgot password: login link opens page', async () => {
+    await go(fp, '/login'); await fp.getByRole('link', { name: 'Forgot password?' }).click();
+    await fp.waitForURL('**/forgot-password');
+  });
+  await step(fp, 'forgot password: unknown email gets same message', async () => {
+    await fp.fill('#email', 'nobody@e2e.test'); await fp.getByRole('button', { name: 'Send Code' }).click();
+    await toast(fp, /if an account exists/i); await fp.locator('#otp').waitFor();
+    await fp.getByRole('button', { name: 'Change email' }).click();
+  });
+  await step(fp, 'forgot password: wrong code rejected', async () => {
+    await fp.fill('#email', users.seller.email); await fp.getByRole('button', { name: 'Send Code' }).click();
+    await fp.locator('#otp').waitFor();
+    await fp.fill('#otp', '000000'); await fp.getByRole('button', { name: 'Verify Code' }).click();
+    await toast(fp, /invalid otp/i);
+  });
+  await step(fp, 'forgot password: code from email -> new password -> login', async () => {
+    const m = lastMail(users.seller.email); const code = m?.text.match(/\b(\d{6})\b/)?.[1];
+    expect(code, 'no OTP email captured');
+    await fp.fill('#otp', code); await fp.getByRole('button', { name: 'Verify Code' }).click();
+    await fp.locator('#newPassword').waitFor({ timeout: 4000 });
+    await fp.fill('#newPassword', 'Reset1!pass'); await fp.fill('#confirmPassword', 'Mismatch1!');
+    await fp.getByRole('button', { name: 'Reset Password' }).click();
+    await fp.getByText('Passwords do not match').waitFor();
+    await fp.fill('#confirmPassword', 'Reset1!pass'); await fp.getByRole('button', { name: 'Reset Password' }).click();
+    await fp.waitForURL('**/login', { timeout: 6000 });
+    await login(fp, users.seller.email, 'Reset1!pass');
+  });
+
+  // ---------------------------------------------------------------- tools
+  area = 'Tools';
+  await step(anon, 'form labels visible on light pages (no global white CSS)', async () => {
+    await go(anon, '/area-converter');
+    const color = await anon.locator('.form-label').first().evaluate(e => getComputedStyle(e).color);
+    expect(color !== 'rgb(255, 255, 255)', 'label is white: ' + color);
+    await go(anon, '/forbidden');
+    const h = await anon.locator('h2').first().evaluate(e => getComputedStyle(e).color);
+    expect(h !== 'rgb(255, 255, 255)', 'heading is white');
+  });
+  await step(anon, 'area converter converts acres to hectares', async () => {
+    await go(anon, '/area-converter');
+    // react-select dropdowns: open, type, Enter
+    for (const [i, unit] of [[0, 'Acre'], [1, 'Hectare']]) {
+      await anon.locator('div[class*="-control"]').nth(i).click();
+      await anon.keyboard.type(unit); await anon.keyboard.press('Enter');
+    }
+    await anon.fill('input[placeholder="Enter value"]', '10');
+    await anon.getByRole('button', { name: /convert/i }).click(); await settle(anon, 400);
+    const body = await anon.locator('body').innerText();
+    expect(/4\.04|4\.05/.test(body), 'expected ~4.047 hectares in result');
+  });
+  await step(anon, 'rent receipt generates PDF link', async () => {
+    await go(anon, '/rent-receipt');
+    for (const [n, v] of [['tenantName', 'Ravi'], ['ownerName', 'Lata'], ['rentAmount', '15000'], ['ownerPan', 'ABCDE1234F'], ['rentedAddress', 'Plot 4, Hyderabad'], ['ownerAddress', 'Plot 9, Hyderabad']]) await anon.fill(`[name=${n}]`, v);
+    await anon.fill('[name=startDate]', ymd(new Date(today.getTime() - 60 * 86400e3))); await anon.fill('[name=endDate]', ymd(today));
+    const link = anon.getByRole('link', { name: 'Generate Receipt' });
+    await link.waitFor({ timeout: 10000 });
+    const href = await link.getAttribute('href');
+    expect(href && href.startsWith('blob:'), `href=${href}`);
+  });
+
+  // ---------------------------------------------------------------- cleanup actions
+  area = 'Delete actions';
+  await step(admin, 'delete article', async () => {
+    await go(admin, '/articles');
+    admin.once('dialog', d => d.accept());
+    await admin.getByRole('button', { name: 'Delete', exact: true }).first().click(); await settle(admin, 800);
+    expect(await db.collection('articles').countDocuments() === 0, 'article not deleted');
+    expect(!fs.existsSync(`${UPLOADS}/${article.file.split('/').pop()}`), 'article image not removed');
+  });
+  await step(seller, 'delete own property', async () => {
+    await go(seller, '/my-properties');
+    seller.once('dialog', d => d.accept());
+    await seller.getByRole('button', { name: 'Delete' }).first().click(); await settle(seller, 800);
+    expect(await db.collection('posts').countDocuments() === 0, 'property not deleted');
+  });
+  await step(seller, 'delete own auction (removes its bids)', async () => {
+    await go(seller, '/my-auctions');
+    seller.once('dialog', d => d.accept());
+    await seller.getByRole('button', { name: 'Delete' }).first().click(); await settle(seller, 800);
+    expect(await db.collection('auctions').countDocuments() === 0 && await db.collection('bidders').countDocuments() === 0, 'auction/bids not deleted');
+  });
+  await step(admin, 'admin removes a user', async () => {
+    await go(admin, '/list-users');
+    admin.once('dialog', d => d.accept());
+    await admin.locator('.list-group-item', { hasText: users.mod.email }).getByRole('button', { name: 'Remove' }).click(); await settle(admin, 800);
+    expect(!(await db.collection('users').findOne({ email: users.mod.email })), 'user not removed');
+  });
+  await step(admin, 'admin logout', async () => {
+    await go(admin, '/'); await admin.getByRole('button', { name: 'Logout' }).click(); await admin.waitForURL('**/login');
+  });
+} catch (e) {
+  results.push({ area, name: 'test harness', ok: false, detail: e.stack });
+} finally {
+  await browser.close();
+  for (const f of fs.readdirSync(UPLOADS)) if (!uploadsBefore.has(f)) fs.unlinkSync(`${UPLOADS}/${f}`);
+  const blog = backend.getLog();
+  procs.forEach(p => p.kill());
+  await mongoose.disconnect(); await mongo.stop();
+
+  let cur = '';
+  for (const r of results) {
+    if (r.area !== cur) { cur = r.area; console.log(`\n## ${cur}`); }
+    console.log(`${r.ok ? '  ok  ' : '  FAIL'} ${r.name}${r.ok ? '' : `\n         -> ${r.detail}`}`);
+  }
+  const failed = results.filter(r => !r.ok).length;
+  console.log(`\n${results.length - failed} passed, ${failed} failed`);
+  // de-duplicate issues
+  const seen = new Map();
+  for (const i of issues) { const k = `${i.area}|${i.kind}|${i.detail}`; seen.set(k, { ...i, n: (seen.get(k)?.n || 0) + 1 }); }
+  console.log(`\n## Console / network issues (${seen.size} distinct)`);
+  for (const i of seen.values()) console.log(`  [${i.area} / ${i.who}] ${i.kind}: ${i.detail}${i.n > 1 ? ` (x${i.n})` : ''}`);
+  const errs = blog.split('\n').filter(l => /error|Error/.test(l)).slice(0, 15);
+  if (errs.length) console.log('\n## Backend log errors\n' + errs.join('\n'));
+  process.exit(failed ? 1 : 0);
+}
