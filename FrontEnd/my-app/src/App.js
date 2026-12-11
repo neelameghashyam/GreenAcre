@@ -1,5 +1,4 @@
-import './App.css'
-import { Routes, Route} from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Login from './pages/Login';
@@ -31,7 +30,6 @@ import AdminDashboard from './pages/AdminDashboard';
 import ModeratorDashboard from './pages/ModeratorDashboard';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import TermsAndCon from './pages/TermsAndCon';
 import Account from './pages/Account';
@@ -53,13 +51,15 @@ const DevSwitcher = process.env.NODE_ENV === 'development' && process.env.REACT_
 
 
 function App() {
+  // Keyed on the path so each page gets a short fade-in (disabled under reduced motion).
+  const location = useLocation();
   return (
-    
     <div className="d-flex flex-column min-vh-100">
+      <a href="#main-content" className="ga-skip-link">Skip to content</a>
       <Navbar />
 
       {/* flex-grow keeps the footer at the bottom of short pages */}
-      <main className="flex-grow-1">
+      <main id="main-content" className="flex-grow-1 ga-page-enter" key={location.pathname}>
        <Routes>
           <Route path="/" element={<MainHome />} />
           <Route path="/profile" element={<PrivateRoute><Account /></PrivateRoute>} />

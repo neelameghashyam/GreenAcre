@@ -1,0 +1,82 @@
+/* GreenAcre design tokens. Everything else reads these variables. */
+:root {
+  /* Brand */
+  --ga-forest: #173f2a;
+  --ga-deep: #214e34;
+  --ga-leaf: #367a4c;
+  --ga-sage: #a8c686;
+  --ga-gold: #e7be69;
+  --ga-gold-dark: #b88a2e;
+
+  /* Surfaces */
+  --ga-bg: #f5f6f0;
+  --ga-surface: #ffffff;
+  --ga-surface-2: #edf1e9;
+  --ga-surface-3: #e2e9dc;
+
+  /* Text and lines */
+  --ga-text: #26352b;
+  --ga-text-2: #5f6b61; /* brief's #748075 darkened slightly to pass WCAG AA on white */
+  --ga-text-3: #748075;
+  --ga-border: #dde5d9;
+  --ga-border-strong: #c9d4c4;
+
+  /* Status */
+  --ga-error: #d9534f;
+  --ga-error-bg: #fbeceb;
+  --ga-success: #367a4c;
+  --ga-success-bg: #e6f1e8;
+  --ga-warning: #9a6b12;
+  --ga-warning-bg: #fbf3df;
+  --ga-info: #2f6690;
+  --ga-info-bg: #e7f0f7;
+
+  /* Typography */
+  --ga-font-heading: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ga-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  --fs-3xl: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
+  --fs-4xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --fs-5xl: clamp(2.4rem, 1.5rem + 3.6vw, 4rem);
+
+  /* Spacing (4px base) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-20: 5rem;
+
+  /* Radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* Shadows (green-tinted, subtle) */
+  --sh-1: 0 1px 2px rgba(23, 63, 42, 0.06), 0 1px 3px rgba(23, 63, 42, 0.05);
+  --sh-2: 0 4px 12px rgba(23, 63, 42, 0.08), 0 2px 4px rgba(23, 63, 42, 0.04);
+  --sh-3: 0 16px 40px rgba(23, 63, 42, 0.14), 0 4px 10px rgba(23, 63, 42, 0.06);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+
+  /* Layout */
+  --container-max: 1240px;
+  --nav-h: 72px;
+  --focus-ring: 0 0 0 3px rgba(231, 190, 105, 0.65);
+}
