@@ -157,12 +157,12 @@ function AuthProvider(props) {
                 headers: { 'Authorization': localStorage.getItem('token') },
             });
             if (response.status === 201) {
-                toast('Property created successfully', { autoClose: 1000 });
+                toast('Auction created successfully', { autoClose: 1000 });
                 navigate('/auctions');
             }
         } catch (err) {
-            console.error('Property creation error:', err.response ? err.response.data : err.message);
-            toast.error('Property creation failed');
+            console.error('Auction creation error:', err.response ? err.response.data : err.message);
+            toast.error('Auction creation failed');
         }
     };
 
