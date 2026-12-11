@@ -11,6 +11,7 @@ const auctionSchema=new Schema({
     startBid:Number,
     finalBid:Number,
     bidderName:String,
+    winner:Schema.Types.ObjectId,
     approved:{
         type: Boolean,
         default: false 

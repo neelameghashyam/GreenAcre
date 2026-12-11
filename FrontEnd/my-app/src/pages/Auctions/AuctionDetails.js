@@ -6,6 +6,7 @@ import AuthContext from "../../context/AuthContext";
 import '../../css/AuctionDet.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import subscriptionVideo from '../../bgImgs/subscription.mp4';
+import fileUrl from '../../utils/fileUrl';
 
 export default function AuctionDetails() {
   const { id } = useParams();
@@ -39,7 +40,7 @@ export default function AuctionDetails() {
   useEffect(() => {
     const fetchPayment = async () => {
       try {
-        const response = await axios.get(`/api/payment/get/${state.user._id}`, {
+        const response = await axios.get('/api/payment/my-status', {
           headers: { 'Authorization': localStorage.getItem('token') },
         });
         setPayment(response.data);
@@ -125,6 +126,8 @@ export default function AuctionDetails() {
       setBidForm(false);
     } catch (err) {
       console.error('Error submitting bid:', err);
+      const data = err.response?.data;
+      toast.error(data?.errors?.[0]?.msg || data?.error || 'Could not place bid', { autoClose: 2500 });
     }
   };
 
@@ -139,14 +142,8 @@ export default function AuctionDetails() {
   // Handle subscription payment
   const handleSubscribe = async () => {
     try {
-      const body = {
-        amount: "299",
-        user: state.user._id,
-      };
-
-      const response = await axios.post('/api/payment/create', body, {
-        headers: { 'Authorization': localStorage.getItem('token') }
-      });
+      // Price and user are decided by the server.
+      const response = await axios.post('/api/payment/create');
 
       localStorage.setItem('stripeId', response.data.id);
       window.location = response.data.url;
@@ -162,7 +159,7 @@ export default function AuctionDetails() {
         <div className="col-lg-8">
           <div className="card mb-4 shadow-sm">
             <img
-              src={auction.file ? `http://localhost:2002${auction.file}` : '/path/to/placeholder-image.jpg'}
+              src={auction.file ? fileUrl(auction.file) : '/path/to/placeholder-image.jpg'}
               alt={auction.title}
               className="card-img-top"
               style={{ maxHeight: '400px', objectFit: 'cover' }}

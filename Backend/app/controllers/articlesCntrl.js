@@ -1,123 +1,64 @@
-import { validationResult } from "express-validator";
 import Article from "../models/articlesModel.js";
-import mongoose from "mongoose";
+import { rejectIfInvalid, pick, assignDefined } from "../utils/helpers.js";
+import { removeUpload } from "../utils/files.js";
 
 const articleCntrl = {};
 
-// Create an article
+const EDITABLE_FIELDS = ['title', 'body', 'category'];
+
+// Create an article (admin / moderator - enforced by the route)
 articleCntrl.create = async (req, res) => {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        return res.status(400).json({ errors: errors.array() });
-    }
+    if (rejectIfInvalid(req, res)) return;
 
-    const body = req.body;
-    const file = req.file ? `/uploads/${req.file.filename}` : undefined; // Handle file upload
-    if (file) body.file = file; // Attach file to body if exists
-
-    try {
-        const article = new Article({ ...body, user: req.userId });
-        await article.save();
-        res.status(201).json(article);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    const article = new Article({ ...pick(req.body, EDITABLE_FIELDS), user: req.userId });
+    if (req.file) article.file = `/uploads/${req.file.filename}`;
+    await article.save();
+    res.status(201).json(article);
 };
 
-// Edit an article
+// Edit an article (admin / moderator - enforced by the route)
 articleCntrl.edit = async (req, res) => {
-    const { id } = req.params;
+    if (rejectIfInvalid(req, res)) return;
 
-    let article;
-    if (req.role === 'admin' || req.role === 'moderator') {
-        article = await Article.findById(id); // Admins and moderators can edit any article
-    } else {
-        return res.status(403).json({ error: "You are not authorized to edit articles" });
-    }
-
+    const article = await Article.findById(req.params.id);
     if (!article) {
+        if (req.file) removeUpload(`/uploads/${req.file.filename}`);
         return res.status(404).json({ error: "Article not found" });
     }
 
-    const body = req.body;
-    const file = req.file ? `/uploads/${req.file.filename}` : undefined; // Handle file upload in edit
-    if (file) article.file = file; // Update the file if a new one is uploaded
-
-    // Update other fields conditionally
-    article.title = body.title || article.title;
-    article.body = body.body || article.body;
-    article.category = body.category || article.category;
-
-    try {
-        await article.save();
-        res.status(200).json("Article edited successfully");
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    assignDefined(article, req.body, EDITABLE_FIELDS);
+    if (req.file) {
+        removeUpload(article.file);
+        article.file = `/uploads/${req.file.filename}`;
     }
+
+    await article.save();
+    res.status(200).json("Article edited successfully");
 };
 
-// Delete an article
-// const mongoose = require('mongoose');
-// const Article = require('../models/Article'); // Adjust the path based on your project structure
-
+// Delete an article (admin / moderator - enforced by the route)
 articleCntrl.delete = async (req, res) => {
-    const { id } = req.params;
-
-    // Validate if the provided ID is a valid ObjectId
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-        return res.status(400).json({ error: "Invalid article ID" });
-    }
-
-    let article;
-    if (req.role === 'admin' || req.role === 'moderator') {
-        try {
-            article = await Article.findByIdAndDelete(id); // Admins and moderators can delete any article
-        } catch (err) {
-            return res.status(500).json({ error: err.message });
-        }
-    } else {
-        return res.status(403).json({ error: "You are not authorized to delete articles" });
-    }
-
+    const article = await Article.findByIdAndDelete(req.params.id);
     if (!article) {
         return res.status(404).json({ error: "Article not found" });
     }
-
-    try {
-        res.status(200).json("Article deleted successfully");
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    removeUpload(article.file);
+    res.status(200).json("Article deleted successfully");
 };
-
 
 // Get all articles
 articleCntrl.getAll = async (req, res) => {
-    try {
-        const articles = await Article.find();
-        if (articles.length > 0) {
-            res.status(200).json(articles);
-        } else {
-            res.status(404).json("No articles found");
-        }
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
+    const articles = await Article.find();
+    res.status(200).json(articles);
 };
 
 // Get a single article by ID
 articleCntrl.getArticle = async (req, res) => {
-    const { id } = req.params;
-    try {
-        const article = await Article.findById(id);
-        if (article) {
-            res.status(200).json(article);
-        } else {
-            res.status(404).json("Article not found");
-        }
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+    const article = await Article.findById(req.params.id);
+    if (!article) {
+        return res.status(404).json({ error: "Article not found" });
     }
+    res.status(200).json(article);
 };
 
 export default articleCntrl;

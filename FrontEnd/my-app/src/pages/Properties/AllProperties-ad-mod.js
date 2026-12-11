@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Pie } from 'react-chartjs-2';
 import 'chart.js/auto'; // Import Chart.js automatically
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
+import fileUrl from '../../utils/fileUrl';
 
 export default function AllProperties() {
     const [posts, setPosts] = useState([]);
@@ -119,7 +120,7 @@ export default function AllProperties() {
                         <div className="card h-100 shadow-sm">
                             {post.file && (
                                 <img
-                                    src={`http://localhost:2002${post.file}`}
+                                    src={fileUrl(post.file)}
                                     alt={post.title}
                                     className="card-img-top"
                                     style={{ maxHeight: '200px', objectFit: 'cover' }}

@@ -4,6 +4,7 @@ import axios from "../../config/axios";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import 'leaflet/dist/leaflet.css';
+import fileUrl from '../../utils/fileUrl';
 
 const icon = new L.Icon({
   iconUrl: require('../../bgImgs/iconLoc.png'),
@@ -77,7 +78,7 @@ export default function PropertyDetails() {
         <div className="col-md-6">
           {property.file && (
             <img
-              src={`http://localhost:2002${property.file}`}
+              src={fileUrl(property.file)}
               alt={property.title}
               className="img-fluid mb-3"
               style={{ maxHeight: "600px", objectFit: "cover", width: "100%" }}
