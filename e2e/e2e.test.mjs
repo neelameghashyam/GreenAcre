@@ -476,8 +476,8 @@ try {
   });
   await step(seller, 'delete own property', async () => {
     await go(seller, '/my-properties');
-    seller.once('dialog', d => d.accept());
-    await seller.getByRole('button', { name: 'Delete' }).first().click(); await settle(seller, 800);
+    await seller.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await seller.locator('.modal.show').getByRole('button', { name: 'Delete property' }).click(); await settle(seller, 800);
     expect(await db.collection('posts').countDocuments() === 0, 'property not deleted');
   });
   await step(seller, 'delete own auction (removes its bids)', async () => {

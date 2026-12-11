@@ -382,6 +382,7 @@
 .ga-prop-card__footer .btn, .ga-prop-card__footer a, .ga-prop-card__footer button { position: relative; z-index: 1; }
 .ga-prop-card__location { color: var(--ga-text-2); font-size: var(--fs-sm); margin: 0 0 var(--sp-3); }
 .ga-prop-card__location i { color: var(--ga-leaf); margin-right: 2px; }
+.ga-prop-card__excerpt { color: var(--ga-text-2); font-size: var(--fs-sm); margin: 0 0 var(--sp-3); }
 .ga-prop-card__facts {
   display: flex;
   flex-wrap: wrap;
