@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import fileUrl from '../../utils/fileUrl';
-import { formatArea, formatINR, formatNumber, propertyLocation, propertyTitle } from '../../utils/format';
+import { formatArea, formatDate, formatINR, formatNumber, propertyLocation, propertyTitle } from '../../utils/format';
 import { StatusBadge } from './Badge';
 
 // Listing card for a property. layout: 'grid' (image on top) or 'list' (image left).
 // `actions` replaces the default "View Details" link (owner/staff buttons).
-export default function PropertyCard({ post, layout = 'grid', actions, showApproval = false, linkLabel = 'View Details', headingAs: Heading = 'h3', className = '' }) {
+// excerpt: show the start of the description; showDate: add the listed date to the facts.
+export default function PropertyCard({ post, layout = 'grid', actions, showApproval = false, excerpt = false, showDate = false, linkLabel = 'View Details', headingAs: Heading = 'h3', className = '' }) {
     const [imgFailed, setImgFailed] = useState(false);
     const to = `/property/${post._id}`;
     const hasImage = post.file && !imgFailed;
@@ -34,6 +35,7 @@ export default function PropertyCard({ post, layout = 'grid', actions, showAppro
                 <p className="ga-prop-card__location">
                     <i className="fa-solid fa-location-dot" aria-hidden="true" /> {propertyLocation(post) || 'Location not given'}
                 </p>
+                {excerpt && post.description && <p className="ga-prop-card__excerpt ga-truncate-2">{post.description}</p>}
                 <ul className="ga-prop-card__facts">
                     <li>
                         <i className="fa-solid fa-ruler-combined" aria-hidden="true" />
@@ -43,6 +45,12 @@ export default function PropertyCard({ post, layout = 'grid', actions, showAppro
                         <li>
                             <i className="fa-regular fa-eye" aria-hidden="true" />
                             <span>{formatNumber(post.views)} views</span>
+                        </li>
+                    )}
+                    {showDate && post.createdAt && (
+                        <li>
+                            <i className="fa-regular fa-calendar" aria-hidden="true" />
+                            <span>Listed {formatDate(post.createdAt)}</span>
                         </li>
                     )}
                 </ul>
