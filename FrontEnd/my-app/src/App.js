@@ -42,6 +42,14 @@ import Success from './pages/Payments/Sucess';
 import Failed from './pages/Payments/Failed'
 import ArticleDetails from './pages/Articles/ArticleDetails';
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import { lazy, Suspense } from 'react';
+
+// Dev-only user switcher (log in as any user). Needs `npm start` + REACT_APP_DEV_MODE=true,
+// and a backend with DEV_MODE=true. The condition must stay inline here: webpack only
+// drops the switcher's code from production builds when it can see the check is false.
+const DevSwitcher = process.env.NODE_ENV === 'development' && process.env.REACT_APP_DEV_MODE === 'true'
+  ? lazy(() => import('./dev/DevSwitcher'))
+  : null;
 
 
 function App() {
@@ -90,6 +98,7 @@ function App() {
         </Routes>
       </main>
       <ToastContainer />
+      {DevSwitcher && <Suspense fallback={null}><DevSwitcher /></Suspense>}
       <Footer/>
     </div>
   );

@@ -10,6 +10,8 @@ import articleRoutes from "./app/routes/articleRoutes.js";
 import auctionRoutes from "./app/routes/auctionRoutes.js";
 import bidderRoutes from "./app/routes/bidderRoutes.js";
 import paymentRoutes from "./app/routes/paymentRoutes.js";
+import devRoutes from "./app/dev/devRoutes.js";
+import { devModeEnabled } from "./app/utils/devMode.js";
 
 const REQUIRED_ENV = ['DB_URL', 'JWT_SECRET'];
 const missing = REQUIRED_ENV.filter((key) => !process.env[key]);
@@ -36,6 +38,12 @@ app.use('/api/article', articleRoutes);
 app.use('/api/auction', auctionRoutes);
 app.use('/api/bidder', bidderRoutes);
 app.use('/api/payment', paymentRoutes);
+
+// Dev tools (user switcher, mail outbox): only mounted when dev mode is on.
+if (devModeEnabled()) {
+  app.use('/api/dev', devRoutes);
+  console.warn('*** DEV MODE ON: /api/dev lets anyone on this machine log in as any user, and emails are not sent. Never use in production. ***');
+}
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 

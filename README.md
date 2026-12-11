@@ -127,6 +127,29 @@ npm start
 | `REACT_APP_API_URL` | no | Backend URL (defaults: `http://localhost:2002` in development, the Render backend in production builds) |
 | `REACT_APP_LOCATIONIQ_KEY` | no | LocationIQ key: finds map coordinates from the pincode when posting a property. Without it, users place the marker by hand |
 
+## 🛠️ Dev mode (user switcher)
+
+For local development you can switch between accounts without logging in. A **DEV** tab on the right edge of the page (or **Ctrl+Shift+U**) opens a panel with:
+
+- **Users:** search by name, email or role, filter by role, and click any user to become them. Recently used accounts are listed first. If an admin, moderator or user account is missing, **Create demo accounts** adds one of each (password `Demo@1234`).
+- **Email:** emails the app would send (password-reset OTPs, auction results) are kept here instead of being sent.
+
+Turn it on in both `.env` files, then restart both servers:
+
+```bash
+# Backend/.env
+DEV_MODE=true
+# FrontEnd/my-app/.env
+REACT_APP_DEV_MODE=true
+```
+
+It can't run in production:
+- The backend ignores `DEV_MODE` when `NODE_ENV=production`.
+- The dev endpoints only answer requests from the same machine.
+- Production builds (`npm run build`) leave the switcher's code out completely.
+
+If `DB_URL` points at the live database, you'll be switching into real accounts, and anything you change is real. Use a local or copy database for dev mode.
+
 ## 🧪 Testing
 
 Both suites use an in-memory MongoDB, so they never touch your real database.
@@ -153,6 +176,13 @@ npm test
 ```bash
 cd e2e
 npm run ui-audit
+```
+
+**Dev mode test** (`e2e/`): starts the `npm start` dev server with the user switcher on, switches between roles, checks the email outbox, and checks the safety locks (dev mode off when `NODE_ENV=production`, other machines refused).
+
+```bash
+cd e2e
+npm run test:dev-mode
 ```
 
 
