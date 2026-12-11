@@ -148,6 +148,13 @@ npm run build-app   # after any frontend change
 npm test
 ```
 
+**UI audit** (`e2e/`): opens every page as each role at desktop (1366×900) and mobile (390×844) sizes. It flags horizontal overflow, broken images, unreadable text, content outside the page background, and stray "undefined" or "NaN" text. It saves a screenshot of every page to `e2e/.output/ui/`. It uses the same build as the browser tests.
+
+```bash
+cd e2e
+npm run ui-audit
+```
+
 
 ## 👨‍💻 Author
 

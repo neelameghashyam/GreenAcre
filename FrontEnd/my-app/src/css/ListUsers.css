@@ -10,11 +10,13 @@
 
 .stats {
     display: flex;
+    flex-wrap: wrap; /* 2x2 on phones instead of squeezing off the edge */
+    gap: 0.5rem;
     justify-content: space-between;
 }
 
 .stat-item {
-    flex: 1;
+    flex: 1 1 140px;
     text-align: center; /* Center the text */
 }
 
