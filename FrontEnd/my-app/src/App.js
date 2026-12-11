@@ -82,7 +82,7 @@ function App() {
           <Route path="/all-properties" element={<PrivateRoute><AuthorizRoute permittedRoles={['admin', 'moderator']}><AllProperties /></AuthorizRoute></PrivateRoute>} />
           <Route path="/property/:id" element={<PrivateRoute><PropertyDetails /></PrivateRoute>} />
           <Route path="/auction/:id" element={<PrivateRoute><AuctionDetails /></PrivateRoute>} />
-          <Route path="/auction-calculation/:id" element={<PrivateRoute><AuctionResCalculation /></PrivateRoute>} />
+          <Route path="/auction-calculation/:id" element={<PrivateRoute><AuthorizRoute permittedRoles={['admin', 'moderator']}><AuctionResCalculation /></AuthorizRoute></PrivateRoute>} />
           <Route path="/completed-auctions" element={<PrivateRoute><CompletedAuctions /></PrivateRoute>} />
           <Route path="/my-properties" element={<PrivateRoute><MyProperties /></PrivateRoute>} />
           <Route path="/list-users" element={<PrivateRoute><AuthorizRoute permittedRoles={['admin', 'moderator']}><ListUsers /></AuthorizRoute></PrivateRoute>} />

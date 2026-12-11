@@ -311,9 +311,8 @@ try {
   await step(seller, 'my auctions shows it', async () => { await go(seller, '/my-auctions'); await seller.getByText('Mango orchard').first().waitFor({ timeout: 4000 }); });
   await step(admin, 'admin approves auction', async () => {
     await go(admin, '/all-auctions');
-    await admin.getByRole('button', { name: 'Show Not Approved Auctions' }).click();
-    admin.once('dialog', d => d.accept());
-    await admin.getByRole('button', { name: 'Approve Auction' }).first().click(); await settle(admin, 800);
+    await admin.getByRole('tab', { name: /Pending approval/ }).click();
+    await admin.getByRole('button', { name: 'Approve', exact: true }).first().click(); await settle(admin, 800);
     expect((await db.collection('auctions').findOne({ _id: auction._id })).approved === true, 'not approved');
   });
   await step(buyer, 'active auctions list shows it + subscribe banner/modal', async () => {

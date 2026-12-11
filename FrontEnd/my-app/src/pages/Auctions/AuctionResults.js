@@ -1,82 +1,124 @@
-import { useState, useEffect } from "react";
-import axios from "../../config/axios";
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import axios from '../../config/axios';
 import fileUrl from '../../utils/fileUrl';
+import { auctionCategoryLabel } from '../../utils/labels';
+import { formatDate, formatINR } from '../../utils/format';
+import { DataTable, EmptyState, ErrorState, Loader, PageHeader } from '../../components/ui';
+import '../../styles/pages/properties.css';
+
+const daysSince = (date) => Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 86400000));
 
 export default function AuctionsResults() {
-  const [auctions, setAuctions] = useState([]);
-  const [loading, setLoading] = useState(true); // State for loading
-  const [error, setError] = useState(null); // State for error handling
+    const [auctions, setAuctions] = useState(null);
+    const [error, setError] = useState(false);
 
-  useEffect(() => {
-    const fetchAuctions = async () => {
-      try {
-        const response = await axios.get("/api/auction/all");
-        setAuctions(response.data);
-      } catch (err) {
-        console.log(err);
-        setError("Failed to fetch auctions. Please try again.");
-      } finally {
-        setLoading(false); // Stop loading regardless of success or failure
-      }
-    };
-    fetchAuctions();
-  }, []);
+    const load = useCallback(async () => {
+        setError(false);
+        setAuctions(null);
+        try {
+            const response = await axios.get('/api/auction/all');
+            setAuctions(Array.isArray(response.data) ? response.data : []);
+        } catch (err) {
+            console.log(err);
+            setError(true);
+        }
+    }, []);
 
-  const formatDate = (dateString) => {
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
+    useEffect(() => {
+        load();
+    }, [load]);
 
-  // Filter auctions to only show completed ones (where endDate has passed) 
-  const completedAuctionsWithoutResults = auctions.filter((auction) => {
-    const now = new Date();
-    const endDate = new Date(auction.endDate);
+    // Ended auctions that don't have a result (final bid and winner) yet.
+    const pending = useMemo(() => {
+        const now = new Date();
+        return (auctions || [])
+            .filter((auction) => new Date(auction.endDate) < now && (!auction.finalBid || !auction.bidderName))
+            .sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
+    }, [auctions]);
 
-    // Check if auction has ended and does not have a final bid or bidder name
-    return endDate < now && (!auction.finalBid || !auction.bidderName);
-  });
-
-  return (
-    <div className="container my-5">
-      <h2 className="mb-4 text-center" style={{ color: 'black' }}>Completed Auctions Without Results</h2>
-
-      {loading && <div className="text-center"><strong>Loading...</strong></div>} {/* Loading state */}
-      {error && <div className="alert alert-danger">{error}</div>} {/* Error message */}
-
-      <div className="row">
-        {completedAuctionsWithoutResults.length > 0 ? (
-          completedAuctionsWithoutResults.map((auction) => (
-            <div key={auction._id} className="col-md-4 mb-4">
-              <div className="card h-100 shadow-sm">
-                <div className="card-body">
-                  <h5 className="card-title">{auction.title}</h5>
-                  <p className="card-text"><strong>Description:</strong> {auction.description}</p>
-                  <p className="card-text"><strong>Category:</strong> {auction.category}</p>
-                  <p className="card-text"><strong>Start Date:</strong> {formatDate(auction.startDate)}</p>
-                  <p className="card-text"><strong>End Date:</strong> {formatDate(auction.endDate)}</p>
-                  <p className="card-text"><strong>Starting Bid:</strong> ₹{auction.startBid}</p>
-                  {auction.file && (
-                    <img
-                      src={fileUrl(auction.file)}
-                      alt={auction.title}
-                      className="img-fluid mb-2"
-                      style={{ maxHeight: "200px", objectFit: "cover" }}
-                    />
-                  )}
-                  <Link to={`/auction-calculation/${auction._id}`} className="btn btn-primary">Show Auction</Link>
+    const columns = [
+        {
+            key: 'auction',
+            header: 'Auction',
+            sortValue: (a) => a.title || '',
+            render: (a) => (
+                <div className="d-flex align-items-center gap-3">
+                    {a.file ? (
+                        <img className="mod-thumb" src={fileUrl(a.file)} alt="" loading="lazy" />
+                    ) : (
+                        <span className="mod-thumb" aria-hidden="true">
+                            <i className="fa-solid fa-gavel" />
+                        </span>
+                    )}
+                    <div>
+                        <span className="mod-cell-title">{a.title}</span>
+                        <span className="mod-cell-sub">{auctionCategoryLabel(a.category)}</span>
+                    </div>
                 </div>
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="col-12">
-            <div className="alert alert-warning" role="alert">
-              No auctions to calculate results.
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+            ),
+        },
+        { key: 'ended', header: 'Ended on', sortValue: (a) => new Date(a.endDate).getTime(), render: (a) => formatDate(a.endDate) },
+        {
+            key: 'waiting',
+            header: 'Waiting',
+            sortValue: (a) => daysSince(a.endDate),
+            render: (a) => {
+                const d = daysSince(a.endDate);
+                return d === 0 ? 'Today' : `${d} ${d === 1 ? 'day' : 'days'}`;
+            },
+        },
+        { key: 'startBid', header: 'Start bid', sortValue: (a) => a.startBid || 0, render: (a) => formatINR(a.startBid) },
+        {
+            key: 'action',
+            header: 'Action',
+            className: 'text-md-end',
+            render: (a) => (
+                <Link to={`/auction-calculation/${a._id}`} className="btn btn-sm btn-primary">
+                    Calculate result
+                </Link>
+            ),
+        },
+    ];
+
+    return (
+        <div className="page-moderation ga-container ga-page">
+            <PageHeader
+                breadcrumb={[{ label: 'Auction moderation', to: '/all-auctions' }, { label: 'Results to calculate' }]}
+                eyebrow="Staff"
+                title={
+                    <>
+                        Results to calculate
+                        {auctions && pending.length > 0 && <span className="badge bg-warning text-dark ms-3 align-middle fs-6">{pending.length}</span>}
+                    </>
+                }
+                subtitle="These auctions have ended but no winner has been recorded. Calculating a result picks the highest valid bid and emails the winner."
+            />
+
+            {error ? (
+                <ErrorState title="Couldn't load auctions" onRetry={load} />
+            ) : auctions === null ? (
+                <Loader label="Loading auctions" />
+            ) : (
+                <DataTable
+                    caption="Ended auctions without a result"
+                    columns={columns}
+                    rows={pending}
+                    empty={
+                        <EmptyState
+                            icon="fa-regular fa-circle-check"
+                            title="All ended auctions have results"
+                            action={
+                                <Link to="/all-auctions" className="btn btn-outline-primary">
+                                    Back to auction moderation
+                                </Link>
+                            }
+                        >
+                            New auctions will appear here once their bidding window closes.
+                        </EmptyState>
+                    }
+                />
+            )}
+        </div>
+    );
 }
