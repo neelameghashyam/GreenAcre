@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "../../config/axios";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify"; // Import toast for notifications
+import fileUrl from '../../utils/fileUrl';
 
 export default function ArticleDetails() {
     const { id } = useParams();
@@ -39,7 +40,7 @@ export default function ArticleDetails() {
                 <div className="card">
                     {article.file && (
                         <img
-                            src={`http://localhost:2002${article.file}`}
+                            src={fileUrl(article.file)}
                             alt={article.title}
                             className="card-img-top"
                             style={{ maxHeight: "400px", objectFit: "cover" }}

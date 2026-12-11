@@ -12,7 +12,7 @@ export default function Success() {
         
         if (stripeId) {
 
-        await axios.put(`/api/payment/edit/${stripeId}`,{paymentStatus:'success'}, {
+        await axios.put(`/api/payment/verify/${stripeId}`, {}, {
             headers: { 'Authorization': localStorage.getItem('token') },
           });
         } else {

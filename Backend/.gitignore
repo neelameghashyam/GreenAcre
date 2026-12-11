@@ -21,3 +21,7 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# user uploads (runtime data, not source)
+/uploads/*
+!/uploads/.gitkeep
