@@ -18,7 +18,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "node test/api.test.mjs"
+    "test": "node test/api.test.mjs && node test/migrate-images.test.mjs",
+    "migrate-images": "node scripts/migrate-images.js"
   },
   "author": "",
   "license": "ISC",
