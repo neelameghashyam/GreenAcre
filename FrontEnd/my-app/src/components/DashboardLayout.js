@@ -5,7 +5,7 @@ import { ROLE_LABELS } from '../utils/labels';
 import '../styles/pages/dashboard.css';
 
 // Staff dashboard shell: sidebar of grouped links (off-canvas below 992px) + content.
-// `groups` = [{ label, links: [{ to, label, icon, end }] }]
+// `groups` = [{ label, links: [{ to, label, end }] }]
 export default function DashboardLayout({ role, groups, children }) {
     const [open, setOpen] = useState(false);
     const close = () => setOpen(false);
@@ -35,7 +35,6 @@ export default function DashboardLayout({ role, groups, children }) {
                                 <span id="dash-sidebar-title" className="dash-nav__title">
                                     {ROLE_LABELS[role] || 'Staff'} workspace
                                 </span>
-                                <span className={`ga-badge ${role === 'admin' ? 'ga-badge--gold' : 'ga-badge--info'}`}>{ROLE_LABELS[role] || role}</span>
                             </div>
                             {groups.map((g) => (
                                 <div className="dash-nav__group" key={g.label}>
@@ -44,8 +43,7 @@ export default function DashboardLayout({ role, groups, children }) {
                                         {g.links.map((l) => (
                                             <li key={l.to + l.label}>
                                                 <NavLink to={l.to} end={l.end} className="dash-nav__link" onClick={close}>
-                                                    <i className={`fa-solid ${l.icon}`} aria-hidden="true" />
-                                                    <span>{l.label}</span>
+                                                    {l.label}
                                                 </NavLink>
                                             </li>
                                         ))}

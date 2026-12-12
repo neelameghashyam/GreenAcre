@@ -136,7 +136,6 @@ export default function ModeratorDashboard() {
           subtitle="Clear the approval queue and keep listings and articles up to date."
           actions={
             <Link to="/article" className="btn btn-primary">
-              <i className="fa-solid fa-pen-to-square me-2" aria-hidden="true" />
               New article
             </Link>
           }
@@ -149,10 +148,10 @@ export default function ModeratorDashboard() {
         ) : (
           <>
             <div className="ga-stats">
-              {posts && <StatCard label="Pending properties" value={formatNumber(pendingPosts.length)} icon="fa-solid fa-house-circle-exclamation" tone="gold" to="/all-properties" hint={`${formatNumber(posts.length)} listings in total`} />}
-              {auctions && <StatCard label="Pending auctions" value={formatNumber(pendingAuctions.length)} icon="fa-solid fa-gavel" tone="gold" to="/all-auctions" hint={`${formatNumber(auctions.length)} auctions in total`} />}
-              {auctions && <StatCard label="Results to calculate" value={formatNumber(awaiting.length)} icon="fa-solid fa-trophy" tone={awaiting.length ? 'danger' : 'neutral'} to="/results-calculation-auctions" hint="Ended auctions without a winner" />}
-              {users && <StatCard label="Users" value={formatNumber(users.length)} icon="fa-solid fa-users" tone="info" to="/list-users" hint={`${roles[0]} admin · ${roles[1]} moderator · ${roles[2]} user`} />}
+              {posts && <StatCard label="Pending properties" value={formatNumber(pendingPosts.length)} attention={pendingPosts.length > 0} to="/all-properties" hint={`${formatNumber(posts.length)} listings in total`} />}
+              {auctions && <StatCard label="Pending auctions" value={formatNumber(pendingAuctions.length)} attention={pendingAuctions.length > 0} to="/all-auctions" hint={`${formatNumber(auctions.length)} auctions in total`} />}
+              {auctions && <StatCard label="Results to calculate" value={formatNumber(awaiting.length)} attention={awaiting.length > 0} to="/results-calculation-auctions" hint="Ended auctions without a winner" />}
+              {users && <StatCard label="Users" value={formatNumber(users.length)} to="/list-users" hint={`${roles[0]} admin · ${roles[1]} moderator · ${roles[2]} user`} />}
             </div>
 
             <section className="dash-section" aria-labelledby="dash-queue">

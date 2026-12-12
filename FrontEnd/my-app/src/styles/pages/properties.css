@@ -9,7 +9,7 @@
 .page-properties .props-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: var(--sp-10); align-items: start; }
 @media (min-width: 992px) {
   /* Plain column at lg and above, a drawer below that */
-  .page-properties .props-sidebar.offcanvas-lg { position: sticky; top: calc(var(--nav-h) + var(--sp-4)); background: none; max-height: calc(100vh - var(--nav-h) - var(--sp-8)); overflow-y: auto; scrollbar-width: thin; }
+  .page-properties .props-sidebar.offcanvas-lg { background: none; }
   .page-properties .props-sidebar .offcanvas-body { padding: 2px 6px 2px 3px; }
 }
 .page-properties .props-sidebar .offcanvas-body { display: block; }
@@ -52,7 +52,6 @@
 }
 
 /* ---------- Staff moderation ---------- */
-.page-moderation .mod-stats { margin-bottom: var(--sp-8); }
 .page-moderation .mod-controls {
   display: flex;
   flex-wrap: wrap;
