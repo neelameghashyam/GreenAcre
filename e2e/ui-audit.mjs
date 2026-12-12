@@ -109,7 +109,15 @@ const plan = [
   ['moderator', tokens.moderator, ['/moderator-dashboard', ...staffPages]],
   ['admin', tokens.admin, ['/admin-dashboard', ...staffPages]],
 ];
-const viewports = { desktop: { width: 1366, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
+const viewports = {
+  wide: { width: 1440, height: 900 },
+  desktop: { width: 1280, height: 800 },
+  tablet: { width: 834, height: 1112, isMobile: true, hasTouch: true },
+  mobile: { width: 390, height: 844, isMobile: true, hasTouch: true },
+  small: { width: 320, height: 640, isMobile: true, hasTouch: true },
+};
+const only = process.env.UI_VIEWPORTS ? process.env.UI_VIEWPORTS.split(',') : null;
+for (const k of Object.keys(viewports)) if (only && !only.includes(k)) delete viewports[k];
 
 // In-page checks. Returns a list of problem strings.
 const inspect = () => {
@@ -133,7 +141,10 @@ const inspect = () => {
   for (const img of document.images) {
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) problems.push(`broken image: ${img.getAttribute('src').slice(0, 80)}`);
   }
-  // contrast: text color vs first opaque ancestor background
+  // exactly one visible h1 per page
+  const h1s = [...document.querySelectorAll('h1')].filter(h => { const r = h.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(h).visibility !== 'hidden'; });
+  if (h1s.length !== 1) problems.push(`expected 1 visible h1, found ${h1s.length}`);
+  // contrast (WCAG AA): text color vs first opaque ancestor background
   const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const rgba = s => (s.match(/[\d.]+/g) || []).map(Number);
   const bgOf = (el) => {
@@ -153,12 +164,14 @@ const inspect = () => {
     seen.add(el);
     const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
     if (cs.visibility === 'hidden' || cs.display === 'none' || r.width === 0 || r.height === 0 || +cs.opacity < 0.2) continue;
-    if (el.closest('.dropdown-menu:not(.show), .modal:not(.show), option, select')) continue;
+    if (el.closest('.dropdown-menu:not(.show), .modal:not(.show), option, select, :disabled, [aria-disabled=true], .leaflet-container, .ga-visually-hidden')) continue;
     const bg = bgOf(el); if (!bg) continue;
     const fg = rgba(cs.color);
     const L1 = lum(fg), L2 = lum(bg);
     const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
-    if (ratio < 1.6) problems.push(`low-contrast text (${ratio.toFixed(2)}:1, ${cs.color} on rgb(${bg.slice(0, 3).join(',')})): "${t.textContent.trim().slice(0, 40)}"`);
+    const size = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700;
+    const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
+    if (ratio < need) problems.push(`low-contrast text (${ratio.toFixed(2)}:1 < ${need}, ${cs.color} on rgb(${bg.slice(0, 3).join(',')})): "${t.textContent.trim().slice(0, 40)}"`);
   }
   return problems;
 };

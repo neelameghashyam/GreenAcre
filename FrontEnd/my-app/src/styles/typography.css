@@ -1,0 +1,61 @@
+/* Manrope for headings, Inter for body. */
+body {
+  font-family: var(--ga-font-body);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--ga-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+  font-family: var(--ga-font-heading);
+  color: var(--ga-text);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+h1, .h1 { font-size: var(--fs-4xl); font-weight: 800; letter-spacing: -0.025em; }
+h2, .h2 { font-size: var(--fs-3xl); font-weight: 800; letter-spacing: -0.02em; }
+h3, .h3 { font-size: var(--fs-2xl); }
+h4, .h4 { font-size: var(--fs-xl); }
+h5, .h5 { font-size: var(--fs-lg); }
+h6, .h6 { font-size: var(--fs-md); }
+
+p { margin-bottom: var(--sp-4); }
+.lead { font-size: var(--fs-md); color: var(--ga-text-2); font-weight: 400; }
+.text-muted, .text-secondary { color: var(--ga-text-2) !important; } /* Bootstrap marks these !important too */
+small, .small { font-size: var(--fs-sm); }
+
+/* Small uppercase label above titles */
+.eyebrow {
+  display: inline-block;
+  font-family: var(--ga-font-body);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ga-leaf);
+  margin-bottom: var(--sp-2);
+}
+
+.ga-display {
+  font-family: var(--ga-font-heading);
+  font-size: var(--fs-5xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.ga-price {
+  font-family: var(--ga-font-heading);
+  font-weight: 800;
+  color: var(--ga-forest);
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--ga-leaf); text-underline-offset: 3px; }
+a:hover { color: var(--ga-forest); }

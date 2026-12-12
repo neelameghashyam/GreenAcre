@@ -1,5 +1,4 @@
-import './App.css'
-import { Routes, Route} from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Login from './pages/Login';
@@ -22,16 +21,17 @@ import AuctionsResults from './pages/Auctions/AuctionResults';
 import AuctionResCalculation from './pages/Auctions/AuctionResCalculation';
 import CompletedAuctions from './pages/Auctions/CompletedAuctions';
 import MyProperties from './pages/Properties/MyProperties';
-import RentReceipt from './pages/RentRecept';
 import ListUsers from './pages/ListUsers';
 import Forbidden from './pages/Forbidden';
+import NotFound from './pages/NotFound';
+import Loader from './components/ui/Loader';
+
 import AuthorizRoute from './components/AuthorizeRoute';
 import AllProperties from './pages/Properties/AllProperties-ad-mod';
 import AdminDashboard from './pages/AdminDashboard';
 import ModeratorDashboard from './pages/ModeratorDashboard';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import TermsAndCon from './pages/TermsAndCon';
 import Account from './pages/Account';
@@ -51,15 +51,19 @@ const DevSwitcher = process.env.NODE_ENV === 'development' && process.env.REACT_
   ? lazy(() => import('./dev/DevSwitcher'))
   : null;
 
+// @react-pdf/renderer is heavy: load the receipt tool only when it is opened.
+const RentReceipt = lazy(() => import('./pages/RentRecept'));
 
 function App() {
+  // Keyed on the path so each page gets a short fade-in (disabled under reduced motion).
+  const location = useLocation();
   return (
-    
     <div className="d-flex flex-column min-vh-100">
+      <a href="#main-content" className="ga-skip-link">Skip to content</a>
       <Navbar />
 
       {/* flex-grow keeps the footer at the bottom of short pages */}
-      <main className="flex-grow-1">
+      <main id="main-content" className="flex-grow-1 ga-page-enter" key={location.pathname}>
        <Routes>
           <Route path="/" element={<MainHome />} />
           <Route path="/profile" element={<PrivateRoute><Account /></PrivateRoute>} />
@@ -82,18 +86,19 @@ function App() {
           <Route path="/all-properties" element={<PrivateRoute><AuthorizRoute permittedRoles={['admin', 'moderator']}><AllProperties /></AuthorizRoute></PrivateRoute>} />
           <Route path="/property/:id" element={<PrivateRoute><PropertyDetails /></PrivateRoute>} />
           <Route path="/auction/:id" element={<PrivateRoute><AuctionDetails /></PrivateRoute>} />
-          <Route path="/auction-calculation/:id" element={<PrivateRoute><AuctionResCalculation /></PrivateRoute>} />
+          <Route path="/auction-calculation/:id" element={<PrivateRoute><AuthorizRoute permittedRoles={['admin', 'moderator']}><AuctionResCalculation /></AuthorizRoute></PrivateRoute>} />
           <Route path="/completed-auctions" element={<PrivateRoute><CompletedAuctions /></PrivateRoute>} />
           <Route path="/my-properties" element={<PrivateRoute><MyProperties /></PrivateRoute>} />
           <Route path="/list-users" element={<PrivateRoute><AuthorizRoute permittedRoles={['admin', 'moderator']}><ListUsers /></AuthorizRoute></PrivateRoute>} />
           <Route path="/area-converter" element={<AreaConverter />} />
           <Route path="/home" element={<Home />} />
-          <Route path="/rent-receipt" element={<RentReceipt />} />
+          <Route path="/rent-receipt" element={<Suspense fallback={<Loader label="Loading receipt tool" />}><RentReceipt /></Suspense>} />
           <Route path="/auctions" element={<AuctionList />} />
           <Route path="/articles" element={<ArticlesAll />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/terms" element={<TermsAndCon />} />
+          <Route path="*" element={<NotFound />} />
 
         </Routes>
       </main>

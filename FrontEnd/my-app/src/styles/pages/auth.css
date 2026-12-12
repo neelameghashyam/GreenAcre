@@ -1,0 +1,194 @@
+/* Auth pages: split layout (Login, Register, Forgot password) */
+.ga-auth {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: calc(100vh - var(--nav-h));
+    background: var(--ga-surface-2);
+}
+
+.ga-auth__aside {
+    position: relative;
+    background-color: var(--ga-deep);
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+}
+.ga-auth__aside::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(23, 63, 42, 0.92) 0%, rgba(23, 63, 42, 0.72) 55%, rgba(23, 63, 42, 0.88) 100%);
+}
+.ga-auth__aside-inner {
+    position: relative;
+    padding: var(--sp-5) var(--sp-5);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+}
+.ga-auth__brand img {
+    height: 40px;
+    width: auto;
+    display: block;
+    background: #fff;
+    border-radius: var(--r-sm);
+    padding: 4px 8px;
+}
+.ga-auth__headline {
+    margin: 0;
+    font-family: var(--ga-font-heading);
+    font-size: var(--fs-md, 1.05rem);
+    font-weight: 600;
+    color: #fff;
+}
+.ga-auth__points { display: none; }
+
+.ga-auth__main {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: var(--sp-8) var(--sp-4) var(--sp-16);
+}
+.ga-auth__card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--ga-surface);
+    border: 1px solid var(--ga-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--sh-2);
+    padding: var(--sp-6) var(--sp-5);
+}
+.ga-auth__title {
+    font-size: var(--fs-2xl);
+    margin: 0 0 var(--sp-2);
+    color: var(--ga-forest);
+}
+.ga-auth__subtitle {
+    color: var(--ga-text-2);
+    margin: 0 0 var(--sp-6);
+}
+.ga-auth__card form > * + * { margin-top: var(--sp-4); }
+.ga-auth__card .ga-field { margin-bottom: 0; }
+.ga-auth__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    font-size: var(--fs-sm);
+}
+.ga-auth__link {
+    color: var(--ga-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.ga-auth__link:hover { color: var(--ga-forest); }
+.ga-auth__linkbtn {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--ga-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-size: var(--fs-sm);
+}
+.ga-auth__linkbtn:disabled {
+    color: var(--ga-text-3);
+    text-decoration: none;
+    cursor: not-allowed;
+}
+.ga-auth__footer {
+    margin-top: var(--sp-6);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--ga-border);
+    text-align: center;
+    color: var(--ga-text-2);
+    font-size: var(--fs-sm);
+}
+
+/* Step dots (forgot password) */
+.ga-auth__steps {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-5);
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+    color: var(--ga-text-2);
+}
+.ga-auth__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ga-border-strong);
+}
+.ga-auth__dot.is-done { background: var(--ga-leaf); }
+.ga-auth__dot.is-current { background: var(--ga-forest); box-shadow: 0 0 0 3px rgba(23, 63, 42, 0.2); }
+.ga-auth__steps-label { margin-left: var(--sp-2); }
+
+.ga-auth__otp {
+    text-align: center;
+    font-size: var(--fs-2xl);
+    letter-spacing: 0.5em;
+    padding-left: 0.5em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Password strength hint */
+.ga-strength { margin-top: var(--sp-2); }
+.ga-strength__bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+}
+.ga-strength__bar span {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ga-border);
+}
+.ga-strength[data-level="1"] .ga-strength__bar span:nth-child(-n+1) { background: var(--ga-error); }
+.ga-strength[data-level="2"] .ga-strength__bar span:nth-child(-n+2) { background: var(--ga-gold); }
+.ga-strength[data-level="3"] .ga-strength__bar span:nth-child(-n+3) { background: var(--ga-info); }
+.ga-strength[data-level="4"] .ga-strength__bar span:nth-child(-n+4) { background: var(--ga-leaf); }
+.ga-strength__text {
+    margin-top: 4px;
+    font-size: var(--fs-xs);
+    color: var(--ga-text-2);
+}
+
+@media (min-width: 992px) {
+    .ga-auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .ga-auth__aside-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: var(--sp-6);
+        height: 100%;
+        padding: var(--sp-16) var(--sp-12);
+        max-width: 560px;
+    }
+    .ga-auth__brand img { height: 52px; }
+    .ga-auth__headline { font-size: var(--fs-4xl); line-height: 1.15; }
+    .ga-auth__points {
+        display: grid;
+        gap: var(--sp-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .ga-auth__points li {
+        display: flex;
+        gap: var(--sp-3);
+        align-items: flex-start;
+        color: rgba(255, 255, 255, 0.92);
+    }
+    .ga-auth__points i { color: var(--ga-gold); margin-top: 4px; width: 20px; text-align: center; }
+    .ga-auth__main { align-items: center; padding: var(--sp-12) var(--sp-8); }
+    .ga-auth__card { padding: var(--sp-8); }
+}
+
+/* Logged-in reset password: centred card in the app shell */
+.page-reset-password .ga-auth__card { margin-inline: auto; }

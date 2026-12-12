@@ -1,0 +1,56 @@
+/* Small helpers Bootstrap doesn't have. */
+.ga-section { padding-block: var(--sp-12); }
+@media (min-width: 992px) { .ga-section { padding-block: var(--sp-20); } }
+.ga-section-sm { padding-block: var(--sp-8); }
+
+.ga-surface { background: var(--ga-surface); }
+.ga-muted-bg { background: var(--ga-surface-2); }
+.ga-forest-bg { background: var(--ga-forest); color: #fff; }
+
+.ga-truncate-1, .ga-truncate-2, .ga-truncate-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ga-truncate-1 { -webkit-line-clamp: 1; }
+.ga-truncate-2 { -webkit-line-clamp: 2; }
+.ga-truncate-3 { -webkit-line-clamp: 3; }
+
+.ga-sticky { position: sticky; top: calc(var(--nav-h) + var(--sp-4)); }
+
+.ga-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ga-pre-line { white-space: pre-line; }
+.ga-gap-2 { gap: var(--sp-2); }
+.ga-gap-3 { gap: var(--sp-3); }
+
+/* Loading skeleton */
+.ga-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--ga-surface-3);
+  border-radius: var(--r-sm);
+}
+.ga-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: ga-shimmer 1.4s infinite;
+}
+@keyframes ga-shimmer { to { transform: translateX(100%); } }
+
+/* App pages (lists, forms, dashboards): less top space than marketing sections */
+.ga-page { padding-block: var(--sp-8) var(--sp-16); }
+@media (min-width: 992px) { .ga-page { padding-block: var(--sp-10) var(--sp-20); } }

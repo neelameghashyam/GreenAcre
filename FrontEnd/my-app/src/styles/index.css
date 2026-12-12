@@ -1,0 +1,7 @@
+/* GreenAcre design system. Imported once from src/index.js, after Bootstrap. */
+@import "./variables.css";
+@import "./bootstrap-theme.css";
+@import "./typography.css";
+@import "./global.css";
+@import "./utilities.css";
+@import "./components.css";
