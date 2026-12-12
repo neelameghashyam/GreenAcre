@@ -126,6 +126,19 @@ try {
   buyer = await login('buyer@t.com', 'NewPass1!x');
   check('can log in with new password', !!buyer);
 
+  console.log('\nImages');
+  const imageId = 'ab'.repeat(16);
+  await db.collection('images').insertOne({ _id: imageId, data: PNG, contentType: 'image/png', size: PNG.length });
+  const img = await fetch(`${BASE}/api/image/${imageId}`);
+  const imgBytes = Buffer.from(await img.arrayBuffer());
+  check('stored image is served byte for byte', img.status === 200 && imgBytes.equals(PNG), String(img.status));
+  check('image has type, cache and nosniff headers', img.headers.get('content-type') === 'image/png' && /max-age=31536000.*immutable/.test(img.headers.get('cache-control')) && img.headers.get('x-content-type-options') === 'nosniff');
+  r = await api('GET', `/api/image/${'cd'.repeat(16)}`);
+  check('unknown image -> 404', r.status === 404);
+  r = await api('GET', '/api/image/not-an-id');
+  check('malformed image id -> 404', r.status === 404);
+  await db.collection('images').deleteMany({});
+
   console.log('\nUploads + properties');
   const propFields = { type: 'sell', propertyType: 'farmLand', mapLocation: '17.1,78.2', description: 'Nice farm land here', state: 'Telangana', city: 'Medak', pincode: '502001', address: 'Village road 1', area: '10', unitMeasurement: 'acre', ownerShip: 'individual', price: '1000000', approved: 'true', views: '500' };
   r = await api('POST', '/api/property/post-property', { form: formWith(propFields, { buf: PNG, type: 'image/png', name: '../../evil.png' }) });
