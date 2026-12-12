@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import axios from '../../config/axios';
-import fileUrl from '../../utils/fileUrl';
+import { coverOf } from '../../utils/images';
 import { auctionCategoryLabel } from '../../utils/labels';
 import { formatDate, formatINR } from '../../utils/format';
-import { ErrorState, Loader, PageHeader } from '../../components/ui';
+import { ErrorState, Loader, PageHeader, Photo } from '../../components/ui';
 import '../../styles/pages/auctions.css';
 
 export default function AuctionResCalculation() {
@@ -95,7 +95,7 @@ export default function AuctionResCalculation() {
 
             <div className="calc-layout">
                 <section className="ga-card calc-summary" aria-label="Auction summary">
-                    {auction.file && <img src={fileUrl(auction.file)} alt="" className="calc-summary__img" />}
+                    <Photo src={coverOf(auction)} className="calc-summary__img" loading="eager" fallback={null} />
                     <div className="calc-summary__body">
                         <dl className="calc-facts">
                             <div>

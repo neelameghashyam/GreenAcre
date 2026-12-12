@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import axios from '../../config/axios';
-import fileUrl from '../../utils/fileUrl';
+import { coverOf } from '../../utils/images';
 import { PROPERTY_TYPES } from '../../utils/labels';
 import { formatDate, formatINR, formatNumber, propertyLocation } from '../../utils/format';
 import {
@@ -16,6 +16,7 @@ import {
     SearchBar,
     StatusBadge,
     paginate,
+    Photo,
 } from '../../components/ui';
 import '../../styles/pages/properties.css';
 
@@ -100,14 +101,17 @@ export default function AllProperties() {
         {
             key: 'thumb',
             header: 'Photo',
-            render: (p) =>
-                p.file ? (
-                    <img className="mod-thumb" src={fileUrl(p.file)} alt="" loading="lazy" />
-                ) : (
-                    <span className="mod-thumb" aria-hidden="true">
-                        <i className="fa-solid fa-seedling" />
-                    </span>
-                ),
+            render: (p) => (
+                <Photo
+                    src={coverOf(p)}
+                    className="mod-thumb"
+                    fallback={
+                        <span className="mod-thumb" aria-hidden="true">
+                            <i className="fa-solid fa-seedling" />
+                        </span>
+                    }
+                />
+            ),
         },
         {
             key: 'property',

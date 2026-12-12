@@ -4,9 +4,8 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { fetchArticles, editArticle, deleteArticle } from '../../redux-slices/articlesSlice';
 import AuthContext from '../../context/AuthContext';
-import { CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, PhotoPicker, usePhotos } from '../../components/ui';
-import fileUrl from '../../utils/fileUrl';
-import { imagesOf } from '../../utils/images';
+import { CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, Photo, PhotoPicker, usePhotos } from '../../components/ui';
+import { coverOf, imagesOf } from '../../utils/images';
 import { formatDate, readingTime } from '../../utils/format';
 import { ARTICLE_CATEGORIES } from '../../utils/labels';
 import '../../styles/pages/articles.css';
@@ -15,16 +14,6 @@ const excerpt = (text = '', max = 220) => {
     const t = text.replace(/\s+/g, ' ').trim();
     return t.length > max ? `${t.slice(0, max).replace(/\s\S*$/, '')}…` : t;
 };
-
-function ArticleImage({ article, className }) {
-    return article.file ? (
-        <img src={fileUrl(article.file)} alt="" className={className} loading="lazy" />
-    ) : (
-        <span className={`${className} art-img--empty`} aria-hidden="true">
-            <i className="fa-solid fa-newspaper" />
-        </span>
-    );
-}
 
 export default function ArticlesAll() {
     const dispatch = useDispatch();
@@ -152,7 +141,7 @@ export default function ArticlesAll() {
                 <>
                     <article className="art-featured">
                         <Link to={`/article/${featured._id}`} className="art-featured__media" tabIndex={-1} aria-hidden="true">
-                            <ArticleImage article={featured} className="art-img" />
+                            <Photo src={coverOf(featured)} className="art-img" icon="fa-solid fa-newspaper" />
                         </Link>
                         <div className="art-featured__body">
                             <div className="art-meta">
@@ -181,7 +170,7 @@ export default function ArticlesAll() {
                                 <li key={article._id}>
                                     <article className="art-card">
                                         <Link to={`/article/${article._id}`} className="art-card__media" tabIndex={-1} aria-hidden="true">
-                                            <ArticleImage article={article} className="art-img" />
+                                            <Photo src={coverOf(article)} className="art-img" icon="fa-solid fa-newspaper" />
                                         </Link>
                                         <div className="art-card__body">
                                             <div className="art-meta">

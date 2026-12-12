@@ -318,6 +318,38 @@ try {
     await img.waitFor({ timeout: 4000 });
     expect(await img.evaluate(i => i.complete && i.naturalWidth > 0), 'image not loaded');
   });
+  await step(buyer, 'gallery: thumbnails, arrow keys and full-size view', async () => {
+    const extra = await db.collection('images').insertMany([0, 1].map((i) => ({ _id: String(i).repeat(32), data: fs.readFileSync(IMG), contentType: 'image/png' })));
+    const paths = Object.values(extra.insertedIds).map((i) => `/api/image/${i}`);
+    await db.collection('posts').updateOne({ _id: prop._id }, { $push: { images: { $each: paths } } });
+    await go(buyer, '/home'); await buyer.getByText('3 photos').first().waitFor({ timeout: 4000 });
+    await go(buyer, `/property/${prop._id}`);
+    const g = buyer.locator('.ga-gallery');
+    const shown = () => g.locator('.ga-gallery__open img').getAttribute('src');
+    await g.getByRole('button', { name: 'Show photo 2' }).click();
+    expect(await shown() === API + paths[0], `thumbnail: ${await shown()}`);
+    await buyer.keyboard.press('ArrowRight');
+    expect(await shown() === API + paths[1], `arrow right: ${await shown()}`);
+    await g.getByRole('button', { name: 'Next photo' }).click();
+    expect(await shown() === API + prop.images[1], `wraps to the first: ${await shown()}`);
+    await g.getByRole('button', { name: 'Enlarge photo' }).click();
+    const box = buyer.locator('.ga-lightbox'); await box.waitFor(); await settle(buyer, 400);
+    await buyer.keyboard.press('ArrowLeft');
+    await box.getByText('(3 of 3)').waitFor({ timeout: 2000 });
+    await buyer.keyboard.press('Escape'); await box.waitFor({ state: 'detached' });
+  });
+  await step(buyer, 'missing images: the rest still show, none left shows the placeholder', async () => {
+    await db.collection('images').deleteOne({ _id: '0'.repeat(32) });
+    // an id that was never served: deleted images can still be in the browser's cache
+    await db.collection('posts').updateOne({ _id: prop._id }, { $set: { 'images.1': '/api/image/' + '2'.repeat(32) } });
+    await go(buyer, `/property/${prop._id}`); await settle(buyer);
+    expect(await buyer.locator('.ga-gallery__thumb').count() === 2, 'missing photo still listed');
+    await db.collection('posts').updateOne({ _id: prop._id }, { $set: { images: ['/api/image/' + '2'.repeat(32)] } });
+    await go(buyer, `/property/${prop._id}`); await buyer.getByText('No photo provided').waitFor({ timeout: 4000 });
+    await go(buyer, '/home'); await buyer.locator('.ga-prop-card .ga-media-placeholder').first().waitFor({ timeout: 4000 });
+    await db.collection('posts').updateOne({ _id: prop._id }, { $set: { images: [prop.images[1]] } });
+    await db.collection('images').deleteOne({ _id: '1'.repeat(32) });
+  });
   await step(buyer, 'property details + view owner details', async () => {
     await go(buyer, `/property/${prop._id}`);
     await buyer.getByRole('button', { name: /owner/i }).click();

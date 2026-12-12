@@ -3,8 +3,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import axios from '../../config/axios';
 import { fetchArticles } from '../../redux-slices/articlesSlice';
-import { EmptyState, ErrorState, Loader } from '../../components/ui';
-import fileUrl from '../../utils/fileUrl';
+import { EmptyState, ErrorState, Loader, Photo } from '../../components/ui';
+import { coverOf } from '../../utils/images';
 import { formatDate, readingTime } from '../../utils/format';
 import { ARTICLE_CATEGORIES } from '../../utils/labels';
 import '../../styles/pages/articles.css';
@@ -91,11 +91,7 @@ export default function ArticleDetails() {
                         {formatDate(article.createdAt)} · {readingTime(article.body)} min read
                     </p>
                 </div>
-                {article.file && (
-                    <figure className="art-read-hero">
-                        <img src={fileUrl(article.file)} alt="" />
-                    </figure>
-                )}
+                <Photo src={coverOf(article)} className="art-read-hero" loading="eager" fallback={null} />
                 <div className="art-read-body ga-pre-line">{article.body}</div>
             </article>
 
@@ -107,11 +103,7 @@ export default function ArticleDetails() {
                             <li key={a._id}>
                                 <article className="art-card">
                                     <Link to={`/article/${a._id}`} className="art-card__media" tabIndex={-1} aria-hidden="true">
-                                        {a.file ? (
-                                            <img src={fileUrl(a.file)} alt="" className="art-img" loading="lazy" />
-                                        ) : (
-                                            <span className="art-img art-img--empty"><i className="fa-solid fa-newspaper" /></span>
-                                        )}
+                                        <Photo src={coverOf(a)} className="art-img" icon="fa-solid fa-newspaper" />
                                     </Link>
                                     <div className="art-card__body">
                                         <div className="art-meta">

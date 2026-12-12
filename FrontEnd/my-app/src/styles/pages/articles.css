@@ -8,10 +8,8 @@
     object-fit: cover;
     background: var(--ga-surface-2);
 }
-.art-img--empty {
+.art-img.ga-media-placeholder {
     display: flex;
-    align-items: center;
-    justify-content: center;
     color: var(--ga-text-3);
     font-size: 2rem;
 }
@@ -84,8 +82,8 @@
 @media (min-width: 768px) {
     .page-article .art-read-title { font-size: var(--fs-4xl); }
 }
-.page-article .art-read-hero { margin: 0 0 var(--sp-8); }
-.page-article .art-read-hero img {
+.page-article .art-read-hero {
+    margin: 0 0 var(--sp-8);
     display: block;
     width: 100%;
     max-height: 460px;

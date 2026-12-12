@@ -49,25 +49,6 @@
 .ad-aside__inner { position: sticky; top: calc(var(--nav-h) + var(--sp-4)); }
 .ad-media-skeleton { aspect-ratio: 16 / 9; }
 
-.page-auction-details .ad-media img,
-.page-auction-details .ad-media__placeholder {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: var(--r-lg);
-  background: var(--ga-surface-2);
-}
-.page-auction-details .ad-media__placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  color: var(--ga-text-2);
-}
-.page-auction-details .ad-media__placeholder i { font-size: 2.5rem; color: var(--ga-leaf); }
-
 /* Bid panel */
 .page-auction-details .ad-panel { padding: var(--sp-5) var(--sp-6) var(--sp-6); }
 .page-auction-details .ad-panel__countdown { padding-bottom: var(--sp-4); }

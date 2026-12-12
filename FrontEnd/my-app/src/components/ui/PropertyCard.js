@@ -1,16 +1,15 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import fileUrl from '../../utils/fileUrl';
+import { imagesOf } from '../../utils/images';
 import { formatArea, formatDate, formatINR, formatNumber, pricePerAcre, propertyLocation, propertyTitle } from '../../utils/format';
 import { StatusBadge } from './Badge';
+import Photo from './Photo';
 
 // Listing for a property: photo, price and area first, then what and where it is. layout: 'grid' (image on top) or 'list' (image left).
 // `actions` replaces the default "View Details" link (owner/staff buttons).
 // excerpt: show the start of the description; showDate: add the listed date to the facts.
 export default function PropertyCard({ post, layout = 'grid', actions, showApproval = false, excerpt = false, showDate = false, linkLabel = 'View Details', headingAs: Heading = 'h3', className = '' }) {
-    const [imgFailed, setImgFailed] = useState(false);
     const to = `/property/${post._id}`;
-    const hasImage = post.file && !imgFailed;
+    const images = imagesOf(post);
     const facts = [
         pricePerAcre(post),
         post.views > 0 && `${formatNumber(post.views)} ${post.views === 1 ? 'view' : 'views'}`,
@@ -20,13 +19,8 @@ export default function PropertyCard({ post, layout = 'grid', actions, showAppro
     return (
         <article className={`ga-card ga-prop-card ga-prop-card--${layout} ${className}`}>
             <Link to={to} className="ga-prop-card__media" tabIndex={-1} aria-hidden="true">
-                {hasImage ? (
-                    <img src={fileUrl(post.file)} alt="" loading="lazy" onError={() => setImgFailed(true)} />
-                ) : (
-                    <span className="ga-media-placeholder">
-                        <i className="fa-solid fa-seedling" />
-                    </span>
-                )}
+                <Photo src={images[0]} icon="fa-solid fa-seedling" />
+                {images.length > 1 && <span className="ga-photo-count">{images.length} photos</span>}
                 {post.type && <StatusBadge status={post.type} className="ga-prop-card__purpose" />}
             </Link>
             <div className="ga-prop-card__body">

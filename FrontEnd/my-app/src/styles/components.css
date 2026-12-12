@@ -458,6 +458,9 @@ button.ga-stepper__btn:hover .ga-stepper__label { color: var(--ga-forest); text-
 .ga-logo__mark { clip-path: inset(0 83.6% 0 0); }
 .ga-logo__text { clip-path: inset(0 0 0 16.4%); filter: brightness(0) invert(1); }
 
+/* Photo count on cards */
+.ga-photo-count { position: absolute; right: var(--sp-2); bottom: var(--sp-2); padding: 0.2em 0.6em; border-radius: var(--r-sm); background: rgba(255, 255, 255, 0.94); color: var(--ga-forest); font-size: 0.8125rem; font-weight: 600; }
+
 /* ---------- Photo picker ---------- */
 .ga-photos__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-2); }
 .ga-photos__count { font-size: var(--fs-sm); color: var(--ga-text-2); }

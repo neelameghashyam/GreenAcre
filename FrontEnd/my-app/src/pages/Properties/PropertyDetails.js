@@ -4,10 +4,10 @@ import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import axios from '../../config/axios';
-import fileUrl from '../../utils/fileUrl';
+import { imagesOf } from '../../utils/images';
 import { OWNERSHIP, PURPOSES, UNITS } from '../../utils/labels';
 import { formatArea, formatDate, formatINR, formatNumber, pricePerAcre, propertyLocation } from '../../utils/format';
-import { Avatar, EmptyState, ErrorState, Modal, PropertyCard, Skeleton, StatusBadge } from '../../components/ui';
+import { Avatar, EmptyState, ErrorState, Gallery, PropertyCard, Skeleton, StatusBadge } from '../../components/ui';
 import '../../styles/pages/property-details.css';
 
 const icon = new L.Icon({
@@ -57,8 +57,6 @@ export default function PropertyDetails() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null); // 'notfound' | 'failed'
     const [reloadKey, setReloadKey] = useState(0);
-    const [zoomed, setZoomed] = useState(false);
-    const [imgFailed, setImgFailed] = useState(false);
     const [related, setRelated] = useState([]);
     const mapRef = useRef(null);
 
@@ -69,7 +67,6 @@ export default function PropertyDetails() {
             setError(null);
             setUser(false);
             setOwnerDetails(null);
-            setImgFailed(false);
             try {
                 const response = await axios.get(`/api/property/post/${id}`);
                 if (cancelled) return;
@@ -183,7 +180,6 @@ export default function PropertyDetails() {
 
     const place = [property.city, property.state].filter(Boolean).join(', ');
     const heading = `${property.propertyType || 'Property'}${place ? ` in ${place}` : ''}`;
-    const hasImage = property.file && !imgFailed;
     const purposeLabel = PURPOSES[property.type] || property.type;
 
     const facts = [
@@ -237,19 +233,7 @@ export default function PropertyDetails() {
 
             <div className="pd-layout">
                 <div className="pd-media">
-                    {hasImage ? (
-                        <button type="button" className="pd-media__btn" onClick={() => setZoomed(true)} aria-label="Enlarge photo">
-                            <img src={fileUrl(property.file)} alt={heading} onError={() => setImgFailed(true)} />
-                            <span className="pd-media__zoom" aria-hidden="true">
-                                View full photo
-                            </span>
-                        </button>
-                    ) : (
-                        <div className="pd-media__placeholder">
-                            <i className="fa-solid fa-seedling" aria-hidden="true" />
-                            <span>No photo provided</span>
-                        </div>
-                    )}
+                    <Gallery key={property._id} images={imagesOf(property)} title={heading} icon="fa-solid fa-seedling" />
                 </div>
 
                 <aside className="pd-aside" aria-label="Price and owner">
@@ -399,19 +383,6 @@ export default function PropertyDetails() {
                         ))}
                     </div>
                 </section>
-            )}
-
-            {hasImage && (
-                <Modal show={zoomed} onHide={() => setZoomed(false)} centered size="xl" contentClassName="pd-lightbox" aria-label="Property photo">
-                    <Modal.Header closeButton closeVariant="white">
-                        <Modal.Title as="h2" className="h6 mb-0">
-                            {heading}
-                        </Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>
-                        <img src={fileUrl(property.file)} alt={heading} />
-                    </Modal.Body>
-                </Modal>
             )}
         </div>
     );
