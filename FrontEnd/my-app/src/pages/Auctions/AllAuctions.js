@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import axios from '../../config/axios';
-import fileUrl from '../../utils/fileUrl';
+import { coverOf } from '../../utils/images';
 import { AUCTION_CATEGORIES, auctionCategoryLabel } from '../../utils/labels';
 import { auctionStatus, formatDate, formatINR } from '../../utils/format';
 import {
@@ -16,6 +16,7 @@ import {
     SearchBar,
     StatusBadge,
     paginate,
+    Photo,
 } from '../../components/ui';
 import '../../styles/pages/properties.css';
 
@@ -108,14 +109,17 @@ export default function AllAuctions() {
         {
             key: 'thumb',
             header: 'Photo',
-            render: (a) =>
-                a.file ? (
-                    <img className="mod-thumb" src={fileUrl(a.file)} alt="" loading="lazy" />
-                ) : (
-                    <span className="mod-thumb" aria-hidden="true">
-                        <i className="fa-solid fa-gavel" />
-                    </span>
-                ),
+            render: (a) => (
+                <Photo
+                    src={coverOf(a)}
+                    className="mod-thumb"
+                    fallback={
+                        <span className="mod-thumb" aria-hidden="true">
+                            <i className="fa-solid fa-gavel" />
+                        </span>
+                    }
+                />
+            ),
         },
         {
             key: 'title',

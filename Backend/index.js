@@ -10,6 +10,7 @@ import articleRoutes from "./app/routes/articleRoutes.js";
 import auctionRoutes from "./app/routes/auctionRoutes.js";
 import bidderRoutes from "./app/routes/bidderRoutes.js";
 import paymentRoutes from "./app/routes/paymentRoutes.js";
+import imageRoutes from "./app/routes/imageRoutes.js";
 import devRoutes from "./app/dev/devRoutes.js";
 import { devModeEnabled } from "./app/utils/devMode.js";
 
@@ -38,6 +39,7 @@ app.use('/api/article', articleRoutes);
 app.use('/api/auction', auctionRoutes);
 app.use('/api/bidder', bidderRoutes);
 app.use('/api/payment', paymentRoutes);
+app.use('/api/image', imageRoutes);
 
 // Dev tools (user switcher, mail outbox): only mounted when dev mode is on.
 if (devModeEnabled()) {

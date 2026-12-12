@@ -36,8 +36,6 @@ const FIELD = photo('paddy-banana.jpg');
 
 const mongo = await MongoMemoryServer.create();
 const uri = mongo.getUri('greenacre-ui');
-const uploadsDir = path.join(BACKEND, 'uploads');
-const uploadsBefore = new Set(fs.readdirSync(uploadsDir));
 const procs = [];
 const start = (args, opts, ready) => new Promise((resolve) => {
   const p = spawn(process.execPath, args, opts); procs.push(p);
@@ -73,10 +71,10 @@ let tokens = { admin: await tokenOf('admin') };
 await api('PUT', `/api/user/role/${people.moderator.id}`, { token: tokens.admin, json: { role: 'moderator' } });
 tokens = { ...tokens, moderator: await tokenOf('moderator'), user: await tokenOf('user'), buyer: await tokenOf('buyer') };
 
-const withImage = (fields, img = FIELD) => {
+const withImage = (fields, ...imgs) => {
   const f = new FormData();
   Object.entries(fields).forEach(([k, v]) => f.append(k, v));
-  f.append('file', new Blob([fs.readFileSync(img)], { type: 'image/jpeg' }), 'photo.jpg');
+  for (const img of imgs.length ? imgs : [FIELD]) f.append('images', new Blob([fs.readFileSync(img)], { type: 'image/jpeg' }), 'photo.jpg');
   return f;
 };
 const props = [];
@@ -91,12 +89,13 @@ for (const [i, [state, city, type, purpose, img]] of [
   props.push(await api('POST', '/api/property/post-property', { token: tokens.user, form: withImage({
     type: purpose, propertyType: type, mapLocation: '17.38,78.48', description: `Well kept ${type.toLowerCase()} with water source and road access, plot ${i + 1}`,
     state, city, pincode: '500001', address: `Survey ${10 + i}, ${city} village road`, area: String(5 + i), unitMeasurement: 'acres', ownerShip: 'owned', price: String(1500000 + i * 2350000),
-  }, photo(img)) }));
+  // the first listing has several photos, so its gallery and card count show up
+  }, photo(img), ...(i === 0 ? ['rice-transplanting.jpg', 'coconut-grove.jpg', 'rebg.jpeg'].map(photo) : [])) }));
 }
 for (const p of props.slice(0, 5)) await api('PUT', `/api/property/approve/${p._id}`, { token: tokens.admin });
 
 const day = 86400e3; const now = Date.now();
-const live = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Mango orchard 10 acres', description: 'Alphonso orchard with drip irrigation and borewell', category: 'realEstate', startDate: new Date(now - day).toISOString(), endDate: new Date(now + 3 * day).toISOString(), startBid: '100000' }) });
+const live = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Mango orchard 10 acres', description: 'Alphonso orchard with drip irrigation and borewell', category: 'realEstate', startDate: new Date(now - day).toISOString(), endDate: new Date(now + 3 * day).toISOString(), startBid: '100000' }, FIELD, photo('coconut-grove.jpg')) });
 const ended = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Tractor 45 HP', description: 'Well maintained tractor, 1200 hours', category: 'farmMachinery', startDate: new Date(now - 5 * day).toISOString(), endDate: new Date(now + day).toISOString(), startBid: '300000' }, photo('LoginBg.jpg')) });
 const pending = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Dairy cattle lot', description: '12 HF cows, vaccinated', category: 'livestock', startDate: new Date(now).toISOString(), endDate: new Date(now + 7 * day).toISOString(), startBid: '50000' }, photo('dairy-cows.jpg')) });
 const upcoming = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Paddy land, 4 acres near canal', description: 'Two-crop wetland with canal water and tar road frontage', category: 'realEstate', startDate: new Date(now + 2 * day).toISOString(), endDate: new Date(now + 9 * day).toISOString(), startBid: '2400000' }, photo('rebg.jpeg')) });
@@ -217,7 +216,6 @@ for (const [vpName, vp] of Object.entries(viewports)) {
   }
 }
 await browser.close();
-for (const f of fs.readdirSync(uploadsDir)) if (!uploadsBefore.has(f)) fs.unlinkSync(path.join(uploadsDir, f));
 procs.forEach(p => p.kill());
 await mongoose.disconnect(); await mongo.stop();
 

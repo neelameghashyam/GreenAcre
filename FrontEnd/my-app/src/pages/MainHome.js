@@ -4,8 +4,8 @@ import axios from '../config/axios';
 import statesData from '../StatesAndDistricts.json';
 import { PROPERTY_TYPES } from '../utils/labels';
 import { auctionStatus, formatDate, readingTime } from '../utils/format';
-import fileUrl from '../utils/fileUrl';
-import { AuctionCard, CardGridSkeleton, PropertyCard } from '../components/ui';
+import { coverOf } from '../utils/images';
+import { AuctionCard, CardGridSkeleton, PropertyCard, Photo } from '../components/ui';
 import heroImg from '../bgImgs/paddy-sunrise.jpg';
 import farmLandImg from '../bgImgs/paddy-banana.jpg';
 import dairyImg from '../bgImgs/dairy-cows.jpg';
@@ -324,13 +324,7 @@ const MainHome = () => {
                             {latestArticles.map((a, i) => (
                                 <article key={a._id} className={`landing-article${i === 0 ? ' landing-article--lead' : ''}`}>
                                     <Link to={`/article/${a._id}`} className="landing-article__media" tabIndex={-1} aria-hidden="true">
-                                        {a.file ? (
-                                            <img src={fileUrl(a.file)} alt="" loading="lazy" />
-                                        ) : (
-                                            <span className="ga-media-placeholder">
-                                                <i className="fa-regular fa-newspaper" />
-                                            </span>
-                                        )}
+                                        <Photo src={coverOf(a)} icon="fa-regular fa-newspaper" />
                                     </Link>
                                     <div className="landing-article__body">
                                         <h3 className="landing-article__title">

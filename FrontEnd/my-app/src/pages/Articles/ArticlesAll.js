@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { fetchArticles, editArticle, deleteArticle } from '../../redux-slices/articlesSlice';
 import AuthContext from '../../context/AuthContext';
-import { CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader } from '../../components/ui';
-import fileUrl from '../../utils/fileUrl';
+import { CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, Photo, PhotoPicker, usePhotos } from '../../components/ui';
+import { coverOf, imagesOf } from '../../utils/images';
 import { formatDate, readingTime } from '../../utils/format';
 import { ARTICLE_CATEGORIES } from '../../utils/labels';
 import '../../styles/pages/articles.css';
@@ -14,16 +14,6 @@ const excerpt = (text = '', max = 220) => {
     const t = text.replace(/\s+/g, ' ').trim();
     return t.length > max ? `${t.slice(0, max).replace(/\s\S*$/, '')}…` : t;
 };
-
-function ArticleImage({ article, className }) {
-    return article.file ? (
-        <img src={fileUrl(article.file)} alt="" className={className} loading="lazy" />
-    ) : (
-        <span className={`${className} art-img--empty`} aria-hidden="true">
-            <i className="fa-solid fa-newspaper" />
-        </span>
-    );
-}
 
 export default function ArticlesAll() {
     const dispatch = useDispatch();
@@ -34,7 +24,7 @@ export default function ArticlesAll() {
     const [category, setCategory] = useState('');
     const [editing, setEditing] = useState(null);
     const [formData, setFormData] = useState({ title: '', body: '', category: '' });
-    const [selectedFile, setSelectedFile] = useState(null);
+    const photos = usePhotos(1);
     const [saving, setSaving] = useState(false);
     const [toDelete, setToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
@@ -61,7 +51,7 @@ export default function ArticlesAll() {
     const startEdit = (article) => {
         setEditing(article);
         setFormData({ title: article.title || '', body: article.body || '', category: article.category || '' });
-        setSelectedFile(null);
+        photos.reset(imagesOf(article));
     };
 
     const handleUpdate = async (e) => {
@@ -70,7 +60,7 @@ export default function ArticlesAll() {
         articleData.append('title', formData.title);
         articleData.append('body', formData.body);
         articleData.append('category', formData.category);
-        if (selectedFile) articleData.append('file', selectedFile);
+        photos.appendTo(articleData);
         setSaving(true);
         const resultAction = await dispatch(editArticle({ id: editing._id, formData: articleData }));
         setSaving(false);
@@ -79,7 +69,8 @@ export default function ArticlesAll() {
             setEditing(null);
             dispatch(fetchArticles());
         } else {
-            toast.error('Failed to update article');
+            const data = resultAction.payload;
+            toast.error(data?.errors?.[0]?.msg || data?.error || 'Failed to update article');
         }
     };
 
@@ -150,7 +141,7 @@ export default function ArticlesAll() {
                 <>
                     <article className="art-featured">
                         <Link to={`/article/${featured._id}`} className="art-featured__media" tabIndex={-1} aria-hidden="true">
-                            <ArticleImage article={featured} className="art-img" />
+                            <Photo src={coverOf(featured)} className="art-img" icon="fa-solid fa-newspaper" />
                         </Link>
                         <div className="art-featured__body">
                             <div className="art-meta">
@@ -179,7 +170,7 @@ export default function ArticlesAll() {
                                 <li key={article._id}>
                                     <article className="art-card">
                                         <Link to={`/article/${article._id}`} className="art-card__media" tabIndex={-1} aria-hidden="true">
-                                            <ArticleImage article={article} className="art-img" />
+                                            <Photo src={coverOf(article)} className="art-img" icon="fa-solid fa-newspaper" />
                                         </Link>
                                         <div className="art-card__body">
                                             <div className="art-meta">
@@ -229,14 +220,13 @@ export default function ArticlesAll() {
                         <textarea id="edit-body" name="body" className="form-control" rows={8} value={formData.body} onChange={change} />
                     </div>
                     <div className="mb-3">
-                        <label className="form-label" htmlFor="edit-file">Replace image (optional)</label>
-                        <input id="edit-file" type="file" accept="image/*" className="form-control" onChange={(e) => setSelectedFile(e.target.files[0] || null)} />
+                        <PhotoPicker photos={photos} id="edit-file" label="Cover image (optional)" disabled={saving} />
                     </div>
                     <div className="d-flex justify-content-end gap-2">
                         <button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)}>
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary" disabled={saving}>
+                        <button type="submit" className="btn btn-primary" disabled={saving || photos.busy}>
                             {saving && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
                             Save changes
                         </button>

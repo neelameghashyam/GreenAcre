@@ -1,17 +1,16 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import fileUrl from '../../utils/fileUrl';
+import { imagesOf } from '../../utils/images';
 import { auctionStatus, formatDate, formatINR } from '../../utils/format';
 import { auctionCategoryLabel } from '../../utils/labels';
 import { StatusBadge } from './Badge';
+import Photo from './Photo';
 import Countdown from './Countdown';
 
 // Auction entry: status, title, the bid that matters now and when bidding closes.
 export default function AuctionCard({ auction, layout = 'grid', actions, highestBid, linkLabel = 'View auction', headingAs: Heading = 'h3', className = '' }) {
-    const [imgFailed, setImgFailed] = useState(false);
     const status = auctionStatus(auction);
     const to = `/auction/${auction._id}`;
-    const hasImage = auction.file && !imgFailed;
+    const images = imagesOf(auction);
     const [amountLabel, amount] =
         status === 'finalized' ? ['Final bid', auction.finalBid] : highestBid > 0 ? ['Highest bid', highestBid] : ['Starting bid', auction.startBid];
     const dateLabel = { live: 'Closes', upcoming: 'Opens', pending: 'Opens' }[status] || 'Closed';
@@ -19,13 +18,8 @@ export default function AuctionCard({ auction, layout = 'grid', actions, highest
     return (
         <article className={`ga-card ga-auc-card ga-auc-card--${layout} ${className}`}>
             <Link to={to} className="ga-auc-card__media" tabIndex={-1} aria-hidden="true">
-                {hasImage ? (
-                    <img src={fileUrl(auction.file)} alt="" loading="lazy" onError={() => setImgFailed(true)} />
-                ) : (
-                    <span className="ga-media-placeholder">
-                        <i className="fa-solid fa-gavel" />
-                    </span>
-                )}
+                <Photo src={images[0]} icon="fa-solid fa-gavel" />
+                {images.length > 1 && <span className="ga-photo-count">{images.length} photos</span>}
                 <StatusBadge status={status} className="ga-auc-card__status" />
             </Link>
             <div className="ga-auc-card__body">

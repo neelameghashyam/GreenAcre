@@ -4,10 +4,10 @@ import axios from '../../config/axios';
 import { toast } from 'react-toastify';
 import AuthContext from '../../context/AuthContext';
 import SubscriptionModal from '../../components/SubscriptionModal';
-import fileUrl from '../../utils/fileUrl';
+import { imagesOf } from '../../utils/images';
 import { auctionCategoryLabel } from '../../utils/labels';
 import { auctionStatus, formatDate, formatDateTime, formatINR } from '../../utils/format';
-import { Avatar, Countdown, EmptyState, ErrorState, Skeleton, StatusBadge, useNow } from '../../components/ui';
+import { Avatar, Countdown, EmptyState, ErrorState, Gallery, Skeleton, StatusBadge, useNow } from '../../components/ui';
 import '../../styles/pages/auctions.css';
 
 export default function AuctionDetails() {
@@ -25,7 +25,6 @@ export default function AuctionDetails() {
     const [totalBids, setTotalBids] = useState(null);
     const [payment, setPayment] = useState({});
     const [showModal, setShowModal] = useState(false);
-    const [imgFailed, setImgFailed] = useState(false);
     const now = useNow();
 
     const { state } = useContext(AuthContext);
@@ -200,7 +199,6 @@ export default function AuctionDetails() {
     const canBid = state.user && !isStaff;
     const subscribed = payment.paymentStatus === 'success';
     const minimum = Math.max(Number(auction.startBid) || 0, highestBid || 0);
-    const hasImage = auction.file && !imgFailed;
     const sortedBids = [...previousBids].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     const notLiveReason =
@@ -235,14 +233,7 @@ export default function AuctionDetails() {
 
             <div className="ad-layout">
                 <div className="ad-media">
-                    {hasImage ? (
-                        <img src={fileUrl(auction.file)} alt={auction.title} onError={() => setImgFailed(true)} />
-                    ) : (
-                        <div className="ad-media__placeholder">
-                            <i className="fa-solid fa-gavel" aria-hidden="true" />
-                            <span>No photo provided</span>
-                        </div>
-                    )}
+                    <Gallery key={auction._id} images={imagesOf(auction)} title={auction.title} icon="fa-solid fa-gavel" />
                 </div>
 
                 <aside className="ad-aside" aria-label="Bidding">

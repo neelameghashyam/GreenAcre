@@ -1,27 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from '../../config/axios';
-import fileUrl from '../../utils/fileUrl';
+import { coverOf } from '../../utils/images';
 import { AUCTION_CATEGORIES, auctionCategoryLabel } from '../../utils/labels';
 import { formatDate, formatINR } from '../../utils/format';
-import { CardGridSkeleton, EmptyState, ErrorState, PageHeader, Pagination, SearchBar, paginate } from '../../components/ui';
+import { CardGridSkeleton, EmptyState, ErrorState, PageHeader, Pagination, Photo, SearchBar, paginate } from '../../components/ui';
 import '../../styles/pages/auctions.css';
 
 const PER_PAGE = 12;
 const norm = (s) => (s || '').toString().toLowerCase();
 
 function ResultCard({ auction }) {
-    const [imgFailed, setImgFailed] = useState(false);
     return (
         <article className="ga-card ca-result">
             <div className="ca-result__media">
-                {auction.file && !imgFailed ? (
-                    <img src={fileUrl(auction.file)} alt="" loading="lazy" onError={() => setImgFailed(true)} />
-                ) : (
-                    <span className="ga-media-placeholder">
-                        <i className="fa-solid fa-gavel" aria-hidden="true" />
-                    </span>
-                )}
+                <Photo src={coverOf(auction)} icon="fa-solid fa-gavel" />
             </div>
             <div className="ca-result__body">
                 <div className="ca-result__what">

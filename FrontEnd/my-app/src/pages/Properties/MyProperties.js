@@ -4,7 +4,7 @@ import axios from '../../config/axios';
 import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
 import StatesAndDistricts from '../../StatesAndDistricts.json';
-import fileUrl from '../../utils/fileUrl';
+import { MAX_LISTING_PHOTOS, imagesOf } from '../../utils/images';
 import { OWNERSHIP, PROPERTY_TYPES, PURPOSES, UNITS } from '../../utils/labels';
 import { formatNumber } from '../../utils/format';
 import {
@@ -15,9 +15,11 @@ import {
     Modal,
     PageHeader,
     Pagination,
+    PhotoPicker,
     PropertyCard,
     SearchBar,
     paginate,
+    usePhotos,
 } from '../../components/ui';
 import '../../styles/pages/my-properties.css';
 
@@ -50,9 +52,7 @@ export default function MyProperties() {
     const [posts, setPosts] = useState(null); // null = loading
     const [error, setError] = useState(false);
     const [editMode, setEditMode] = useState(null);
-    const [editing, setEditing] = useState(null); // the post being edited (for its current photo)
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [previewUrl, setPreviewUrl] = useState('');
+    const photos = usePhotos(MAX_LISTING_PHOTOS);
     const [toDelete, setToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [tab, setTab] = useState('all');
@@ -100,22 +100,8 @@ export default function MyProperties() {
         load();
     }, [load]);
 
-    // Preview of a newly chosen photo; released when it changes or the dialog closes.
-    useEffect(() => {
-        if (!selectedFile) {
-            setPreviewUrl('');
-            return undefined;
-        }
-        const url = URL.createObjectURL(selectedFile);
-        setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url);
-    }, [selectedFile]);
-
-    const handleFileChange = (e) => setSelectedFile(e.target.files[0] || null);
-
     const handleEdit = (post) => {
         setEditMode(post._id);
-        setEditing(post);
         formik.resetForm();
         formik.setValues({
             type: post.type ?? '',
@@ -130,14 +116,13 @@ export default function MyProperties() {
             price: post.price ?? '',
             state: post.state ?? '',
         });
-        setSelectedFile(null);
+        photos.reset(imagesOf(post));
     };
 
     const closeEdit = () => {
         if (formik.isSubmitting) return;
         setEditMode(null);
-        setEditing(null);
-        setSelectedFile(null);
+        photos.reset();
     };
 
     const handleUpdate = async (postId, values) => {
@@ -145,9 +130,7 @@ export default function MyProperties() {
         Object.keys(values).forEach((key) => {
             formData.append(key, values[key]);
         });
-        if (selectedFile) {
-            formData.append('file', selectedFile);
-        }
+        photos.appendTo(formData);
         try {
             const response = await axios.put(`/api/property/edit/${postId}`, formData, {
                 headers: {
@@ -158,12 +141,12 @@ export default function MyProperties() {
             toast('Successfully Edited', { autoClose: 1000 });
             setPosts((list) => list.map((post) => (post._id === postId ? response.data : post)));
             setEditMode(null);
-            setEditing(null);
-            setSelectedFile(null);
+            photos.reset();
             formik.resetForm();
         } catch (err) {
             console.error('Error updating post:', err);
-            toast.error('Error updating post');
+            const data = err.response?.data;
+            toast.error(data?.errors?.[0]?.msg || data?.error || 'Error updating post', { autoClose: 2500 });
         }
     };
 
@@ -542,22 +525,7 @@ export default function MyProperties() {
                                 {errorText('price')}
                             </div>
                             <div className="col-12">
-                                <label htmlFor="edit-file" className="form-label">
-                                    Photo
-                                </label>
-                                <div className="myp-photo">
-                                    {previewUrl || editing?.file ? (
-                                        <img src={previewUrl || fileUrl(editing.file)} alt={previewUrl ? 'New photo' : 'Current photo'} className="myp-photo__img" />
-                                    ) : (
-                                        <span className="myp-photo__img myp-photo__img--empty" aria-hidden="true">
-                                            <i className="fa-solid fa-seedling" />
-                                        </span>
-                                    )}
-                                    <div className="myp-photo__input">
-                                        <input id="edit-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="form-control" onChange={handleFileChange} />
-                                        <small className="text-muted">{previewUrl ? 'This photo will replace the current one.' : 'Leave empty to keep the current photo. Up to 5 MB.'}</small>
-                                    </div>
-                                </div>
+                                <PhotoPicker photos={photos} id="edit-file" disabled={f.isSubmitting} />
                             </div>
                         </div>
                     </form>
@@ -566,7 +534,7 @@ export default function MyProperties() {
                     <button type="button" className="btn btn-secondary" onClick={closeEdit} disabled={f.isSubmitting}>
                         Cancel
                     </button>
-                    <button type="submit" form="myp-edit-form" className="btn btn-primary" disabled={f.isSubmitting}>
+                    <button type="submit" form="myp-edit-form" className="btn btn-primary" disabled={f.isSubmitting || photos.busy}>
                         {f.isSubmitting && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
                         Update
                     </button>
@@ -587,7 +555,7 @@ export default function MyProperties() {
                             {toDelete.propertyType}
                             {toDelete.city ? ` in ${toDelete.city}` : ''}
                         </strong>{' '}
-                        will be removed permanently, along with its photo. This can't be undone.
+                        will be removed permanently, along with its photos. This can't be undone.
                     </>
                 )}
             </ConfirmModal>

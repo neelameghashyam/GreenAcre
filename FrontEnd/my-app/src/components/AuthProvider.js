@@ -4,6 +4,9 @@ import { toast } from 'react-toastify';
 import AuthContext from '../context/AuthContext';
 import axios from '../config/axios';
 
+// The server's own message when it sent one (validation or upload errors).
+const apiMessage = (err, fallback) => err.response?.data?.errors?.[0]?.msg || err.response?.data?.error || fallback;
+
 const initialState = {
     user: null, 
     isLoggedIn: false 
@@ -147,7 +150,7 @@ function AuthProvider(props) {
             }
         } catch (err) {
             console.error('Property creation error:', err.response ? err.response.data : err.message);
-            toast.error('Property creation failed');
+            toast.error(apiMessage(err, 'Property creation failed'), { autoClose: 2500 });
         }
     };
 
@@ -162,7 +165,7 @@ function AuthProvider(props) {
             }
         } catch (err) {
             console.error('Auction creation error:', err.response ? err.response.data : err.message);
-            toast.error('Auction creation failed');
+            toast.error(apiMessage(err, 'Auction creation failed'), { autoClose: 2500 });
         }
     };
 

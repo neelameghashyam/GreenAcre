@@ -5,7 +5,7 @@ import Bidder from "../models/biddersModel.js";
 import User from "../models/userModel.js";
 import { sendMail } from "../utils/mailer.js";
 import { rejectIfInvalid, pick, assignDefined, ownedFilter, isStaff, canView } from "../utils/helpers.js";
-import { removeUpload } from "../utils/files.js";
+import { MAX_LISTING_IMAGES, saveWithImages, removeImages, currentImages } from "../utils/images.js";
 
 const LOGO_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../assets/Green_Acre.png');
 
@@ -18,8 +18,7 @@ auctionCntrl.create = async (req, res) => {
     if (rejectIfInvalid(req, res)) return;
 
     const auction = new Auction({ ...pick(req.body, EDITABLE_FIELDS), user: req.userId });
-    if (req.file) auction.file = `/uploads/${req.file.filename}`;
-    await auction.save();
+    await saveWithImages(auction, req, MAX_LISTING_IMAGES);
     res.status(201).json(auction);
 };
 
@@ -27,30 +26,21 @@ auctionCntrl.create = async (req, res) => {
 auctionCntrl.edit = async (req, res) => {
     if (rejectIfInvalid(req, res)) return;
 
-    const discardUpload = () => req.file && removeUpload(`/uploads/${req.file.filename}`);
-
     const auction = await Auction.findOne(ownedFilter(req, req.params.id));
     if (!auction) {
-        discardUpload();
         return res.status(404).json({ error: "Auction not found or you're not authorized to edit" });
     }
 
     if (!isStaff(req) && (await Bidder.exists({ auction: auction._id }))) {
-        discardUpload();
         return res.status(400).json({ error: "This auction already has bids and can no longer be edited" });
     }
 
     assignDefined(auction, req.body, EDITABLE_FIELDS);
     if (auction.endDate <= auction.startDate) {
-        discardUpload();
         return res.status(400).json({ error: "End Date must be greater than Start Date" });
     }
-    if (req.file) {
-        removeUpload(auction.file);
-        auction.file = `/uploads/${req.file.filename}`;
-    }
 
-    await auction.save();
+    await saveWithImages(auction, req, MAX_LISTING_IMAGES);
     res.status(200).json("Auction edited successfully");
 };
 
@@ -61,7 +51,7 @@ auctionCntrl.delete = async (req, res) => {
         return res.status(404).json({ message: "Auction not found or you're not authorized" });
     }
     await Bidder.deleteMany({ auction: auction._id });
-    removeUpload(auction.file);
+    await removeImages(currentImages(auction));
     res.status(200).json({ message: "Auction deleted successfully" });
 };
 

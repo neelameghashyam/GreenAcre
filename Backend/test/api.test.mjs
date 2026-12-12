@@ -1,7 +1,6 @@
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { spawn } from 'child_process';
 import crypto from 'crypto';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mongoose from 'mongoose';
@@ -11,7 +10,6 @@ import jwt from 'jsonwebtoken';
 // Email and Stripe are not available here, so those calls are expected to fail
 // gracefully (the end-to-end suite in /e2e covers them with fakes).
 const BACKEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const UPLOADS = `${BACKEND}/uploads`;
 const PORT = Number(process.env.TEST_PORT) || 2099;
 const BASE = `http://localhost:${PORT}`;
 const SECRET = 'test-secret';
@@ -24,7 +22,6 @@ const check = (name, cond, extra = '') => {
 
 const mongo = await MongoMemoryServer.create();
 const uri = mongo.getUri('greenacre');
-const uploadsBefore = new Set(fs.readdirSync(UPLOADS));
 
 const server = spawn(process.execPath, ['index.js'], {
   cwd: BACKEND,
@@ -55,12 +52,14 @@ const api = async (method, path, { token, json, form, raw } = {}) => {
 };
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-const formWith = (fields, file) => {
+const formWith = (fields, ...files) => {
   const f = new FormData();
   Object.entries(fields).forEach(([k, v]) => f.append(k, v));
-  if (file) f.append('file', new Blob([file.buf], { type: file.type }), file.name);
+  files.forEach((file) => f.append('images', new Blob([file.buf], { type: file.type }), file.name));
   return f;
 };
+// A valid PNG with extra bytes at the end, so each test image is different.
+const png = (tag) => ({ buf: Buffer.concat([PNG, Buffer.from(tag)]), type: 'image/png', name: `${tag}.png` });
 const PW = 'Passw0rd!x';
 
 try {
@@ -126,17 +125,33 @@ try {
   buyer = await login('buyer@t.com', 'NewPass1!x');
   check('can log in with new password', !!buyer);
 
+  console.log('\nImages');
+  const imageId = 'ab'.repeat(16);
+  await db.collection('images').insertOne({ _id: imageId, data: PNG, contentType: 'image/png', size: PNG.length });
+  const img = await fetch(`${BASE}/api/image/${imageId}`);
+  const imgBytes = Buffer.from(await img.arrayBuffer());
+  check('stored image is served byte for byte', img.status === 200 && imgBytes.equals(PNG), String(img.status));
+  check('image has type, cache and nosniff headers', img.headers.get('content-type') === 'image/png' && /max-age=31536000.*immutable/.test(img.headers.get('cache-control')) && img.headers.get('x-content-type-options') === 'nosniff');
+  r = await api('GET', `/api/image/${'cd'.repeat(16)}`);
+  check('unknown image -> 404', r.status === 404);
+  r = await api('GET', '/api/image/not-an-id');
+  check('malformed image id -> 404', r.status === 404);
+  await db.collection('images').deleteMany({});
+
   console.log('\nUploads + properties');
+  const imageCount = () => db.collection('images').countDocuments();
+  const IMAGE_PATH = /^\/api\/image\/[0-9a-f]{32}$/;
+  const imageText = async (p) => Buffer.from(await (await fetch(BASE + p)).arrayBuffer()).subarray(PNG.length).toString();
   const propFields = { type: 'sell', propertyType: 'farmLand', mapLocation: '17.1,78.2', description: 'Nice farm land here', state: 'Telangana', city: 'Medak', pincode: '502001', address: 'Village road 1', area: '10', unitMeasurement: 'acre', ownerShip: 'individual', price: '1000000', approved: 'true', views: '500' };
   r = await api('POST', '/api/property/post-property', { form: formWith(propFields, { buf: PNG, type: 'image/png', name: '../../evil.png' }) });
   check('anonymous upload rejected', r.status === 401);
-  check('anonymous upload wrote no file', fs.readdirSync(UPLOADS).length === uploadsBefore.size);
+  check('anonymous upload stores no image', await imageCount() === 0);
   r = await api('POST', '/api/property/post-property', { token: seller, form: formWith(propFields, { buf: Buffer.from('#!/bin/sh'), type: 'text/plain', name: 'x.sh' }) });
   check('non-image upload rejected with 400', r.status === 400, JSON.stringify(r.data));
   r = await api('POST', '/api/property/post-property', { token: seller, form: formWith(propFields, { buf: PNG, type: 'image/png', name: '../../evil.png' }) });
   check('property created', r.status === 201, JSON.stringify(r.data));
   const post = r.data;
-  check('upload gets random server-side name', /^\/uploads\/\d+-[0-9a-f]{16}\.png$/.test(post.file || ''), post.file);
+  check('upload gets a random image path', post.images.length === 1 && IMAGE_PATH.test(post.images[0]), JSON.stringify(post.images));
   check('client cannot set approved/views', post.approved === false && post.views === 0);
 
   r = await api('GET', '/api/property/posts');
@@ -162,16 +177,57 @@ try {
   r = await api('PUT', `/api/property/edit/${post._id}`, { token: seller, form: formWith({ price: 'abc' }) });
   check('edit validation enforced', r.status === 400);
   r = await api('PUT', `/api/property/edit/${post._id}`, { token: seller, form: formWith({}, { buf: PNG, type: 'image/png', name: 'new.png' }) });
-  const oldFile = post.file.split('/').pop();
-  check('replacing image deletes old file', r.status === 200 && !fs.existsSync(`${UPLOADS}/${oldFile}`));
+  check('replacing image deletes the old one', r.status === 200 && r.data.images.length === 1 && r.data.images[0] !== post.images[0] && await imageCount() === 1);
   r = await api('DELETE', `/api/property/post-delete/${post._id}`, { token: seller });
-  check('delete removes image file', r.status === 200 && !fs.existsSync(`${UPLOADS}/${r.data.file.split('/').pop()}`));
+  check('delete removes the image', r.status === 200 && await imageCount() === 0);
+
+  console.log('\nSeveral images per listing');
+  const createPost = (token, ...files) => api('POST', '/api/property/post-property', { token, form: formWith(propFields, ...files) });
+  const editPost = (id, fields, ...files) => api('PUT', `/api/property/edit/${id}`, { token: seller, form: formWith(fields, ...files) });
+  r = await createPost(seller, png('a'), png('b'), png('c'));
+  const multi = r.data;
+  check('several images keep their order', r.status === 201 && (await Promise.all(multi.images.map(imageText))).join() === 'a,b,c', JSON.stringify(r.data));
+  r = await createPost(seller, ...['1', '2', '3', '4', '5', '6'].map(png));
+  check('more than 5 images -> 400', r.status === 400 && /up to 5/.test(r.data.error), JSON.stringify(r.data));
+  r = await createPost(seller, { buf: Buffer.concat([PNG, Buffer.alloc(2 * 1024 * 1024)]), type: 'image/png', name: 'big.png' });
+  check('image over 2 MB -> 400', r.status === 400 && /2 MB/.test(r.data.error), JSON.stringify(r.data));
+  r = await createPost(seller, { buf: Buffer.from('<script>alert(1)</script>'), type: 'image/png', name: 'fake.png' });
+  check('text file renamed to .png -> 400', r.status === 400, JSON.stringify(r.data));
+  r = await api('POST', '/api/property/post-property', { token: seller, form: formWith({ type: 'sell' }, png('x')) });
+  check('invalid listing stores no image', r.status === 400 && await imageCount() === 3);
+  const list = await api('GET', '/api/property/posts', { token: admin });
+  check('lists hold image paths, not image data', JSON.stringify(list.data).length < 2000 * list.data.length);
+
+  const [imgA, imgB, imgC] = multi.images;
+  r = await editPost(multi._id, { price: '5' });
+  check('edit without images leaves them alone', r.status === 200 && r.data.images.join() === multi.images.join());
+  r = await editPost(multi._id, { imageOrder: JSON.stringify(['new:0', imgC, imgA]) }, png('d'));
+  check('edit can add, remove and reorder', r.status === 200 && (await Promise.all(r.data.images.map(imageText))).join() === 'd,c,a', JSON.stringify(r.data));
+  check('image dropped in an edit is deleted', await imageCount() === 3 && (await api('GET', imgB)).status === 404);
+
+  const other = (await createPost(buyer, png('other'))).data;
+  r = await editPost(multi._id, { imageOrder: JSON.stringify([other.images[0]]) });
+  check("cannot take another listing's image", r.status === 400 && (await api('GET', other.images[0])).status === 200);
+  for (const [name, order, files] of [
+    ['not JSON', 'nope', []], ['not a list', '{"a":1}', []], ['not strings', '[1]', []],
+    ['repeated image', JSON.stringify([imgA, imgA]), []], ['missing upload', '["new:0"]', []],
+    ['unused upload', JSON.stringify([imgA]), [png('e')]],
+    ['too many in total', JSON.stringify([imgA, imgC, 'new:0', 'new:1', 'new:2', 'new:3']), ['e', 'f', 'g', 'h'].map(png)],
+  ]) {
+    r = await editPost(multi._id, { imageOrder: order }, ...files);
+    check(`bad imageOrder rejected: ${name}`, r.status === 400, JSON.stringify(r.data));
+  }
+  check('rejected edits store nothing', await imageCount() === 4);
+  r = await editPost(multi._id, { imageOrder: '[]' });
+  check('all images can be removed', r.status === 200 && r.data.images.length === 0 && await imageCount() === 1);
+  await api('DELETE', `/api/property/post-delete/${multi._id}`, { token: seller });
+  await api('DELETE', `/api/property/post-delete/${other._id}`, { token: buyer });
 
   console.log('\nAuctions + bidding');
   const now = Date.now();
   const aFields = { title: 'Mango farm', description: 'Ten acres', category: 'farmLand', startDate: new Date(now - 3600e3).toISOString(), endDate: new Date(now + 3600e3).toISOString(), startBid: '1000', approved: 'true' };
-  r = await api('POST', '/api/auction/create', { token: seller, form: formWith(aFields) });
-  check('auction created unapproved', r.status === 201 && r.data.approved === false);
+  r = await api('POST', '/api/auction/create', { token: seller, form: formWith(aFields, png('a1'), png('a2')) });
+  check('auction created unapproved, with images', r.status === 201 && r.data.approved === false && r.data.images.length === 2);
   const auction = r.data;
   r = await api('GET', `/api/auction/get/${auction._id}`);
   check('unapproved auction hidden from public', r.status === 404);
@@ -226,11 +282,19 @@ try {
 
   console.log('\nArticles + misc');
   r = await api('POST', '/api/article/create', { token: buyer, form: formWith({ title: 't', body: 'b', category: 'c' }, { buf: PNG, type: 'image/png', name: 'a.png' }) });
-  check('user cannot create article (and no file written)', r.status === 403);
+  check('user cannot create article', r.status === 403);
   r = await api('GET', '/api/article/get-all');
   check('empty article list -> 200 []', r.status === 200 && r.data.length === 0);
   r = await api('GET', `/api/article/get/${new mongoose.Types.ObjectId()}`);
   check('missing article -> 404', r.status === 404);
+  r = await api('POST', '/api/article/create', { token: admin, form: formWith({ title: 't', body: 'b', category: 'c' }, png('one'), png('two')) });
+  check('article takes one image only', r.status === 400 && /up to 1 image$/.test(r.data.error), JSON.stringify(r.data));
+  r = await api('POST', '/api/article/create', { token: admin, form: formWith({ title: 't', body: 'b', category: 'c' }, png('one')) });
+  check('article created with image', r.status === 201 && r.data.images.length === 1, JSON.stringify(r.data));
+  r = await api('DELETE', `/api/article/delete/${r.data._id}`, { token: admin });
+  check('article delete removes its image', r.status === 200 && await imageCount() === 2);
+  r = await api('DELETE', `/api/auction/delete/${auction._id}`, { token: seller });
+  check('auction delete removes its images', r.status === 200 && await imageCount() === 0);
   r = await api('POST', '/api/user/login', { raw: '{bad json' });
   check('malformed JSON -> 400', r.status === 400);
   r = await api('GET', '/api/dev/users');
@@ -240,8 +304,6 @@ try {
   fail++;
   console.error('Test crashed:', e);
 } finally {
-  // remove files created by this test run
-  for (const f of fs.readdirSync(UPLOADS)) if (!uploadsBefore.has(f)) fs.unlinkSync(`${UPLOADS}/${f}`);
   server.kill();
   await mongoose.disconnect();
   await mongo.stop();

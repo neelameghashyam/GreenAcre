@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from '../../config/axios';
 import { toast } from 'react-toastify';
-import fileUrl from '../../utils/fileUrl';
+import { MAX_LISTING_PHOTOS, imagesOf } from '../../utils/images';
 import { AUCTION_CATEGORIES } from '../../utils/labels';
 import { auctionStatus } from '../../utils/format';
-import { AuctionCard, CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, Pagination, paginate } from '../../components/ui';
+import { AuctionCard, CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, Pagination, PhotoPicker, paginate, usePhotos } from '../../components/ui';
 import '../../styles/pages/my-properties.css';
 import '../../styles/pages/auctions.css';
 
@@ -18,12 +18,10 @@ export default function MyAuctions() {
     const [auctions, setAuctions] = useState(null); // null = loading
     const [error, setError] = useState(false);
     const [editMode, setEditMode] = useState(null);
-    const [editing, setEditing] = useState(null);
     const [editData, setEditData] = useState(emptyEdit);
     const [editErrors, setEditErrors] = useState({});
     const [saving, setSaving] = useState(false);
-    const [file, setFile] = useState(null);
-    const [previewUrl, setPreviewUrl] = useState('');
+    const photos = usePhotos(MAX_LISTING_PHOTOS);
     const [toDelete, setToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [tab, setTab] = useState('all');
@@ -47,21 +45,10 @@ export default function MyAuctions() {
         fetchMyAuctions();
     }, [fetchMyAuctions]);
 
-    useEffect(() => {
-        if (!file) {
-            setPreviewUrl('');
-            return undefined;
-        }
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
-
     const handleEdit = (auction) => {
         setEditMode(auction._id);
-        setEditing(auction);
         setEditErrors({});
-        setFile(null);
+        photos.reset(imagesOf(auction));
         setEditData({
             title: auction.title ?? '',
             description: auction.description ?? '',
@@ -75,8 +62,7 @@ export default function MyAuctions() {
     const closeEdit = () => {
         if (saving) return;
         setEditMode(null);
-        setEditing(null);
-        setFile(null);
+        photos.reset();
     };
 
     const handleEditChange = (e) => {
@@ -109,9 +95,7 @@ export default function MyAuctions() {
             formData.append('startDate', editData.startDate);
             formData.append('endDate', editData.endDate);
             formData.append('startBid', editData.startBid);
-            if (file) {
-                formData.append('file', file);
-            }
+            photos.appendTo(formData);
             await axios.put(`/api/auction/edit/${auctionId}`, formData, {
                 headers: { Authorization: localStorage.getItem('token') },
             });
@@ -119,8 +103,7 @@ export default function MyAuctions() {
             setAuctions((list) => list.map((auction) => (auction._id === auctionId ? { ...auction, ...editData } : auction)));
             toast.success('Auction updated', { autoClose: 1000 });
             setEditMode(null);
-            setEditing(null);
-            setFile(null);
+            photos.reset();
             fetchMyAuctions({ quiet: true });
         } catch (err) {
             console.error('Error updating auction:', err);
@@ -357,28 +340,7 @@ export default function MyAuctions() {
                                 {err('endDate')}
                             </div>
                             <div className="col-12">
-                                <label htmlFor="edit-file" className="form-label">
-                                    Photo
-                                </label>
-                                <div className="myp-photo">
-                                    {previewUrl || editing?.file ? (
-                                        <img src={previewUrl || fileUrl(editing.file)} alt={previewUrl ? 'New photo' : 'Current photo'} className="myp-photo__img" />
-                                    ) : (
-                                        <span className="myp-photo__img myp-photo__img--empty" aria-hidden="true">
-                                            <i className="fa-solid fa-gavel" />
-                                        </span>
-                                    )}
-                                    <div className="myp-photo__input">
-                                        <input
-                                            id="edit-file"
-                                            type="file"
-                                            accept="image/jpeg,image/png,image/webp,image/gif"
-                                            onChange={(e) => setFile(e.target.files[0] || null)}
-                                            className="form-control"
-                                        />
-                                        <small className="text-muted">{previewUrl ? 'This photo will replace the current one.' : 'Leave empty to keep the current photo.'}</small>
-                                    </div>
-                                </div>
+                                <PhotoPicker photos={photos} id="edit-file" disabled={saving} />
                             </div>
                         </div>
                     </form>
@@ -387,7 +349,7 @@ export default function MyAuctions() {
                     <button type="button" className="btn btn-secondary" onClick={closeEdit} disabled={saving}>
                         Cancel
                     </button>
-                    <button type="submit" form="mya-edit-form" className="btn btn-primary" disabled={saving}>
+                    <button type="submit" form="mya-edit-form" className="btn btn-primary" disabled={saving || photos.busy}>
                         {saving && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
                         Save
                     </button>

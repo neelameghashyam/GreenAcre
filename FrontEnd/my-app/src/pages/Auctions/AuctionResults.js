@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from '../../config/axios';
-import fileUrl from '../../utils/fileUrl';
+import { coverOf } from '../../utils/images';
 import { auctionCategoryLabel } from '../../utils/labels';
 import { formatDate, formatINR } from '../../utils/format';
-import { DataTable, EmptyState, ErrorState, Loader, PageHeader } from '../../components/ui';
+import { DataTable, EmptyState, ErrorState, Loader, PageHeader, Photo } from '../../components/ui';
 import '../../styles/pages/properties.css';
 
 const daysSince = (date) => Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 86400000));
@@ -44,13 +44,15 @@ export default function AuctionsResults() {
             sortValue: (a) => a.title || '',
             render: (a) => (
                 <div className="d-flex align-items-center gap-3">
-                    {a.file ? (
-                        <img className="mod-thumb" src={fileUrl(a.file)} alt="" loading="lazy" />
-                    ) : (
-                        <span className="mod-thumb" aria-hidden="true">
-                            <i className="fa-solid fa-gavel" />
-                        </span>
-                    )}
+                    <Photo
+                        src={coverOf(a)}
+                        className="mod-thumb"
+                        fallback={
+                            <span className="mod-thumb" aria-hidden="true">
+                                <i className="fa-solid fa-gavel" />
+                            </span>
+                        }
+                    />
                     <div>
                         <span className="mod-cell-title">{a.title}</span>
                         <span className="mod-cell-sub">{auctionCategoryLabel(a.category)}</span>

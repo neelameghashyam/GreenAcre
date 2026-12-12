@@ -18,7 +18,6 @@ if (!fs.existsSync(path.join(BUILD, 'index.html'))) {
   process.exit(1);
 }
 fs.mkdirSync(OUT, { recursive: true });
-const UPLOADS = `${BACKEND}/uploads`;
 const API = 'http://localhost:2099';
 const WEB = 'http://localhost:3099';
 const MAIL = `${OUT}/mails.jsonl`;
@@ -29,13 +28,22 @@ fs.rmSync(SHOTS, { recursive: true, force: true }); fs.mkdirSync(SHOTS);
 fs.writeFileSync(MAIL, ''); fs.writeFileSync(STRIPE_CTRL, 'paid');
 fs.writeFileSync(IMG, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
 
+// A large photo as a phone saves it: stored sideways, with an EXIF block that says so.
+const PHOTO = path.join(path.dirname(IMG), 'phone.jpg');
+const FAKE_IMG = path.join(path.dirname(IMG), 'fake.png');
+const plainJpeg = fs.readFileSync(path.join(BACKEND, '../FrontEnd/my-app/src/bgImgs/homebg.jpg'));
+const tiff = Buffer.from('4d4d002a00000008000101120003000000010006000000000000', 'hex'); // orientation 6: turn 90° clockwise
+const exif = Buffer.concat([Buffer.from('Exif\0\0', 'latin1'), tiff, Buffer.from('SECRET-GPS')]);
+const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0, exif.length + 2]), exif]);
+fs.writeFileSync(PHOTO, Buffer.concat([plainJpeg.subarray(0, 2), app1, plainJpeg.subarray(2)]));
+fs.writeFileSync(FAKE_IMG, 'not an image');
+
 const results = []; // { area, name, ok, detail }
 const issues = [];  // console / network problems seen during steps
 let area = '';
 
 const mongo = await MongoMemoryServer.create();
 const uri = mongo.getUri('greenacre');
-const uploadsBefore = new Set(fs.readdirSync(UPLOADS));
 
 const procs = [];
 const start = (args, opts, ready) => new Promise((resolve) => {
@@ -212,7 +220,8 @@ try {
     await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('.leaflet-container').click(); // drop the pin
     await f.getByRole('button', { name: 'Next' }).click();
-    await f.locator('input[type=file]').setInputFiles(IMG);
+    await f.locator('input[type=file]').setInputFiles([IMG, PHOTO]);
+    await f.getByText('2 of 5').waitFor({ timeout: 15000 });
     await f.locator('input[name=price]').fill('2500000');
     await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('button[type=submit]').click();
@@ -222,7 +231,7 @@ try {
   const prop = await db.collection('posts').findOne({});
   await step(null, 'property saved unapproved with uploaded image', async () => {
     expect(prop && prop.approved === false, 'not saved or already approved');
-    expect(/^\/uploads\/\d+-[0-9a-f]{16}\.png$/.test(prop.file), `file=${prop.file}`);
+    expect(prop.images.length === 2 && prop.images.every(p => /^\/api\/image\/[0-9a-f]{32}$/.test(p)), `images=${prop.images}`);
     expect(prop.state === 'Telangana' && prop.price === 2500000, JSON.stringify(prop));
     expect(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(String(prop.mapLocation?.[0])), `mapLocation=${prop.mapLocation}`);
   });
@@ -237,6 +246,59 @@ try {
     await seller.getByRole('button', { name: 'Update' }).click(); await settle(seller, 1000);
     const p = await db.collection('posts').findOne({ _id: prop._id });
     expect(p.price === 2400000 && p.description === prop.description, `price=${p.price}`);
+    expect(p.images.join() === prop.images.join(), 'photos changed by a price edit');
+  });
+  await step(seller, 'phone photo is shrunk, upright and without its EXIF data', async () => {
+    const stored = await db.collection('images').findOne({ _id: prop.images[1].split('/').pop() });
+    expect(stored.contentType === 'image/jpeg' && stored.size < 400 * 1024, `${stored.contentType} ${stored.size} bytes`);
+    expect(!stored.data.buffer.includes('SECRET-GPS'), 'EXIF data kept');
+    const size = await seller.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, API + prop.images[1]);
+    expect(size[1] > size[0] && Math.max(...size) <= 1600, `size ${size.join('x')}`); // the original is wider than tall
+  });
+  const openEdit = async () => {
+    await go(seller, '/my-properties');
+    await seller.getByRole('button', { name: 'Edit' }).first().click();
+    return seller.locator('.modal.show');
+  };
+  await step(seller, 'edit: add a photo, change the cover, remove one', async () => {
+    const m = await openEdit();
+    await m.locator('input[type=file]').setInputFiles(PHOTO);
+    await m.getByText('3 of 5').waitFor({ timeout: 15000 });
+    await m.getByRole('button', { name: 'Make cover photo 2' }).click();
+    await m.getByRole('button', { name: 'Remove photo 3' }).click();
+    await seller.getByRole('button', { name: 'Update' }).click(); await settle(seller, 1000);
+    const p = await db.collection('posts').findOne({ _id: prop._id });
+    expect(p.images.join() === [prop.images[1], prop.images[0]].join(), `images=${p.images}`);
+    expect(await db.collection('images').countDocuments() === 2, 'removed photo was stored');
+  });
+  await step(seller, 'edit: removing a stored photo deletes it', async () => {
+    const m = await openEdit();
+    await m.getByText('2 of 5').waitFor({ timeout: 4000 });
+    await m.getByRole('button', { name: 'Remove photo 2' }).click();
+    await seller.getByRole('button', { name: 'Update' }).click(); await settle(seller, 1000);
+    const p = await db.collection('posts').findOne({ _id: prop._id });
+    expect(p.images.join() === prop.images[1] && await db.collection('images').countDocuments() === 1, `images=${p.images}`);
+  });
+  await step(seller, 'photo picker refuses bad files and more than 5', async () => {
+    const m = await openEdit();
+    await m.locator('input[type=file]').setInputFiles(FAKE_IMG);
+    await m.getByText('fake.png: This image could not be read').waitFor({ timeout: 4000 });
+    await m.locator('input[type=file]').setInputFiles(Array(5).fill(0).map((_, i) => ({ name: `${i}.png`, mimeType: 'image/png', buffer: fs.readFileSync(IMG) })));
+    await m.getByText('You can add up to 5 photos').waitFor({ timeout: 6000 });
+    await m.getByText('5 of 5').waitFor({ timeout: 4000 });
+    expect(await m.locator('input[type=file]').count() === 0, 'can still add when full');
+    await m.getByRole('button', { name: 'Cancel' }).click();
+  });
+  await step(seller, 'a rejected upload shows the reason and keeps the form', async () => {
+    const m = await openEdit();
+    await seller.route('**/api/property/edit/**', r => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': WEB }, contentType: 'application/json', body: '{"error":"Each image must be 2 MB or smaller"}' }));
+    await m.locator('input[type=file]').setInputFiles(IMG);
+    await m.getByText('2 of 5').waitFor({ timeout: 4000 });
+    await seller.getByRole('button', { name: 'Update' }).click();
+    await toast(seller, /2 MB or smaller/);
+    expect(await m.getByText('2 of 5').count() === 1, 'form lost the photo');
+    await seller.unroute('**/api/property/edit/**');
+    await m.getByRole('button', { name: 'Cancel' }).click();
   });
   await step(mod, 'moderator approves property', async () => {
     await go(mod, '/all-properties');
@@ -252,9 +314,41 @@ try {
     expect(await anon.getByText('View Details').count() === 1, 'Telangana search missing property');
   });
   await step(anon, 'property image loads from API', async () => {
-    const img = anon.locator(`img[src="${API}${(await db.collection('posts').findOne({ _id: prop._id })).file}"]`).first();
+    const img = anon.locator(`img[src="${API}${(await db.collection('posts').findOne({ _id: prop._id })).images[0]}"]`).first();
     await img.waitFor({ timeout: 4000 });
     expect(await img.evaluate(i => i.complete && i.naturalWidth > 0), 'image not loaded');
+  });
+  await step(buyer, 'gallery: thumbnails, arrow keys and full-size view', async () => {
+    const extra = await db.collection('images').insertMany([0, 1].map((i) => ({ _id: String(i).repeat(32), data: fs.readFileSync(IMG), contentType: 'image/png' })));
+    const paths = Object.values(extra.insertedIds).map((i) => `/api/image/${i}`);
+    await db.collection('posts').updateOne({ _id: prop._id }, { $push: { images: { $each: paths } } });
+    await go(buyer, '/home'); await buyer.getByText('3 photos').first().waitFor({ timeout: 4000 });
+    await go(buyer, `/property/${prop._id}`);
+    const g = buyer.locator('.ga-gallery');
+    const shown = () => g.locator('.ga-gallery__open img').getAttribute('src');
+    await g.getByRole('button', { name: 'Show photo 2' }).click();
+    expect(await shown() === API + paths[0], `thumbnail: ${await shown()}`);
+    await buyer.keyboard.press('ArrowRight');
+    expect(await shown() === API + paths[1], `arrow right: ${await shown()}`);
+    await g.getByRole('button', { name: 'Next photo' }).click();
+    expect(await shown() === API + prop.images[1], `wraps to the first: ${await shown()}`);
+    await g.getByRole('button', { name: 'Enlarge photo' }).click();
+    const box = buyer.locator('.ga-lightbox'); await box.waitFor(); await settle(buyer, 400);
+    await buyer.keyboard.press('ArrowLeft');
+    await box.getByText('(3 of 3)').waitFor({ timeout: 2000 });
+    await buyer.keyboard.press('Escape'); await box.waitFor({ state: 'detached' });
+  });
+  await step(buyer, 'missing images: the rest still show, none left shows the placeholder', async () => {
+    await db.collection('images').deleteOne({ _id: '0'.repeat(32) });
+    // an id that was never served: deleted images can still be in the browser's cache
+    await db.collection('posts').updateOne({ _id: prop._id }, { $set: { 'images.1': '/api/image/' + '2'.repeat(32) } });
+    await go(buyer, `/property/${prop._id}`); await settle(buyer);
+    expect(await buyer.locator('.ga-gallery__thumb').count() === 2, 'missing photo still listed');
+    await db.collection('posts').updateOne({ _id: prop._id }, { $set: { images: ['/api/image/' + '2'.repeat(32)] } });
+    await go(buyer, `/property/${prop._id}`); await buyer.getByText('No photo provided').waitFor({ timeout: 4000 });
+    await go(buyer, '/home'); await buyer.locator('.ga-prop-card .ga-media-placeholder').first().waitFor({ timeout: 4000 });
+    await db.collection('posts').updateOne({ _id: prop._id }, { $set: { images: [prop.images[1]] } });
+    await db.collection('images').deleteOne({ _id: '1'.repeat(32) });
   });
   await step(buyer, 'property details + view owner details', async () => {
     await go(buyer, `/property/${prop._id}`);
@@ -275,7 +369,20 @@ try {
     await admin.getByRole('button', { name: 'Submit' }).click();
     await toast(admin, /created successfully/i); await settle(admin);
     const a = await db.collection('articles').findOne({});
-    expect(a && a.title === 'Drip irrigation basics' && a.file, `saved: ${JSON.stringify(a)}`);
+    expect(a && a.title === 'Drip irrigation basics' && a.images.length === 1, `saved: ${JSON.stringify(a)}`);
+  });
+  await step(admin, 'edit article: replace the image', async () => {
+    await go(admin, '/articles');
+    const before = (await db.collection('articles').findOne({})).images[0];
+    await admin.locator('button.btn-warning').first().click();
+    const m = admin.locator('.modal.show');
+    await m.getByAltText('Chosen image').waitFor({ timeout: 4000 });
+    await m.locator('input[type=file]').setInputFiles(PHOTO);
+    await m.locator('img[src^="blob:"]').waitFor({ timeout: 15000 });
+    await m.getByRole('button', { name: 'Save changes' }).click(); await settle(admin, 1500);
+    const a = await db.collection('articles').findOne({});
+    expect(a.images.length === 1 && a.images[0] !== before, `images=${a.images}`);
+    expect(await db.collection('images').countDocuments({ _id: before.split('/').pop() }) === 0, 'old image kept');
   });
   const article = await db.collection('articles').findOne({});
   await step(anon, 'article listed publicly + detail page', async () => {
@@ -302,12 +409,13 @@ try {
     await seller.locator('form input[name=startDate]').fill(ymd(new Date(today.getTime() - 86400e3)));
     await seller.locator('form input[name=endDate]').fill(ymd(new Date(today.getTime() + 3 * 86400e3)));
     await seller.locator('form input[name=startBid]').fill('100000');
-    await seller.locator('form input[type=file]').setInputFiles(IMG);
+    await seller.locator('form input[type=file]').setInputFiles([IMG, PHOTO]);
+    await seller.getByText('2 of 5').waitFor({ timeout: 15000 });
     await seller.getByRole('button', { name: 'Submit' }).click();
     await toast(seller, /success/i);
   });
   const auction = await db.collection('auctions').findOne({});
-  await step(null, 'auction saved unapproved', async () => expect(auction && auction.approved === false && auction.startBid === 100000, JSON.stringify(auction)));
+  await step(null, 'auction saved unapproved', async () => expect(auction && auction.approved === false && auction.startBid === 100000 && auction.images.length === 2, JSON.stringify(auction)));
   await step(seller, 'my auctions shows it', async () => { await go(seller, '/my-auctions'); await seller.getByText('Mango orchard').first().waitFor({ timeout: 4000 }); });
   await step(admin, 'admin approves auction', async () => {
     await go(admin, '/all-auctions');
@@ -474,7 +582,7 @@ try {
     await admin.getByRole('button', { name: 'Delete', exact: true }).first().click();
     await admin.locator('.modal.show').getByRole('button', { name: 'Delete article' }).click(); await settle(admin, 800);
     expect(await db.collection('articles').countDocuments() === 0, 'article not deleted');
-    expect(!fs.existsSync(`${UPLOADS}/${article.file.split('/').pop()}`), 'article image not removed');
+    expect(await db.collection('images').countDocuments({ _id: article.images[0].split('/').pop() }) === 0, 'article image not removed');
   });
   await step(seller, 'delete own property', async () => {
     await go(seller, '/my-properties');
@@ -501,7 +609,6 @@ try {
   results.push({ area, name: 'test harness', ok: false, detail: e.stack });
 } finally {
   await browser.close();
-  for (const f of fs.readdirSync(UPLOADS)) if (!uploadsBefore.has(f)) fs.unlinkSync(`${UPLOADS}/${f}`);
   const blog = backend.getLog();
   procs.forEach(p => p.kill());
   await mongoose.disconnect(); await mongo.stop();

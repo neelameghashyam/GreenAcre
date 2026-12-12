@@ -6,15 +6,17 @@ import postCntrl from '../controllers/postCntrl.js';
 import authenticateUser, { optionalAuth } from '../middlewares/authentication.js';
 import authorization from '../middlewares/authorization.js';
 import validateObjectId from '../middlewares/validateObjectId.js';
-import upload from '../middlewares/multer.js';
+import uploadImages from '../middlewares/uploadImages.js';
 import { asyncHandler as h } from '../utils/helpers.js';
+import { MAX_LISTING_IMAGES } from '../utils/images.js';
 
 const router = Router();
 const id = validateObjectId();
+const images = uploadImages(MAX_LISTING_IMAGES);
 
-// Authentication runs before the upload, so anonymous requests can't write files.
-router.post('/post-property', authenticateUser, upload.single('file'), checkSchema(postValidationSchema), h(postCntrl.create));
-router.put('/edit/:id', authenticateUser, id, upload.single('file'), checkSchema(toPartialSchema(postValidationSchema)), h(postCntrl.edit));
+// Authentication runs before the upload, so anonymous requests can't send files.
+router.post('/post-property', authenticateUser, images, checkSchema(postValidationSchema), h(postCntrl.create));
+router.put('/edit/:id', authenticateUser, id, images, checkSchema(toPartialSchema(postValidationSchema)), h(postCntrl.edit));
 router.delete('/post-delete/:id', authenticateUser, id, h(postCntrl.deletePost));
 router.get('/posts', optionalAuth, h(postCntrl.allPosts));
 router.get('/post/:id', optionalAuth, id, h(postCntrl.getPost));

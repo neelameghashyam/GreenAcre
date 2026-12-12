@@ -1,26 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useFormik } from 'formik';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { createArticle } from '../../redux-slices/articlesSlice';
-import { PageHeader } from '../../components/ui';
+import { PageHeader, PhotoPicker, usePhotos } from '../../components/ui';
 import { readingTime } from '../../utils/format';
 import { ARTICLE_CATEGORIES } from '../../utils/labels';
 import '../../styles/pages/create-property.css';
 import '../../styles/pages/articles.css';
 
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-
 export default function ArticleForm() {
     const dispatch = useDispatch();
-    const [file, setFile] = useState(null);
-    const [fileError, setFileError] = useState('');
-    const [previewUrl, setPreviewUrl] = useState('');
-    const [dragOver, setDragOver] = useState(false);
+    const photos = usePhotos(1);
     const [preview, setPreview] = useState(false);
-    const [fileKey, setFileKey] = useState(0);
 
     const formik = useFormik({
         initialValues: { title: '', body: '', category: '' },
@@ -32,38 +25,23 @@ export default function ArticleForm() {
             return errors;
         },
         onSubmit: async (values, { resetForm }) => {
-            if (fileError) return;
+            if (photos.busy) return;
             try {
-                const formData = { file, title: values.title, body: values.body, category: values.category };
+                const formData = new FormData();
+                formData.append('title', values.title);
+                formData.append('body', values.body);
+                formData.append('category', values.category);
+                photos.appendTo(formData);
                 await dispatch(createArticle(formData)).unwrap();
                 toast.success('Article created successfully', { autoClose: 1000 });
                 resetForm();
-                setFile(null);
+                photos.reset();
                 setPreview(false);
-                setFileKey((k) => k + 1);
             } catch (err) {
                 toast.error('Article creation failed. ' + (err?.errors?.[0]?.msg || err?.error || err?.message || ''));
             }
         },
     });
-
-    useEffect(() => {
-        if (!file) {
-            setPreviewUrl('');
-            return undefined;
-        }
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
-
-    const pickFile = (f) => {
-        if (!f) return;
-        setFile(f);
-        if (!IMAGE_TYPES.includes(f.type)) setFileError('Choose a JPG, PNG, WebP or GIF image');
-        else if (f.size > MAX_FILE_BYTES) setFileError('The image must be 5 MB or smaller');
-        else setFileError('');
-    };
 
     const v = formik.values;
     const showErr = (name) => (formik.touched[name] || formik.submitCount > 0) && formik.errors[name];
@@ -148,54 +126,14 @@ export default function ArticleForm() {
                     </div>
 
                     <div className="mb-2">
-                        <span className="form-label d-block">Cover image (optional)</span>
-                        <label
-                            htmlFor="art-file"
-                            className={`cp-drop ${dragOver ? 'is-over' : ''} ${fileError ? 'is-invalid' : ''} ${previewUrl ? 'has-preview' : ''}`}
-                            onDragOver={(e) => {
-                                e.preventDefault();
-                                setDragOver(true);
-                            }}
-                            onDragLeave={() => setDragOver(false)}
-                            onDrop={(e) => {
-                                e.preventDefault();
-                                setDragOver(false);
-                                pickFile(e.dataTransfer.files[0]);
-                            }}
-                        >
-                            {previewUrl ? (
-                                <>
-                                    <img src={previewUrl} alt="Selected cover" className="cp-drop__preview" />
-                                    <span className="cp-drop__change">
-                                        Change image
-                                    </span>
-                                </>
-                            ) : (
-                                <>
-                                    <i className="fa-regular fa-image cp-drop__icon" aria-hidden="true" />
-                                    <span className="cp-drop__title">Drag an image here or click to browse</span>
-                                    <span className="cp-drop__hint">JPG, PNG, WebP or GIF, up to 5 MB</span>
-                                </>
-                            )}
-                        </label>
-                        <input
-                            key={fileKey}
-                            id="art-file"
-                            type="file"
-                            name="file"
-                            accept={IMAGE_TYPES.join(',')}
-                            className="ga-visually-hidden"
-                            onChange={(e) => pickFile(e.target.files[0])}
-                        />
-                        {file && <p className="cp-file-name">{file.name}</p>}
-                        {fileError && <div className="invalid-feedback d-block">{fileError}</div>}
+                        <PhotoPicker photos={photos} id="art-file" label="Cover image (optional)" disabled={formik.isSubmitting} />
                     </div>
 
                     <div className="cp-footer">
                         <Link to="/articles" className="btn btn-outline-secondary">
                             Cancel
                         </Link>
-                        <button type="submit" className="btn btn-primary" disabled={formik.isSubmitting}>
+                        <button type="submit" className="btn btn-primary" disabled={formik.isSubmitting || photos.busy}>
                             {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
                             Submit
                         </button>
