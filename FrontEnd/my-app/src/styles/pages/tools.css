@@ -91,44 +91,51 @@
     .page-receipt .tl-span { grid-column: 1 / -1; }
 }
 .page-receipt .tl-receipt__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--ga-border); }
-.page-receipt .tl-receipt__hint { margin: 0; flex-basis: 100%; font-size: var(--fs-sm); color: var(--ga-text-2); }
+.page-receipt .ga-field { margin-bottom: 0; min-width: 0; }
 
 .page-receipt .tl-preview__paper {
     background: #fff;
     border: 1px solid var(--ga-border);
     border-radius: var(--r-md);
     box-shadow: var(--sh-1);
-    overflow: hidden;
+    padding: var(--sp-6);
     font-size: var(--fs-sm);
+    overflow-wrap: anywhere;
 }
-.page-receipt .tl-preview__band {
-    background: var(--ga-forest);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    padding: var(--sp-4) var(--sp-5);
-    font-family: var(--ga-font-heading);
-    font-weight: 700;
-    font-size: var(--fs-lg);
+.page-receipt .tl-preview__paper span { display: block; }
+.page-receipt .tl-preview__title {
+    margin: 0;
+    padding-bottom: var(--sp-3);
+    border-bottom: 2px solid var(--ga-forest);
+    font-family: var(--ga-font-body);
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    color: var(--ga-forest);
 }
-.page-receipt .tl-preview__band img { height: 28px; background: #fff; border-radius: 4px; padding: 2px 6px; }
-.page-receipt .tl-preview__body { padding: var(--sp-5); }
-.page-receipt .tl-preview__body p { line-height: 1.6; }
-.page-receipt .tl-preview__table { margin: 0; border: 1px solid var(--ga-border); border-radius: var(--r-sm); }
-.page-receipt .tl-preview__table > div { display: grid; grid-template-columns: 38% 1fr; border-bottom: 1px solid var(--ga-border); }
-.page-receipt .tl-preview__table > div:last-child { border-bottom: 0; }
-.page-receipt .tl-preview__table dt { background: var(--ga-surface-2); padding: 8px 10px; font-weight: 600; color: var(--ga-text-2); font-size: var(--fs-xs); }
-.page-receipt .tl-preview__table dd { margin: 0; padding: 8px 10px; overflow-wrap: anywhere; }
-.page-receipt .tl-preview__sign {
-    margin: var(--sp-10) 0 0 auto;
-    width: 45%;
-    border-top: 1px solid var(--ga-text);
-    padding-top: 6px;
-    text-align: center;
+.page-receipt .tl-preview__label { font-size: var(--fs-xs); color: var(--ga-text-2); margin-bottom: 2px; }
+.page-receipt .tl-preview__strong { font-weight: 600; }
+.page-receipt .tl-preview__cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.page-receipt .tl-preview__cols > div { min-width: 0; }
+.page-receipt .tl-preview__sum { margin-top: var(--sp-5); padding: var(--sp-4); border: 1px solid var(--ga-border-strong); border-radius: var(--r-sm); }
+.page-receipt .tl-preview__sum .tl-preview__cols { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.page-receipt .tl-preview__amount { font-size: var(--fs-xl); font-weight: 600; line-height: 1.2; }
+.page-receipt .tl-preview__words { margin: var(--sp-3) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--ga-border-strong); }
+.page-receipt .tl-preview__intro { margin: var(--sp-5) 0 0; line-height: 1.6; }
+.page-receipt .tl-preview__section { margin-top: var(--sp-5); }
+.page-receipt .tl-preview__signrow { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-10); }
+.page-receipt .tl-preview__stamp {
+    width: 76px;
+    height: 88px;
     display: grid;
+    place-items: center;
+    text-align: center;
+    border: 1px dashed var(--ga-text-2);
+    font-size: var(--fs-xs);
+    color: var(--ga-text-2);
 }
+.page-receipt .tl-preview__sign { width: 47%; margin-left: auto; padding-top: 6px; border-top: 1px solid var(--ga-text); }
+.page-receipt .tl-preview__date { margin-top: var(--sp-4); border-bottom: 1px solid var(--ga-text); }
+.page-receipt .tl-preview__footer { margin: var(--sp-6) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--ga-border); text-align: center; font-size: var(--fs-xs); color: var(--ga-text-2); }
 @media (min-width: 992px) {
     .page-receipt .tl-receipt { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
     .page-receipt .tl-preview { position: sticky; top: calc(var(--nav-h) + var(--sp-4)); }

@@ -565,14 +565,25 @@ try {
     const body = await anon.locator('body').innerText();
     expect(/4\.04|4\.05/.test(body), 'expected ~4.047 hectares in result');
   });
-  await step(anon, 'rent receipt generates PDF link', async () => {
+  await step(anon, 'rent receipt shows what is missing or wrong', async () => {
     await go(anon, '/rent-receipt');
-    for (const [n, v] of [['tenantName', 'Ravi'], ['ownerName', 'Lata'], ['rentAmount', '15000'], ['ownerPan', 'ABCDE1234F'], ['rentedAddress', 'Plot 4, Hyderabad'], ['ownerAddress', 'Plot 9, Hyderabad']]) await anon.fill(`[name=${n}]`, v);
-    await anon.fill('[name=startDate]', ymd(new Date(today.getTime() - 60 * 86400e3))); await anon.fill('[name=endDate]', ymd(today));
-    const link = anon.getByRole('link', { name: 'Generate Receipt' });
-    await link.waitFor({ timeout: 10000 });
-    const href = await link.getAttribute('href');
-    expect(href && href.startsWith('blob:'), `href=${href}`);
+    await anon.getByRole('button', { name: 'Download receipt' }).click();
+    expect(await anon.locator('.invalid-feedback').count() === 8, `${await anon.locator('.invalid-feedback').count()} errors`);
+    expect(await anon.evaluate(() => document.activeElement.name) === 'ownerName', 'first error not focused');
+    await anon.fill('[name=tenantName]', 'రవి');
+    await anon.getByText('Please use English letters').waitFor({ timeout: 2000 });
+  });
+  await step(anon, 'rent receipt downloads a one-page PDF and keeps the form', async () => {
+    for (const [n, v] of [['tenantName', 'Ravi Teja'], ['ownerName', 'Lata'], ['rentAmount', '1,25,000'], ['rentedAddress', 'Plot 4, Hyderabad'], ['ownerAddress', 'Plot 9, Hyderabad'], ['startDate', '2026-11-01'], ['endDate', '2026-11-30']]) await anon.fill(`[name=${n}]`, v);
+    await anon.selectOption('[name=paymentMode]', 'cash');
+    const preview = await anon.locator('.tl-preview').innerText();
+    for (const text of ['₹1,25,000', 'Rupees One Lakh Twenty-Five Thousand Only', '1 Nov 2026 – 30 Nov 2026', 'in cash', 'Revenue stamp']) expect(preview.includes(text), `preview has no "${text}"`);
+    const [file] = await Promise.all([anon.waitForEvent('download', { timeout: 20000 }), anon.getByRole('button', { name: 'Download receipt' }).click()]);
+    expect(await file.failure() === null, `download failed: ${await file.failure()}`);
+    expect(file.suggestedFilename() === 'Rent-Receipt-Ravi-Teja-Nov-2026.pdf', file.suggestedFilename());
+    const bytes = fs.readFileSync(await file.path(), 'latin1');
+    expect(bytes.startsWith('%PDF-') && (bytes.match(/\/Type \/Page\b/g) || []).length === 1, 'not a one-page PDF');
+    expect(await anon.inputValue('[name=tenantName]') === 'Ravi Teja', 'form was emptied');
   });
 
   // ---------------------------------------------------------------- cleanup actions
