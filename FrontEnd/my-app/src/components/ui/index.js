@@ -12,6 +12,7 @@ export { default as SearchBar } from './SearchBar';
 export { default as Pagination, paginate } from './Pagination';
 export { default as Countdown, useNow } from './Countdown';
 export { default as Avatar } from './Avatar';
+export { default as Logo } from './Logo';
 export { default as StatCard } from './StatCard';
 export { default as DataTable } from './DataTable';
 export { default as PropertyCard } from './PropertyCard';

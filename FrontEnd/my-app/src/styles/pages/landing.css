@@ -29,18 +29,6 @@
     linear-gradient(0deg, rgba(12, 33, 22, 0.55) 0%, transparent 40%);
 }
 .page-landing .landing-hero__content { padding-block: var(--sp-16) calc(var(--sp-20) + var(--sp-8)); }
-.page-landing .landing-hero__eyebrow {
-  display: inline-block;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid rgba(231, 190, 105, 0.6);
-  border-radius: var(--r-pill);
-  color: var(--ga-gold);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: var(--sp-5);
-}
 .page-landing .landing-hero__title {
   color: #fff;
   font-size: var(--fs-5xl);
