@@ -103,7 +103,7 @@ export default function RentReceipt() {
       />
 
       <div className="tl-receipt">
-        <form className="ga-card tl-receipt__form" onSubmit={(e) => e.preventDefault()}>
+        <form className="tl-receipt__form" onSubmit={(e) => e.preventDefault()}>
           {GROUPS.map((g) => (
             <fieldset key={g.title} className="tl-group">
               <legend>{g.title}</legend>

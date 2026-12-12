@@ -120,7 +120,6 @@ export default function ArticleForm() {
                         <div className="art-body-head">
                             <label className="form-label mb-0" htmlFor="art-body">Body</label>
                             <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>
-                                <i className={`fa-regular ${preview ? 'fa-pen-to-square' : 'fa-eye'} me-2`} aria-hidden="true" />
                                 {preview ? 'Back to editing' : 'Preview'}
                             </button>
                         </div>
@@ -168,7 +167,6 @@ export default function ArticleForm() {
                                 <>
                                     <img src={previewUrl} alt="Selected cover" className="cp-drop__preview" />
                                     <span className="cp-drop__change">
-                                        <i className="fa-solid fa-arrows-rotate me-2" aria-hidden="true" />
                                         Change image
                                     </span>
                                 </>

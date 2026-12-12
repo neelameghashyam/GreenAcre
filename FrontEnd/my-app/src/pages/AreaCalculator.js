@@ -81,14 +81,14 @@ const selectStyles = {
     control: (base, s) => ({
         ...base,
         minHeight: 48,
-        borderRadius: 10,
-        borderColor: s.isFocused ? '#47703c' : '#d5ddd5',
-        boxShadow: s.isFocused ? '0 0 0 3px rgba(54,122,76,0.25)' : 'none',
+        borderRadius: 6,
+        borderColor: s.isFocused ? '#47703c' : '#c9cfc3',
+        boxShadow: s.isFocused ? '0 0 0 3px rgba(71,112,60,0.28)' : 'none',
         '&:hover': { borderColor: '#47703c' },
     }),
-    option: (base, s) => ({ ...base, backgroundColor: s.isSelected ? '#234b35' : s.isFocused ? '#eef4ef' : '#fff', color: s.isSelected ? '#fff' : '#303a32' }),
+    option: (base, s) => ({ ...base, backgroundColor: s.isSelected ? '#234b35' : s.isFocused ? '#eef1ea' : '#fff', color: s.isSelected ? '#fff' : '#303a32' }),
     menu: (base) => ({ ...base, zIndex: 20 }),
-    placeholder: (base) => ({ ...base, color: '#5f6b61' }),
+    placeholder: (base) => ({ ...base, color: '#5e675e' }),
 };
 
 export default function AreaConverter() {
@@ -143,7 +143,7 @@ export default function AreaConverter() {
                 subtitle="Convert between 32 land measurement units used across India, from acres and hectares to guntha, bigha and cents."
             />
 
-            <form className="ga-card tl-converter" onSubmit={handleConvert} noValidate>
+            <form className="tl-converter" onSubmit={handleConvert} noValidate>
                 <div className="tl-conv-grid">
                     <div className="tl-pane">
                         <label className="form-label" htmlFor="conv-value">Value</label>
