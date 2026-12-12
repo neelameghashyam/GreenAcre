@@ -185,7 +185,7 @@
 /* One strip of figures divided by rules */
 .ga-stats { display: flex; flex-wrap: wrap; background: var(--ga-surface); border: 1px solid var(--ga-border); border-radius: var(--r-lg); overflow: hidden; }
 .ga-stat {
-  flex: 1 1 170px;
+  flex: 1 1 140px;
   display: flex;
   flex-direction: column;
   min-width: 0;

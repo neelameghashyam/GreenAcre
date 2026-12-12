@@ -23,6 +23,7 @@
     z-index: -1;
     background: linear-gradient(90deg, rgba(18, 38, 27, 0.82) 0%, rgba(18, 38, 27, 0.55) 50%, rgba(18, 38, 27, 0.12) 100%);
 }
+@media (max-width: 767.98px) { .page-about .st-hero::after { background: rgba(18, 38, 27, 0.62); } }
 .page-about .st-hero__inner { padding-block: var(--sp-16); }
 .page-about .st-hero__title { color: #fff; font-size: var(--fs-4xl); margin: var(--sp-2) 0 var(--sp-3); }
 .page-about .st-hero__lead { color: rgba(255, 255, 255, 0.92); font-size: var(--fs-lg); max-width: 620px; margin: 0; }

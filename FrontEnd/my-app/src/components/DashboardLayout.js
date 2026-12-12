@@ -38,7 +38,7 @@ export default function DashboardLayout({ role, groups, children }) {
                             </div>
                             {groups.map((g) => (
                                 <div className="dash-nav__group" key={g.label}>
-                                    <span className="dash-nav__label">{g.label}</span>
+                                    {g.links.length > 1 && <span className="dash-nav__label">{g.label}</span>}
                                     <ul>
                                         {g.links.map((l) => (
                                             <li key={l.to + l.label}>

@@ -88,6 +88,15 @@
   --bs-btn-active-bg: var(--ga-surface-3);
   --bs-btn-active-color: var(--ga-text);
 }
+.btn-outline-secondary {
+  --bs-btn-color: var(--ga-text);
+  --bs-btn-border-color: var(--ga-border-strong);
+  --bs-btn-hover-bg: var(--ga-surface-2);
+  --bs-btn-hover-border-color: var(--ga-text-2);
+  --bs-btn-hover-color: var(--ga-text);
+  --bs-btn-active-bg: var(--ga-surface-3);
+  --bs-btn-active-color: var(--ga-text);
+}
 .btn-outline-primary {
   --bs-btn-color: var(--ga-forest);
   --bs-btn-border-color: var(--ga-border-strong);

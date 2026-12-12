@@ -205,7 +205,7 @@ for (const [vpName, vp] of Object.entries(viewports)) {
       pageErrors = [];
       await page.goto(WEB + p, { waitUntil: 'networkidle' }).catch(e => pageErrors.push('navigation: ' + e.message.slice(0, 80)));
       // Scroll through once so lazy images load before the checks and the screenshot
-      await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); await Promise.race([Promise.all([...document.images].map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 4000))]); }).catch(() => {});
+      await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 40)); } window.scrollTo({ top: 0, behavior: 'instant' }); await Promise.race([Promise.all([...document.images].map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 4000))]); }).catch(() => {});
       await page.waitForTimeout(700);
       // Close the subscription modal if it covers the page, so the page itself is audited
       const problems = [...await page.evaluate(inspect), ...pageErrors];

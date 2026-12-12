@@ -29,6 +29,7 @@
   transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .cp-tile .form-check-input { flex: none; margin: 0; }
+.cp-tile .form-check-input:not(:checked) { background-color: #fff; border-color: #7d877e; }
 .cp-tile:hover { border-color: var(--ga-leaf); }
 .cp-tile.is-selected { border-color: var(--ga-forest); background: var(--ga-success-bg); font-weight: 600; }
 

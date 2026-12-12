@@ -127,13 +127,13 @@
 /* Section name on the left, its fields on the right */
 .page-create-auction .ca-section { position: relative; min-width: 0; margin: 0; padding: var(--sp-6) 0 var(--sp-8); border: 0; border-top: 1px solid var(--ga-border-strong); }
 .page-create-auction .ca-section__title { float: left; width: 200px; margin: 0; font-family: var(--ga-font-heading); font-size: var(--fs-lg); font-weight: 600; }
-.page-create-auction .ca-section__fields { margin-left: 232px; }
+.page-create-auction .ca-section__fields { clear: none; margin-left: 232px; }
 .page-create-auction .ca-bid { max-width: 320px; }
 .page-create-auction .ca-footer { margin-top: 0; }
 @media (max-width: 767.98px) {
   .page-create-auction .ca-section__title { float: none; width: 100%; margin-bottom: var(--sp-4); }
   .page-create-auction .ca-section__fields { margin-left: 0; }
-  .page-create-auction .ca-footer { margin: 0; padding-inline: 0; background: var(--ga-bg); box-shadow: none; border-radius: 0; }
+  .page-create-auction .ca-footer { flex-direction: column; align-items: stretch; position: static; margin: 0; padding-inline: 0; background: var(--ga-bg); box-shadow: none; border-radius: 0; }
 }
 
 /* ---------- My auctions ---------- */

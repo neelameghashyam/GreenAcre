@@ -7,6 +7,7 @@
 
 /* Sidebar */
 .dash-sidebar.offcanvas-lg { --bs-offcanvas-width: 300px; }
+.dash-nav { width: 100%; }
 .dash-nav__head { margin-bottom: var(--sp-5); }
 .dash-nav__title { padding-left: calc(var(--sp-3) + 3px); font-family: var(--ga-font-heading); font-weight: 700; color: var(--ga-forest); }
 .dash-nav__group + .dash-nav__group { margin-top: var(--sp-5); }
