@@ -101,9 +101,8 @@ export default function Account() {
     return (
         <div className="page-account ga-container ga-page">
             <header className="acc-hero">
-                <div className="acc-hero__banner" aria-hidden="true" />
                 <div className="acc-hero__body">
-                    <Avatar name={user?.name || state.user?.name || ''} size={96} className="acc-hero__avatar" />
+                    <Avatar name={user?.name || state.user?.name || ''} size={72} className="acc-hero__avatar" />
                     <div className="acc-hero__text">
                         <h1 className="acc-hero__name">{user ? user.name : <Skeleton width="220px" height="2rem" />}</h1>
                         <div className="acc-hero__meta">
@@ -130,7 +129,6 @@ export default function Account() {
                             </h2>
                             {!isEditing && user && (
                                 <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setIsEditing(true)}>
-                                    <i className="fa-solid fa-pen me-1" aria-hidden="true" />
                                     Edit
                                 </button>
                             )}
@@ -217,14 +215,11 @@ export default function Account() {
                         )}
                     </section>
 
-                    <section className="ga-card acc-card" aria-labelledby="acc-security-title">
+                    <section className="acc-section" aria-labelledby="acc-security-title">
                         <h2 id="acc-security-title" className="acc-card__title">
                             Security
                         </h2>
                         <div className="acc-security">
-                            <span className="acc-security__icon" aria-hidden="true">
-                                <i className="fa-solid fa-key" />
-                            </span>
                             <div className="acc-security__text">
                                 <strong>Password</strong>
                                 <span>Change it regularly and don't reuse passwords from other sites.</span>
@@ -242,37 +237,29 @@ export default function Account() {
                 </div>
 
                 <aside className="acc-aside">
-                    <section className="ga-card acc-card" aria-labelledby="acc-activity-title">
+                    <section className="acc-section" aria-labelledby="acc-activity-title">
                         <h2 id="acc-activity-title" className="acc-card__title">
                             Your activity
                         </h2>
                         <div className="acc-activity">
                             <Link to="/my-properties" className="acc-activity__item">
-                                <span className="acc-activity__icon" aria-hidden="true">
-                                    <i className="fa-solid fa-seedling" />
-                                </span>
                                 <span className="acc-activity__text">
                                     <span className="acc-activity__label">My properties</span>
                                     <span className="acc-activity__value">{activity ? countOf(activity.properties) : '…'}</span>
                                     {activity?.properties && activity.properties.length > 0 && <span className="acc-activity__hint">{liveProps} live</span>}
                                 </span>
-                                <i className="fa-solid fa-chevron-right acc-activity__go" aria-hidden="true" />
                             </Link>
                             <Link to="/my-auctions" className="acc-activity__item">
-                                <span className="acc-activity__icon" aria-hidden="true">
-                                    <i className="fa-solid fa-gavel" />
-                                </span>
                                 <span className="acc-activity__text">
                                     <span className="acc-activity__label">My auctions</span>
                                     <span className="acc-activity__value">{activity ? countOf(activity.auctions) : '…'}</span>
                                 </span>
-                                <i className="fa-solid fa-chevron-right acc-activity__go" aria-hidden="true" />
                             </Link>
                         </div>
                     </section>
 
                     {!isStaff && (
-                        <section className="ga-card acc-card" aria-labelledby="acc-sub-title">
+                        <section className="acc-section" aria-labelledby="acc-sub-title">
                             <h2 id="acc-sub-title" className="acc-card__title">
                                 Auction subscription
                             </h2>
@@ -280,7 +267,6 @@ export default function Account() {
                                 <Skeleton height="1.2rem" width="60%" />
                             ) : subscribed ? (
                                 <p className="acc-sub acc-sub--on">
-                                    <i className="fa-solid fa-circle-check" aria-hidden="true" />
                                     <span>
                                         <strong>Active</strong>
                                         {payment.createdAt && <span className="d-block small text-muted">Since {formatDate(payment.createdAt)}</span>}
@@ -289,7 +275,6 @@ export default function Account() {
                             ) : (
                                 <>
                                     <p className="acc-sub">
-                                        <i className="fa-regular fa-circle" aria-hidden="true" />
                                         <span>
                                             <strong>Not subscribed</strong>
                                             <span className="d-block small text-muted">Subscribe once to bid on auctions and see sellers' details.</span>
@@ -303,17 +288,15 @@ export default function Account() {
                         </section>
                     )}
 
-                    <section className="ga-card acc-card" aria-labelledby="acc-quick-title">
+                    <section className="acc-section" aria-labelledby="acc-quick-title">
                         <h2 id="acc-quick-title" className="acc-card__title">
                             Quick actions
                         </h2>
                         <div className="d-grid gap-2">
                             <Link to="/property" className="btn btn-primary">
-                                <i className="fa-solid fa-plus me-2" aria-hidden="true" />
                                 Post a property
                             </Link>
                             <Link to="/auction" className="btn btn-outline-primary">
-                                <i className="fa-solid fa-gavel me-2" aria-hidden="true" />
                                 Create an auction
                             </Link>
                         </div>

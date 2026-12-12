@@ -17,7 +17,6 @@ import {
     Pagination,
     PropertyCard,
     SearchBar,
-    StatCard,
     paginate,
 } from '../../components/ui';
 import '../../styles/pages/my-properties.css';
@@ -228,7 +227,6 @@ export default function MyProperties() {
                 subtitle="Manage the land you've listed. New and edited listings are reviewed by a moderator."
                 actions={
                     <Link to="/property" className="btn btn-primary">
-                        <i className="fa-solid fa-plus me-2" aria-hidden="true" />
                         Post new property
                     </Link>
                 }
@@ -252,12 +250,6 @@ export default function MyProperties() {
                 </EmptyState>
             ) : (
                 <>
-                    <div className="ga-stats myp-stats">
-                        <StatCard label="Total listed" value={formatNumber(list.length)} icon="fa-solid fa-layer-group" tone="info" />
-                        <StatCard label="Live" value={formatNumber(liveCount)} icon="fa-solid fa-circle-check" tone="forest" />
-                        <StatCard label="Pending review" value={formatNumber(pendingCount)} icon="fa-solid fa-hourglass-half" tone="gold" />
-                        <StatCard label="Owner-detail views" value={formatNumber(totalViews)} icon="fa-regular fa-eye" tone="neutral" />
-                    </div>
 
                     <div className="myp-controls">
                         <div className="ga-tabs" role="tablist" aria-label="Listing status">
@@ -321,8 +313,7 @@ export default function MyProperties() {
                                             <Link to={`/property/${post._id}`} className="btn btn-sm btn-outline-primary">
                                                 View
                                             </Link>
-                                            <button type="button" className="btn btn-sm btn-primary" onClick={() => handleEdit(post)}>
-                                                <i className="fa-solid fa-pen me-1" aria-hidden="true" />
+                                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleEdit(post)}>
                                                 Edit
                                             </button>
                                             <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setToDelete(post)}>
@@ -333,6 +324,11 @@ export default function MyProperties() {
                                 />
                             ))}
                         </div>
+                    )}
+                    {totalViews > 0 && (
+                        <p className="myp-views">
+                            Owner details opened {formatNumber(totalViews)} {totalViews === 1 ? 'time' : 'times'} across all your listings.
+                        </p>
                     )}
                     <Pagination page={current} totalPages={totalPages} onChange={setPage} label="Listing pages" className="mt-4" />
                 </>
