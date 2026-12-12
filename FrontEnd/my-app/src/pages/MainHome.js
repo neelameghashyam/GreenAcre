@@ -194,7 +194,6 @@ const MainHome = () => {
                 <img className="landing-hero__img" src={heroImg} alt="" fetchpriority="high" />
                 <div className="landing-hero__shade" aria-hidden="true" />
                 <div className="ga-container landing-hero__content">
-                    <span className="landing-hero__eyebrow">Agricultural land marketplace</span>
                     <h1 id="landing-title" className="landing-hero__title">
                         Find Land.
                         <br />

@@ -587,3 +587,10 @@ button.ga-stepper__btn:focus-visible .ga-stepper__num { box-shadow: var(--focus-
 .ga-sub-modal__later { color: rgba(255, 255, 255, 0.85); }
 .ga-sub-modal__later:hover { color: #fff; }
 .ga-sub-modal__note { margin: var(--sp-4) 0 0; font-size: var(--fs-xs); color: rgba(255, 255, 255, 0.7); }
+
+/* ---------- Logo (on dark green) ---------- */
+/* The file has wide empty bands above and below the mark; crop them so it shows at full size. */
+.ga-logo { position: relative; display: block; width: 148px; height: 28px; }
+.ga-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+.ga-logo__mark { clip-path: inset(0 83.6% 0 0); }
+.ga-logo__text { clip-path: inset(0 0 0 16.4%); filter: brightness(0) invert(1); }
