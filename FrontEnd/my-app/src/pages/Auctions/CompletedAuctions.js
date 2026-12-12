@@ -22,29 +22,30 @@ function ResultCard({ auction }) {
                         <i className="fa-solid fa-gavel" aria-hidden="true" />
                     </span>
                 )}
-                <span className="ca-result__sold">
-                    <i className="fa-solid fa-trophy" aria-hidden="true" /> Sold
-                </span>
             </div>
             <div className="ca-result__body">
-                <span className="ga-auc-card__category">{auctionCategoryLabel(auction.category)}</span>
-                <h2 className="ca-result__title">
-                    <Link to={`/auction/${auction._id}`}>{auction.title}</Link>
-                </h2>
-                <p className="ca-result__ended">Ended {formatDate(auction.endDate)}</p>
-                <div className="ca-result__winner">
-                    <div>
-                        <span className="ca-result__label">Final bid</span>
-                        <span className="ga-price ca-result__price">{formatINR(auction.finalBid)}</span>
-                    </div>
-                    <div className="ca-result__who">
-                        <span className="ca-result__label">Winner</span>
-                        <span className="ca-result__name">
-                            <i className="fa-solid fa-medal" aria-hidden="true" /> {auction.bidderName}
-                        </span>
-                    </div>
+                <div className="ca-result__what">
+                    <h2 className="ca-result__title">
+                        <Link to={`/auction/${auction._id}`}>{auction.title}</Link>
+                    </h2>
+                    <p>
+                        {auctionCategoryLabel(auction.category)}, closed {formatDate(auction.endDate)}
+                    </p>
                 </div>
-                <p className="ca-result__start">Starting bid {formatINR(auction.startBid)}</p>
+                <dl className="ca-result__figures">
+                    <div>
+                        <dt>Starting bid</dt>
+                        <dd>{formatINR(auction.startBid)}</dd>
+                    </div>
+                    <div>
+                        <dt>Final bid</dt>
+                        <dd className="ga-price ca-result__price">{formatINR(auction.finalBid)}</dd>
+                    </div>
+                    <div>
+                        <dt>Winner</dt>
+                        <dd>{auction.bidderName}</dd>
+                    </div>
+                </dl>
             </div>
         </article>
     );
@@ -153,7 +154,7 @@ export default function CompletedAuctions() {
                 </EmptyState>
             ) : (
                 <>
-                    <div className="ga-grid ga-grid--3">
+                    <div className="ca-results">
                         {paginate(rows, current, PER_PAGE).map((a) => (
                             <ResultCard key={a._id} auction={a} />
                         ))}
