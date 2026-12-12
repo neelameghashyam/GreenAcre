@@ -107,7 +107,7 @@
 .page-landing .landing-step__text { color: rgba(255, 255, 255, 0.82); margin: 0; max-width: 36ch; }
 
 /* ---------- Articles: lead story and two short ones ---------- */
-.page-landing .landing-articles { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sp-6) var(--sp-10); }
+.page-landing .landing-articles { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--sp-6) var(--sp-10); }
 .page-landing .landing-articles.is-single { grid-template-columns: minmax(0, 46rem); }
 .page-landing .landing-article { position: relative; display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: var(--sp-4); align-content: start; }
 .page-landing .landing-article--lead { grid-row: span 2; display: block; }
@@ -156,7 +156,7 @@
   .page-landing .landing-step:last-child::before { width: 1px; bottom: auto; height: 20px; }
   .page-landing .landing-step__num { position: absolute; left: 0; top: 0; }
   .page-landing .landing-step__title { padding-top: 6px; }
-  .page-landing .landing-articles { grid-template-columns: minmax(0, 1fr); }
+  .page-landing .landing-articles { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .page-landing .landing-article:not(.landing-article--lead) { grid-template-columns: 108px minmax(0, 1fr); padding-bottom: var(--sp-5); }
   .page-landing .landing-cta { grid-template-columns: minmax(0, 1fr); }
   .page-landing .landing-cta__content { justify-self: start; padding: var(--sp-10) var(--sp-4); }

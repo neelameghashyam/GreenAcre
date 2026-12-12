@@ -13,7 +13,7 @@ export default function PropertyCard({ post, layout = 'grid', actions, showAppro
     const hasImage = post.file && !imgFailed;
     const facts = [
         pricePerAcre(post),
-        typeof post.views === 'number' && `${formatNumber(post.views)} ${post.views === 1 ? 'view' : 'views'}`,
+        post.views > 0 && `${formatNumber(post.views)} ${post.views === 1 ? 'view' : 'views'}`,
         showDate && post.createdAt && `Listed ${formatDate(post.createdAt)}`,
     ].filter(Boolean);
 
