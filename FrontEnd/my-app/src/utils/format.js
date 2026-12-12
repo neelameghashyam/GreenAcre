@@ -45,6 +45,14 @@ export const areaInAcres = (area, unit) => {
     return n * (ACRES_PER_UNIT[unit] ?? 1);
 };
 
+// "₹3 L per acre" for land on sale; empty when it can't be worked out.
+export const pricePerAcre = (post) => {
+    const acres = areaInAcres(post?.area, post?.unitMeasurement);
+    const price = Number(post?.price);
+    if (post?.type !== 'sale' || !(acres > 0) || !(price > 0)) return '';
+    return `${formatINR(price / acres, { compact: true })} per acre`;
+};
+
 // Properties have no title field: build one from the data.
 export const propertyTitle = (post) => {
     if (!post) return '';

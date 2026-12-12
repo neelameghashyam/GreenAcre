@@ -57,7 +57,6 @@ export default function SubscriptionModal({ show, onHide }) {
                     </button>
                 </div>
                 <p className="ga-sub-modal__note">
-                    <i className="fa-solid fa-lock me-1" aria-hidden="true" />
                     Secure payment by Stripe
                 </p>
             </Modal.Body>

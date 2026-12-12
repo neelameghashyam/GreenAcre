@@ -314,6 +314,16 @@ export default function Home() {
                 subtitle="Farm land, dairy and poultry farms and agri-industrial plots, reviewed by our moderators."
             />
 
+            <div className="props-search">
+                <SearchBar
+                    id="props-search"
+                    value={f.q}
+                    onSearch={(v) => update({ q: v.trim() })}
+                    placeholder="Search by place, pincode or description"
+                    label="Search properties"
+                />
+            </div>
+
             <div className="props-layout">
                 <Offcanvas show={showFilters} onHide={() => setShowFilters(false)} responsive="lg" placement="start" className="props-sidebar" aria-labelledby="props-filters-title">
                     <Offcanvas.Header closeButton>
@@ -326,15 +336,10 @@ export default function Home() {
 
                 <section className="props-results" ref={resultsRef} aria-label="Results">
                     <div className="ga-toolbar props-toolbar">
-                        <SearchBar
-                            id="props-search"
-                            value={f.q}
-                            onSearch={(v) => update({ q: v.trim() })}
-                            placeholder="Search by place, pincode or description"
-                            label="Search properties"
-                        />
+                        <p className="props-summary__count" aria-live="polite">
+                            {resultCount}
+                        </p>
                         <button type="button" className="btn btn-outline-primary d-lg-none" onClick={() => setShowFilters(true)} aria-controls="props-filters-title">
-                            <i className="fa-solid fa-sliders me-2" aria-hidden="true" />
                             Filters{active.length > 0 && ` (${active.length})`}
                         </button>
                         <label htmlFor="props-sort" className="ga-visually-hidden">
@@ -357,28 +362,23 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="props-summary">
-                        <p className="props-summary__count" aria-live="polite">
-                            {resultCount}
-                        </p>
-                        {active.length > 0 && (
-                            <ul className="ga-chips props-summary__chips" aria-label="Active filters">
-                                {active.map((a) => (
-                                    <li key={a.key}>
-                                        <button
-                                            type="button"
-                                            className="ga-chip ga-chip--removable"
-                                            onClick={() => update(a.clear || { [a.key]: '', ...(a.also || {}) })}
-                                            aria-label={`Remove filter ${a.label}`}
-                                        >
-                                            {a.label}
-                                            <i className="fa-solid fa-xmark" aria-hidden="true" />
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
+                    {active.length > 0 && (
+                        <ul className="ga-chips props-active" aria-label="Active filters">
+                            {active.map((a) => (
+                                <li key={a.key}>
+                                    <button
+                                        type="button"
+                                        className="ga-chip ga-chip--removable"
+                                        onClick={() => update(a.clear || { [a.key]: '', ...(a.also || {}) })}
+                                        aria-label={`Remove filter ${a.label}`}
+                                    >
+                                        {a.label}
+                                        <i className="fa-solid fa-xmark" aria-hidden="true" />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
 
                     {error ? (
                         <ErrorState title="Couldn't load properties" onRetry={load} />

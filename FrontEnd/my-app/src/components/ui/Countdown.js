@@ -24,40 +24,19 @@ export function useNow(enabled = true) {
 }
 
 const pad = (n) => String(n).padStart(2, '0');
+const plural = (n, unit) => `${n} ${unit}${n === 1 ? '' : 's'}`;
 
-// "2d 04h 10m 05s" until `to`. Shows `doneLabel` once it has passed.
+// Time left until `to`: "2 days 4 hrs", and a running "04h 05m 06s" only on the last day.
+// size="lg" puts the prefix above a larger value. Shows `doneLabel` once the time has passed.
 export default function Countdown({ to, prefix, doneLabel = 'Ended', size = 'sm', className = '' }) {
     const now = useNow();
     const t = timeParts(to, now);
     if (!t) return <span className={`ga-countdown ga-countdown--done ${className}`}>{doneLabel}</span>;
-    if (size === 'lg') {
-        return (
-            <div className={`ga-countdown-lg ${className}`} aria-live="off">
-                {prefix && <div className="ga-countdown-lg__label">{prefix}</div>}
-                <div className="ga-countdown-lg__units">
-                    {[
-                        ['days', t.days],
-                        ['hrs', t.hours],
-                        ['min', t.minutes],
-                        ['sec', t.seconds],
-                    ].map(([u, v]) => (
-                        <div key={u} className="ga-countdown-lg__unit">
-                            <span className="ga-countdown-lg__value">{u === 'days' ? v : pad(v)}</span>
-                            <span className="ga-countdown-lg__name">{u}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        );
-    }
+    const left = t.days > 0 ? `${plural(t.days, 'day')} ${plural(t.hours, 'hr')}` : `${pad(t.hours)}h ${pad(t.minutes)}m ${pad(t.seconds)}s`;
     return (
-        <span className={`ga-countdown ${className}`} aria-live="off">
-            <i className="fa-regular fa-clock" aria-hidden="true" />
+        <span className={`ga-countdown${size === 'lg' ? ' ga-countdown--lg' : ''} ${className}`} aria-live="off">
             {prefix && <span className="ga-countdown__prefix">{prefix}</span>}
-            <span className="ga-countdown__value">
-                {t.days > 0 && `${t.days}d `}
-                {pad(t.hours)}h {pad(t.minutes)}m {pad(t.seconds)}s
-            </span>
+            <span className="ga-countdown__value">{left}</span>
         </span>
     );
 }
