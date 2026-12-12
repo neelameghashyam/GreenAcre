@@ -18,3 +18,6 @@ export { default as DataTable } from './DataTable';
 export { default as PropertyCard } from './PropertyCard';
 export { default as AuctionCard } from './AuctionCard';
 export { default as Stepper } from './Stepper';
+export { default as Photo } from './Photo';
+export { default as PhotoPicker, usePhotos } from './PhotoPicker';
+export { default as Gallery } from './Gallery';
