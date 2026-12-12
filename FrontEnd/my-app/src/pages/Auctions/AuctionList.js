@@ -100,7 +100,6 @@ export default function AuctionList() {
         <div className="page-auctions ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Auctions' }]}
-                eyebrow="Auctions"
                 title="Active Auctions"
                 subtitle="Land, farm machinery and livestock sold to the highest bidder. Every auction is approved by our team before it opens."
             />

@@ -116,7 +116,6 @@ export default function ArticlesAll() {
     return (
         <div className="page-articles ga-container ga-page">
             <PageHeader
-                eyebrow="Articles"
                 title="Insights"
                 subtitle="News, guides and research on farming, land and agri-business in India."
                 actions={

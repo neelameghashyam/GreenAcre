@@ -132,7 +132,6 @@ export default function ModeratorDashboard() {
     <DashboardLayout role="moderator" groups={staffGroups('moderator')}>
       <div className="page-moderation">
         <PageHeader
-          eyebrow="Moderator dashboard"
           title="Overview"
           subtitle="Clear the approval queue and keep listings and articles up to date."
           actions={

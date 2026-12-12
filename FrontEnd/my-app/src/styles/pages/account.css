@@ -12,7 +12,7 @@
 .page-account .acc-hero__banner {
   height: 120px;
   background:
-    radial-gradient(circle at 85% 20%, rgba(231, 190, 105, 0.35), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(214, 174, 90, 0.35), transparent 45%),
     linear-gradient(120deg, var(--ga-forest), var(--ga-leaf));
 }
 .page-account .acc-hero__body {
@@ -36,7 +36,7 @@
 .page-account .acc-card__actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-5); }
 
 .page-account .acc-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); margin: 0; }
-.page-account .acc-details dt { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ga-text-2); margin-bottom: var(--sp-1); }
+.page-account .acc-details dt { font-size: 0.8125rem; font-weight: 600; color: var(--ga-text-2); margin-bottom: var(--sp-1); }
 .page-account .acc-details dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
 .page-account .acc-security { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); }
@@ -71,7 +71,7 @@
 .page-account .acc-activity__item:hover { border-color: var(--ga-leaf); background: var(--ga-surface-2); }
 .page-account .acc-activity__text { flex: 1; display: flex; flex-direction: column; }
 .page-account .acc-activity__label { font-size: var(--fs-sm); color: var(--ga-text-2); }
-.page-account .acc-activity__value { font-family: var(--ga-font-heading); font-size: var(--fs-xl); font-weight: 800; line-height: 1.2; }
+.page-account .acc-activity__value { font-family: var(--ga-font-heading); font-size: var(--fs-xl); font-weight: 700; line-height: 1.2; }
 .page-account .acc-activity__hint { font-size: var(--fs-xs); color: var(--ga-leaf); font-weight: 600; }
 .page-account .acc-activity__go { color: var(--ga-text-3); }
 

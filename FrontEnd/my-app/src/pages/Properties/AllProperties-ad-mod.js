@@ -173,7 +173,6 @@ export default function AllProperties() {
         <div className="page-moderation ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Property moderation' }]}
-                eyebrow="Staff"
                 title="Property moderation"
                 subtitle="Review new listings before they appear in the public marketplace."
             />

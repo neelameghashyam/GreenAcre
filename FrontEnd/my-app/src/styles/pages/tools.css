@@ -58,9 +58,7 @@
 .page-tools .tl-table td { padding: 10px var(--sp-4); border-bottom: 1px solid var(--ga-border); }
 .page-tools .tl-table thead th {
     background: var(--ga-surface-2);
-    font-size: var(--fs-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
     color: var(--ga-text-2);
 }
 .page-tools .tl-table tbody th { font-weight: 500; }
@@ -83,9 +81,7 @@
 .page-receipt .tl-group { border: 0; padding: 0; margin: 0 0 var(--sp-6); min-width: 0; }
 .page-receipt .tl-group legend {
     font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 600;
     color: var(--ga-leaf);
     margin-bottom: var(--sp-3);
 }

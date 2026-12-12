@@ -82,11 +82,11 @@ const selectStyles = {
         ...base,
         minHeight: 48,
         borderRadius: 10,
-        borderColor: s.isFocused ? '#367a4c' : '#d5ddd5',
+        borderColor: s.isFocused ? '#47703c' : '#d5ddd5',
         boxShadow: s.isFocused ? '0 0 0 3px rgba(54,122,76,0.25)' : 'none',
-        '&:hover': { borderColor: '#367a4c' },
+        '&:hover': { borderColor: '#47703c' },
     }),
-    option: (base, s) => ({ ...base, backgroundColor: s.isSelected ? '#173f2a' : s.isFocused ? '#eef4ef' : '#fff', color: s.isSelected ? '#fff' : '#1c2a21' }),
+    option: (base, s) => ({ ...base, backgroundColor: s.isSelected ? '#234b35' : s.isFocused ? '#eef4ef' : '#fff', color: s.isSelected ? '#fff' : '#303a32' }),
     menu: (base) => ({ ...base, zIndex: 20 }),
     placeholder: (base) => ({ ...base, color: '#5f6b61' }),
 };
@@ -139,7 +139,6 @@ export default function AreaConverter() {
         <div className="page-tools ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Area Converter' }]}
-                eyebrow="Free tool"
                 title="Area Converter"
                 subtitle="Convert between 32 land measurement units used across India, from acres and hectares to guntha, bigha and cents."
             />

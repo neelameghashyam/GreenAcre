@@ -69,4 +69,4 @@ export function monthlyCounts(lists, n = 6, now = new Date()) {
 }
 
 // Brand palette for categorical charts (tokens from variables.css).
-export const CHART_COLORS = ['#367a4c', '#e7be69', '#2f6690', '#b88a2e', '#8a9a8f'];
+export const CHART_COLORS = ['#47703c', '#d6ae5a', '#2f6690', '#9a7326', '#8a9a8f'];

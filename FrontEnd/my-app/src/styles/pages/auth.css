@@ -17,7 +17,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(160deg, rgba(23, 63, 42, 0.92) 0%, rgba(23, 63, 42, 0.72) 55%, rgba(23, 63, 42, 0.88) 100%);
+    background: linear-gradient(160deg, rgba(35, 75, 53, 0.92) 0%, rgba(35, 75, 53, 0.72) 55%, rgba(35, 75, 53, 0.88) 100%);
 }
 .ga-auth__aside-inner {
     position: relative;
@@ -126,7 +126,7 @@
     background: var(--ga-border-strong);
 }
 .ga-auth__dot.is-done { background: var(--ga-leaf); }
-.ga-auth__dot.is-current { background: var(--ga-forest); box-shadow: 0 0 0 3px rgba(23, 63, 42, 0.2); }
+.ga-auth__dot.is-current { background: var(--ga-forest); box-shadow: 0 0 0 3px rgba(35, 75, 53, 0.2); }
 .ga-auth__steps-label { margin-left: var(--sp-2); }
 
 .ga-auth__otp {

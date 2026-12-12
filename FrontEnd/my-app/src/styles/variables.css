@@ -1,38 +1,38 @@
 /* GreenAcre design tokens. Everything else reads these variables. */
 :root {
   /* Brand */
-  --ga-forest: #173f2a;
-  --ga-deep: #214e34;
-  --ga-leaf: #367a4c;
-  --ga-sage: #a8c686;
-  --ga-gold: #e7be69;
-  --ga-gold-dark: #b88a2e;
+  --ga-forest: #234b35;
+  --ga-deep: #193a29;
+  --ga-leaf: #47703c; /* brand green #527b45, darkened for text contrast */
+  --ga-sage: #a9bf95;
+  --ga-gold: #d6ae5a; /* lightest shade that still reads on forest */
+  --ga-gold-dark: #9a7326;
 
   /* Surfaces */
-  --ga-bg: #f5f6f0;
+  --ga-bg: #f8f7f1;
   --ga-surface: #ffffff;
-  --ga-surface-2: #edf1e9;
-  --ga-surface-3: #e2e9dc;
+  --ga-surface-2: #eef1ea;
+  --ga-surface-3: #e2e8dd;
 
   /* Text and lines */
-  --ga-text: #26352b;
-  --ga-text-2: #5f6b61; /* brief's #748075 darkened slightly to pass WCAG AA on white */
+  --ga-text: #303a32;
+  --ga-text-2: #5e675e; /* darker than the palette's #70786f, which fails WCAG AA on cream */
   --ga-text-3: #66726a; /* darkened from #748075 for WCAG AA */
-  --ga-border: #dde5d9;
-  --ga-border-strong: #c9d4c4;
+  --ga-border: #e1e4dc;
+  --ga-border-strong: #c9cfc3;
 
   /* Status */
   --ga-error: #c0392b; /* darkened from #d9534f for WCAG AA */
   --ga-error-bg: #fbeceb;
-  --ga-success: #367a4c;
-  --ga-success-bg: #e6f1e8;
+  --ga-success: #47703c;
+  --ga-success-bg: #e8eee4;
   --ga-warning: #855c0f;
   --ga-warning-bg: #fbf3df;
   --ga-info: #2f6690;
   --ga-info-bg: #e7f0f7;
 
   /* Typography */
-  --ga-font-heading: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ga-font-heading: "Anek Latin", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ga-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
@@ -41,9 +41,9 @@
   --fs-lg: 1.25rem;
   --fs-xl: 1.5rem;
   --fs-2xl: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
-  --fs-3xl: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
-  --fs-4xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
-  --fs-5xl: clamp(2.4rem, 1.5rem + 3.6vw, 4rem);
+  --fs-3xl: clamp(1.75rem, 1.5rem + 1vw, 2.125rem);
+  --fs-4xl: clamp(2rem, 1.6rem + 1.6vw, 2.625rem);
+  --fs-5xl: clamp(2.25rem, 1.7rem + 2.4vw, 3.375rem);
 
   /* Spacing (4px base) */
   --sp-1: 0.25rem;
@@ -59,16 +59,16 @@
   --sp-20: 5rem;
 
   /* Radii */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
-  --r-xl: 24px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 10px;
   --r-pill: 999px;
 
-  /* Shadows (green-tinted, subtle) */
-  --sh-1: 0 1px 2px rgba(23, 63, 42, 0.06), 0 1px 3px rgba(23, 63, 42, 0.05);
-  --sh-2: 0 4px 12px rgba(23, 63, 42, 0.08), 0 2px 4px rgba(23, 63, 42, 0.04);
-  --sh-3: 0 16px 40px rgba(23, 63, 42, 0.14), 0 4px 10px rgba(23, 63, 42, 0.06);
+  /* Shadows: borders separate content; only things that float (menus, modals) get a real shadow */
+  --sh-1: 0 1px 2px rgba(35, 75, 53, 0.05);
+  --sh-2: 0 3px 10px rgba(35, 75, 53, 0.08);
+  --sh-3: 0 12px 32px rgba(25, 58, 41, 0.16);
 
   /* Motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -78,5 +78,5 @@
   /* Layout */
   --container-max: 1240px;
   --nav-h: 72px;
-  --focus-ring: 0 0 0 3px rgba(231, 190, 105, 0.65);
+  --focus-ring: 0 0 0 3px rgba(214, 174, 90, 0.65);
 }

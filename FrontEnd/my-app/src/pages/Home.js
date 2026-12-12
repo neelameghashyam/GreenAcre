@@ -310,7 +310,6 @@ export default function Home() {
         <div className="page-properties ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Properties' }]}
-                eyebrow="Marketplace"
                 title="Agricultural properties"
                 subtitle="Farm land, dairy and poultry farms and agri-industrial plots, reviewed by our moderators."
             />

@@ -98,7 +98,7 @@ export default function AuctionForm() {
 
     return (
         <div className="page-create-auction ga-container ga-page">
-            <PageHeader breadcrumb={[{ label: 'Auctions', to: '/auctions' }, { label: 'Create auction' }]} eyebrow="Sell by auction" title="Create Auction" />
+            <PageHeader breadcrumb={[{ label: 'Auctions', to: '/auctions' }, { label: 'Create auction' }]} title="Create Auction" />
 
             <div className="cp-card ga-card">
                 <p className="ca-note">

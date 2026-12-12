@@ -35,7 +35,6 @@ export default function AboutUs() {
             <section className="st-hero">
                 <img src={heroImg} alt="" className="st-hero__img" />
                 <div className="st-hero__inner ga-container">
-                    <span className="eyebrow st-hero__eyebrow">About us</span>
                     <h1 className="st-hero__title">About GreenAcre</h1>
                     <p className="st-hero__lead">Your trusted partner in agricultural realty: a marketplace built for farm land, not city flats.</p>
                 </div>

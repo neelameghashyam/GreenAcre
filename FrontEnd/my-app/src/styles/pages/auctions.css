@@ -19,7 +19,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(231, 190, 105, 0.18);
+  background: rgba(214, 174, 90, 0.18);
   color: var(--ga-gold);
 }
 .page-auctions .auc-banner__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -109,10 +109,8 @@
 .page-auction-details .ad-panel__prices dt,
 .page-auction-details .ad-panel__label {
   display: block;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ga-text-2);
 }
 .page-auction-details .ad-panel__prices dd { margin: 0; font-size: var(--fs-lg); }
@@ -141,7 +139,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #fbf1da;
+  background: var(--ga-warning-bg);
   color: #8a6413;
   font-size: 1.3rem;
   margin-bottom: var(--sp-2);
@@ -150,7 +148,7 @@
 
 .page-auction-details .ad-mybids { padding: var(--sp-5); }
 .page-auction-details .ad-card-title { font-size: var(--fs-md); margin-bottom: var(--sp-3); }
-.page-auction-details .ad-mybids__table th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ga-text-2); }
+.page-auction-details .ad-mybids__table th { font-size: 0.8125rem; color: var(--ga-text-2); }
 .page-auction-details .ad-mybids__table td { vertical-align: middle; font-size: var(--fs-sm); }
 .page-auction-details .ad-top-badge { background: var(--ga-success-bg); color: var(--ga-forest); }
 
@@ -161,7 +159,7 @@
 .page-auction-details .ad-desc { font-size: var(--fs-md); line-height: 1.75; margin: 0; }
 .page-auction-details .ad-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: 0; }
 .page-auction-details .ad-fact { padding: var(--sp-4); background: var(--ga-surface); border: 1px solid var(--ga-border); border-radius: var(--r-md); }
-.page-auction-details .ad-fact dt { font-size: var(--fs-xs); font-weight: 600; color: var(--ga-text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.page-auction-details .ad-fact dt { font-size: 0.8125rem; font-weight: 600; color: var(--ga-text-2); }
 .page-auction-details .ad-fact dd { margin: 0; font-weight: 600; }
 .page-auction-details .ad-owner { padding: var(--sp-5); }
 .page-auction-details .ad-owner__info { display: flex; align-items: center; gap: var(--sp-4); }
@@ -244,7 +242,7 @@
   border-radius: var(--r-md);
   background: var(--ga-success-bg);
 }
-.page-completed-auctions .ca-result__label { display: block; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ga-text-2); }
+.page-completed-auctions .ca-result__label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--ga-text-2); }
 .page-completed-auctions .ca-result__price { font-size: var(--fs-xl); }
 .page-completed-auctions .ca-result__who { text-align: right; }
 .page-completed-auctions .ca-result__name { font-weight: 700; color: var(--ga-forest); }
@@ -256,13 +254,13 @@
 .page-calc .calc-summary__img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
 .page-calc .calc-summary__body { padding: var(--sp-5); }
 .page-calc .calc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin: 0 0 var(--sp-4); }
-.page-calc .calc-facts dt { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ga-text-2); }
+.page-calc .calc-facts dt { font-size: 0.8125rem; font-weight: 600; color: var(--ga-text-2); }
 .page-calc .calc-facts dd { margin: 0; font-weight: 600; }
 .page-calc .calc-summary__desc { color: var(--ga-text-2); margin: 0; }
 .page-calc .calc-panel { padding: var(--sp-6); }
 .page-calc .calc-action__title, .page-calc .calc-result__title { font-size: var(--fs-xl); margin-bottom: var(--sp-2); }
 .page-calc .calc-action__text { color: var(--ga-text-2); font-size: var(--fs-sm); }
-.page-calc .calc-action__warn { color: #8a6413; background: #fbf1da; padding: var(--sp-3); border-radius: var(--r-md); font-size: var(--fs-sm); }
+.page-calc .calc-action__warn { color: #8a6413; background: var(--ga-warning-bg); padding: var(--sp-3); border-radius: var(--r-md); font-size: var(--fs-sm); }
 .page-calc .calc-result { text-align: center; }
 .page-calc .calc-result__icon {
   width: 64px;
@@ -271,7 +269,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #fbf1da;
+  background: var(--ga-warning-bg);
   color: #8a6413;
   font-size: 1.6rem;
   margin-bottom: var(--sp-3);

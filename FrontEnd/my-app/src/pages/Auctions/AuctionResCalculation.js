@@ -90,7 +90,6 @@ export default function AuctionResCalculation() {
                     { label: 'Results to calculate', to: '/results-calculation-auctions' },
                     { label: auction.title },
                 ]}
-                eyebrow="Auction result"
                 title={auction.title}
             />
 

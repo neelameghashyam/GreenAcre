@@ -120,11 +120,10 @@ function HeroSearch() {
     );
 }
 
-function SectionHead({ eyebrow, title, text, link }) {
+function SectionHead({ title, text, link }) {
     return (
         <div className="landing-head">
             <div>
-                <span className="eyebrow">{eyebrow}</span>
                 <h2 className="landing-head__title">{title}</h2>
                 {text && <p className="landing-head__text">{text}</p>}
             </div>
@@ -221,7 +220,7 @@ const MainHome = () => {
             {/* Categories */}
             <section className="ga-section landing-categories" aria-labelledby="cat-title">
                 <div className="ga-container">
-                    <SectionHead eyebrow="Browse by category" title={<span id="cat-title">What are you looking for?</span>} />
+                    <SectionHead title={<span id="cat-title">What are you looking for?</span>} />
                     <div className="landing-cats">
                         {PROPERTY_TYPES.map((t) => (
                             <Link key={t} to={`/home?type=${encodeURIComponent(t)}`} className="landing-cat">
@@ -246,7 +245,7 @@ const MainHome = () => {
                 <section className="ga-section landing-featured" aria-labelledby="featured-title">
                     <div className="ga-container">
                         <SectionHead
-                            eyebrow="Featured properties"
+                           
                             title={<span id="featured-title">Most viewed listings</span>}
                             link={{ to: '/home', label: 'View all properties' }}
                         />
@@ -268,7 +267,7 @@ const MainHome = () => {
                 <section className="ga-section landing-auctions" aria-labelledby="auctions-title">
                     <div className="ga-container">
                         <SectionHead
-                            eyebrow="Auctions"
+                           
                             title={<span id="auctions-title">Live and upcoming auctions</span>}
                             text="Land, machinery and livestock sold to the highest bidder."
                             link={{ to: '/auctions', label: 'See all auctions' }}
@@ -289,7 +288,7 @@ const MainHome = () => {
             {/* Why GreenAcre */}
             <section className="ga-section landing-why" aria-labelledby="why-title">
                 <div className="ga-container">
-                    <SectionHead eyebrow="Why GreenAcre" title={<span id="why-title">A safer way to trade agricultural land</span>} />
+                    <SectionHead title={<span id="why-title">A safer way to trade agricultural land</span>} />
                     <div className="landing-why__grid">
                         {WHY.map((w) => (
                             <div key={w.title} className="landing-why__item">
@@ -307,7 +306,7 @@ const MainHome = () => {
             {/* How it works */}
             <section className="ga-section landing-how" aria-labelledby="how-title">
                 <div className="ga-container">
-                    <SectionHead eyebrow="How it works" title={<span id="how-title">From listing to deal in three steps</span>} />
+                    <SectionHead title={<span id="how-title">From listing to deal in three steps</span>} />
                     <ol className="landing-steps">
                         {STEPS.map((s, i) => (
                             <li key={s.title} className="landing-step">
@@ -327,7 +326,7 @@ const MainHome = () => {
                 <section className="ga-section landing-insights" aria-labelledby="insights-title">
                     <div className="ga-container">
                         <SectionHead
-                            eyebrow="Insights"
+                           
                             title={<span id="insights-title">News and guides for land owners</span>}
                             link={{ to: '/articles', label: 'All articles' }}
                         />

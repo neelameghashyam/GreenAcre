@@ -2,16 +2,16 @@
    This is the one place Bootstrap is overridden. Loaded after bootstrap.min.css. */
 :root {
   --bs-primary: var(--ga-forest);
-  --bs-primary-rgb: 23, 63, 42;
+  --bs-primary-rgb: 35, 75, 53;
   --bs-success: var(--ga-leaf);
-  --bs-success-rgb: 54, 122, 76;
+  --bs-success-rgb: 71, 112, 60;
   --bs-danger: var(--ga-error);
   --bs-danger-rgb: 192, 57, 43;
   --bs-warning: var(--ga-gold);
-  --bs-warning-rgb: 231, 190, 105;
+  --bs-warning-rgb: 214, 174, 90;
   --bs-body-font-family: var(--ga-font-body);
   --bs-body-color: var(--ga-text);
-  --bs-body-color-rgb: 38, 53, 43;
+  --bs-body-color-rgb: 48, 58, 50;
   --bs-body-bg: var(--ga-bg);
   --bs-secondary-color: var(--ga-text-2);
   --bs-border-color: var(--ga-border);
@@ -19,9 +19,9 @@
   --bs-border-radius-sm: var(--r-sm);
   --bs-border-radius-lg: var(--r-lg);
   --bs-link-color: var(--ga-leaf);
-  --bs-link-color-rgb: 54, 122, 76;
+  --bs-link-color-rgb: 71, 112, 60;
   --bs-link-hover-color: var(--ga-forest);
-  --bs-link-hover-color-rgb: 23, 63, 42;
+  --bs-link-hover-color-rgb: 35, 75, 53;
   --bs-heading-color: var(--ga-text);
   --bs-emphasis-color: var(--ga-text);
 }
@@ -36,11 +36,10 @@
   font-family: var(--ga-font-body);
   letter-spacing: 0.005em;
   transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease),
-    color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+    color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-.btn:active { transform: translateY(1px); }
 .btn-sm { --bs-btn-padding-y: 0.35rem; --bs-btn-padding-x: 0.75rem; --bs-btn-font-size: var(--fs-sm); }
-.btn-lg { --bs-btn-padding-y: 0.8rem; --bs-btn-padding-x: 1.5rem; --bs-btn-border-radius: var(--r-md); }
+.btn-lg { --bs-btn-padding-y: 0.7rem; --bs-btn-padding-x: 1.4rem; --bs-btn-font-size: 1.0625rem; --bs-btn-border-radius: var(--r-md); }
 
 .btn-primary {
   --bs-btn-bg: var(--ga-forest);
@@ -63,12 +62,12 @@
 .btn-warning, .btn-gold {
   --bs-btn-bg: var(--ga-gold);
   --bs-btn-border-color: var(--ga-gold);
-  --bs-btn-color: var(--ga-forest);
-  --bs-btn-hover-bg: #dcae52;
-  --bs-btn-hover-border-color: #dcae52;
-  --bs-btn-hover-color: var(--ga-forest);
-  --bs-btn-active-bg: #d4a547;
-  --bs-btn-active-color: var(--ga-forest);
+  --bs-btn-color: var(--ga-deep);
+  --bs-btn-hover-bg: #c69b45;
+  --bs-btn-hover-border-color: #c69b45;
+  --bs-btn-hover-color: var(--ga-deep);
+  --bs-btn-active-bg: #c69b45;
+  --bs-btn-active-color: var(--ga-deep);
   background-color: var(--bs-btn-bg);
   border-color: var(--bs-btn-border-color);
   color: var(--bs-btn-color);
@@ -133,6 +132,7 @@
   border-color: var(--ga-border-strong);
   border-radius: var(--r-md);
   padding: 0.6rem 0.85rem;
+  min-height: 44px;
   color: var(--ga-text);
   background-color: var(--ga-surface);
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
@@ -141,7 +141,7 @@
 .form-control::placeholder { color: var(--ga-text-3); }
 .form-control:focus, .form-select:focus, .form-check-input:focus {
   border-color: var(--ga-leaf);
-  box-shadow: 0 0 0 3px rgba(54, 122, 76, 0.18);
+  box-shadow: 0 0 0 3px rgba(71, 112, 60, 0.18);
 }
 .form-control.is-invalid, .form-select.is-invalid { border-color: var(--ga-error); }
 .invalid-feedback { color: var(--ga-error); font-size: var(--fs-sm); }
@@ -155,12 +155,11 @@
   --bs-card-inner-border-radius: calc(var(--r-lg) - 1px);
   --bs-card-bg: var(--ga-surface);
   --bs-card-cap-bg: var(--ga-surface);
-  box-shadow: var(--sh-1);
 }
 .card-title { font-family: var(--ga-font-heading); font-weight: 700; }
 
 /* Badges */
-.badge { font-weight: 600; letter-spacing: 0.01em; border-radius: var(--r-pill); padding: 0.35em 0.7em; }
+.badge { font-weight: 600; letter-spacing: 0.01em; border-radius: var(--r-sm); padding: 0.35em 0.6em; }
 
 /* Dropdowns */
 .dropdown-menu {
@@ -187,7 +186,7 @@
 .table {
   --bs-table-color: var(--ga-text);
   --bs-table-border-color: var(--ga-border);
-  --bs-table-striped-bg: rgba(237, 241, 233, 0.5);
+  --bs-table-striped-bg: rgba(238, 241, 234, 0.5);
   --bs-table-hover-bg: var(--ga-surface-2);
 }
 
@@ -216,7 +215,7 @@
 }
 
 /* Nav tabs/pills */
-.nav-pills { --bs-nav-pills-link-active-bg: var(--ga-forest); --bs-nav-pills-border-radius: var(--r-pill); }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--ga-forest); --bs-nav-pills-border-radius: var(--r-md); }
 .nav-link { color: var(--ga-text); }
 
 /* Alerts */

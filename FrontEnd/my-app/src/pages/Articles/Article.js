@@ -75,7 +75,6 @@ export default function ArticleForm() {
         <div className="page-create-article ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Insights', to: '/articles' }, { label: 'New article' }]}
-                eyebrow="Staff"
                 title="Create Article"
                 subtitle="Published articles appear on the public Insights page straight away."
             />

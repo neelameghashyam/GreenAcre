@@ -188,7 +188,6 @@ export default function MyAuctions() {
         <div className="page-my-auctions ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'My auctions' }]}
-                eyebrow="Your auctions"
                 title="My Auctions"
                 subtitle="Track your auctions and their results. An auction can't be changed once it has bids."
                 actions={

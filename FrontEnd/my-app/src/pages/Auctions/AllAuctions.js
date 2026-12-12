@@ -197,7 +197,6 @@ export default function AllAuctions() {
         <div className="page-moderation ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Auction moderation' }]}
-                eyebrow="Staff"
                 title="Auction moderation"
                 subtitle="Approve new auctions, keep an eye on live ones and record results."
                 actions={

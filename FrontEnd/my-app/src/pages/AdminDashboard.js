@@ -70,7 +70,7 @@ export default function AdminDashboard() {
 
   return (
     <DashboardLayout role="admin" groups={staffGroups('admin')}>
-      <PageHeader eyebrow="Admin dashboard" title="Overview" subtitle="Live numbers from users, listings, auctions and payments." />
+      <PageHeader title="Overview" subtitle="Live numbers from users, listings, auctions and payments." />
 
       {loading ? (
         <Loader label="Loading dashboard" />

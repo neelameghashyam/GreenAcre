@@ -4,7 +4,7 @@ import logo from '../bgImgs/Green_Acre.png';
 import { PageHeader } from '../components/ui';
 import '../styles/pages/tools.css';
 
-const FOREST = '#173f2a';
+const FOREST = '#234b35';
 
 // Styles for the PDF document (brand colours; same fields as before).
 const styles = StyleSheet.create({
@@ -98,7 +98,6 @@ export default function RentReceipt() {
     <div className="page-tools page-receipt ga-container ga-page">
       <PageHeader
         breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Rent Receipt' }]}
-        eyebrow="Free tool"
         title="Rent Receipt Generator"
         subtitle="Fill in the details, check the preview and download a ready-to-sign PDF. Nothing is stored on our servers."
       />

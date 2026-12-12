@@ -115,7 +115,6 @@ export default function Faq() {
         <div className="page-static page-faq ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]}
-                eyebrow="Help"
                 title="Frequently Asked Questions"
                 subtitle="Answers about accounts, listings and auctions."
             />

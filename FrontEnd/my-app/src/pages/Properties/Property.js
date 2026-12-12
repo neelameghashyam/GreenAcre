@@ -352,7 +352,7 @@ export default function Property() {
 
     return (
         <div className="page-create-property ga-container ga-page">
-            <PageHeader breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Post a property' }]} eyebrow="List your land" title="Post a property" />
+            <PageHeader breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Post a property' }]} title="Post a property" />
 
             <div className="cp-card ga-card">
                 <Stepper steps={STEPS} current={step} reached={reached} onStepClick={goTo} />

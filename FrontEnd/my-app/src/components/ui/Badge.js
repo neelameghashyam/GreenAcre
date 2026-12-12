@@ -9,12 +9,12 @@ export default function Badge({ tone = 'neutral', icon, children, className = ''
 }
 
 const STATUS = {
-    approved: { tone: 'success', label: 'Approved', icon: 'fa-solid fa-circle-check' },
-    pending: { tone: 'warning', label: 'Pending review', icon: 'fa-regular fa-clock' },
-    live: { tone: 'success', label: 'Live', icon: 'fa-solid fa-circle ga-pulse' },
-    upcoming: { tone: 'info', label: 'Upcoming', icon: 'fa-regular fa-calendar' },
-    ended: { tone: 'neutral', label: 'Ended', icon: 'fa-regular fa-flag' },
-    finalized: { tone: 'gold', label: 'Result declared', icon: 'fa-solid fa-trophy' },
+    approved: { tone: 'success', label: 'Approved' },
+    pending: { tone: 'warning', label: 'Pending review' },
+    live: { tone: 'success', label: 'Live', icon: 'fa-solid fa-circle ga-badge__dot' },
+    upcoming: { tone: 'info', label: 'Upcoming' },
+    ended: { tone: 'neutral', label: 'Ended' },
+    finalized: { tone: 'gold', label: 'Result declared' },
     sale: { tone: 'forest', label: 'For Sale' },
     rent: { tone: 'info', label: 'For Rent' },
     lease: { tone: 'gold', label: 'For Lease' },

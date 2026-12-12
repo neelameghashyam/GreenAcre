@@ -143,7 +143,7 @@
     margin-bottom: calc(-1 * var(--sp-5));
     padding: var(--sp-3) var(--sp-5);
     background: var(--ga-surface);
-    box-shadow: 0 -6px 16px rgba(23, 63, 42, 0.08);
+    box-shadow: 0 -6px 16px rgba(35, 75, 53, 0.08);
     border-radius: 0 0 var(--r-lg) var(--r-lg);
   }
   .cp-footer .btn { flex: 1; min-width: 0; }

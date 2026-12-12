@@ -21,10 +21,8 @@
 .dash-nav__label {
     display: block;
     margin-bottom: var(--sp-2);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--ga-text-2);
 }
 .dash-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }

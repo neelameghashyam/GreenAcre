@@ -224,7 +224,6 @@ export default function MyProperties() {
         <div className="page-my-properties ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'My properties' }]}
-                eyebrow="Your listings"
                 title="My properties"
                 subtitle="Manage the land you've listed. New and edited listings are reviewed by a moderator."
                 actions={

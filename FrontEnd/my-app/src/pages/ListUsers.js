@@ -167,7 +167,6 @@ export default function ListUsers() {
         <div className="page-moderation page-users ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Users' }]}
-                eyebrow="Staff"
                 title="Users"
                 subtitle={isAdmin ? 'Everyone with a GreenAcre account. Change roles or remove accounts.' : 'Everyone with a GreenAcre account. Only admins can change roles or remove accounts.'}
             />

@@ -25,10 +25,8 @@
 .props-filters__group { border: 0; padding: 0; margin: 0; min-width: 0; }
 .props-filters__group legend,
 .props-filters__group .form-label {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ga-text-2);
   margin-bottom: var(--sp-2);
 }

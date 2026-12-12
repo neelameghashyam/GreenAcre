@@ -95,7 +95,6 @@ export default function CompletedAuctions() {
         <div className="page-completed-auctions ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Auctions', to: '/auctions' }, { label: 'Completed' }]}
-                eyebrow="Results"
                 title="Completed Auctions"
                 subtitle="Auctions that have closed, with their winning bids."
             />
