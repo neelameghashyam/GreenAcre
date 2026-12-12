@@ -1,0 +1,230 @@
+/* Maps the GreenAcre tokens onto Bootstrap 5.3 so existing Bootstrap markup is on-brand.
+   This is the one place Bootstrap is overridden. Loaded after bootstrap.min.css. */
+:root {
+  --bs-primary: var(--ga-forest);
+  --bs-primary-rgb: 23, 63, 42;
+  --bs-success: var(--ga-leaf);
+  --bs-success-rgb: 54, 122, 76;
+  --bs-danger: var(--ga-error);
+  --bs-danger-rgb: 192, 57, 43;
+  --bs-warning: var(--ga-gold);
+  --bs-warning-rgb: 231, 190, 105;
+  --bs-body-font-family: var(--ga-font-body);
+  --bs-body-color: var(--ga-text);
+  --bs-body-color-rgb: 38, 53, 43;
+  --bs-body-bg: var(--ga-bg);
+  --bs-secondary-color: var(--ga-text-2);
+  --bs-border-color: var(--ga-border);
+  --bs-border-radius: var(--r-md);
+  --bs-border-radius-sm: var(--r-sm);
+  --bs-border-radius-lg: var(--r-lg);
+  --bs-link-color: var(--ga-leaf);
+  --bs-link-color-rgb: 54, 122, 76;
+  --bs-link-hover-color: var(--ga-forest);
+  --bs-link-hover-color-rgb: 23, 63, 42;
+  --bs-heading-color: var(--ga-text);
+  --bs-emphasis-color: var(--ga-text);
+}
+
+/* Buttons */
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-padding-y: 0.55rem;
+  --bs-btn-padding-x: 1.1rem;
+  --bs-btn-border-radius: var(--r-md);
+  --bs-btn-focus-box-shadow: var(--focus-ring);
+  font-family: var(--ga-font-body);
+  letter-spacing: 0.005em;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn-sm { --bs-btn-padding-y: 0.35rem; --bs-btn-padding-x: 0.75rem; --bs-btn-font-size: var(--fs-sm); }
+.btn-lg { --bs-btn-padding-y: 0.8rem; --bs-btn-padding-x: 1.5rem; --bs-btn-border-radius: var(--r-md); }
+
+.btn-primary {
+  --bs-btn-bg: var(--ga-forest);
+  --bs-btn-border-color: var(--ga-forest);
+  --bs-btn-hover-bg: var(--ga-deep);
+  --bs-btn-hover-border-color: var(--ga-deep);
+  --bs-btn-active-bg: var(--ga-deep);
+  --bs-btn-active-border-color: var(--ga-deep);
+  --bs-btn-disabled-bg: var(--ga-forest);
+  --bs-btn-disabled-border-color: var(--ga-forest);
+}
+.btn-success {
+  --bs-btn-bg: var(--ga-leaf);
+  --bs-btn-border-color: var(--ga-leaf);
+  --bs-btn-hover-bg: var(--ga-deep);
+  --bs-btn-hover-border-color: var(--ga-deep);
+  --bs-btn-active-bg: var(--ga-deep);
+  --bs-btn-active-border-color: var(--ga-deep);
+}
+.btn-warning, .btn-gold {
+  --bs-btn-bg: var(--ga-gold);
+  --bs-btn-border-color: var(--ga-gold);
+  --bs-btn-color: var(--ga-forest);
+  --bs-btn-hover-bg: #dcae52;
+  --bs-btn-hover-border-color: #dcae52;
+  --bs-btn-hover-color: var(--ga-forest);
+  --bs-btn-active-bg: #d4a547;
+  --bs-btn-active-color: var(--ga-forest);
+  background-color: var(--bs-btn-bg);
+  border-color: var(--bs-btn-border-color);
+  color: var(--bs-btn-color);
+}
+.btn-danger {
+  --bs-btn-bg: var(--ga-error);
+  --bs-btn-border-color: var(--ga-error);
+  --bs-btn-hover-bg: #a93226;
+  --bs-btn-hover-border-color: #a93226;
+}
+.btn-secondary {
+  --bs-btn-bg: var(--ga-surface-2);
+  --bs-btn-border-color: var(--ga-border);
+  --bs-btn-color: var(--ga-text);
+  --bs-btn-hover-bg: var(--ga-surface-3);
+  --bs-btn-hover-border-color: var(--ga-border-strong);
+  --bs-btn-hover-color: var(--ga-text);
+  --bs-btn-active-bg: var(--ga-surface-3);
+  --bs-btn-active-color: var(--ga-text);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--ga-forest);
+  --bs-btn-border-color: var(--ga-border-strong);
+  --bs-btn-hover-bg: var(--ga-surface-2);
+  --bs-btn-hover-border-color: var(--ga-forest);
+  --bs-btn-hover-color: var(--ga-forest);
+  --bs-btn-active-bg: var(--ga-surface-3);
+  --bs-btn-active-color: var(--ga-forest);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--ga-error);
+  --bs-btn-border-color: #ecc3c1;
+  --bs-btn-hover-bg: var(--ga-error-bg);
+  --bs-btn-hover-color: #b23a36;
+  --bs-btn-hover-border-color: var(--ga-error);
+}
+.btn-info {
+  --bs-btn-bg: var(--ga-surface);
+  --bs-btn-border-color: var(--ga-border-strong);
+  --bs-btn-color: var(--ga-forest);
+  --bs-btn-hover-bg: var(--ga-surface-2);
+  --bs-btn-hover-border-color: var(--ga-forest);
+  --bs-btn-hover-color: var(--ga-forest);
+}
+.btn-light {
+  --bs-btn-bg: var(--ga-surface);
+  --bs-btn-border-color: var(--ga-surface);
+  --bs-btn-color: var(--ga-forest);
+  --bs-btn-hover-bg: var(--ga-surface-2);
+  --bs-btn-hover-border-color: var(--ga-surface-2);
+}
+.btn-link { --bs-btn-color: var(--ga-leaf); --bs-btn-hover-color: var(--ga-forest); font-weight: 600; }
+
+/* Forms */
+.form-label {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  color: var(--ga-text);
+  margin-bottom: var(--sp-2);
+}
+.form-control, .form-select {
+  border-color: var(--ga-border-strong);
+  border-radius: var(--r-md);
+  padding: 0.6rem 0.85rem;
+  color: var(--ga-text);
+  background-color: var(--ga-surface);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.form-select { padding-right: 2.25rem; }
+.form-control::placeholder { color: var(--ga-text-3); }
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--ga-leaf);
+  box-shadow: 0 0 0 3px rgba(54, 122, 76, 0.18);
+}
+.form-control.is-invalid, .form-select.is-invalid { border-color: var(--ga-error); }
+.invalid-feedback { color: var(--ga-error); font-size: var(--fs-sm); }
+.form-text { color: var(--ga-text-2); }
+.form-check-input:checked { background-color: var(--ga-leaf); border-color: var(--ga-leaf); }
+
+/* Cards */
+.card {
+  --bs-card-border-color: var(--ga-border);
+  --bs-card-border-radius: var(--r-lg);
+  --bs-card-inner-border-radius: calc(var(--r-lg) - 1px);
+  --bs-card-bg: var(--ga-surface);
+  --bs-card-cap-bg: var(--ga-surface);
+  box-shadow: var(--sh-1);
+}
+.card-title { font-family: var(--ga-font-heading); font-weight: 700; }
+
+/* Badges */
+.badge { font-weight: 600; letter-spacing: 0.01em; border-radius: var(--r-pill); padding: 0.35em 0.7em; }
+
+/* Dropdowns */
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--ga-border);
+  --bs-dropdown-border-radius: var(--r-md);
+  --bs-dropdown-link-active-bg: var(--ga-surface-2);
+  --bs-dropdown-link-active-color: var(--ga-forest);
+  --bs-dropdown-link-hover-bg: var(--ga-surface-2);
+  --bs-dropdown-link-color: var(--ga-text);
+  --bs-dropdown-item-padding-y: 0.5rem;
+  --bs-dropdown-item-padding-x: 1rem;
+  box-shadow: var(--sh-3);
+  padding: var(--sp-2);
+}
+.dropdown-item { border-radius: var(--r-sm); font-weight: 500; }
+
+/* Modals */
+.modal-content { border: none; border-radius: var(--r-lg); box-shadow: var(--sh-3); }
+.modal-header { border-bottom-color: var(--ga-border); }
+.modal-footer { border-top-color: var(--ga-border); }
+.modal-title { font-family: var(--ga-font-heading); font-weight: 700; }
+
+/* Tables */
+.table {
+  --bs-table-color: var(--ga-text);
+  --bs-table-border-color: var(--ga-border);
+  --bs-table-striped-bg: rgba(237, 241, 233, 0.5);
+  --bs-table-hover-bg: var(--ga-surface-2);
+}
+
+/* Pagination */
+.pagination {
+  --bs-pagination-color: var(--ga-text);
+  --bs-pagination-border-color: var(--ga-border);
+  --bs-pagination-hover-bg: var(--ga-surface-2);
+  --bs-pagination-hover-color: var(--ga-forest);
+  --bs-pagination-hover-border-color: var(--ga-border);
+  --bs-pagination-active-bg: var(--ga-forest);
+  --bs-pagination-active-border-color: var(--ga-forest);
+  --bs-pagination-focus-box-shadow: var(--focus-ring);
+  --bs-pagination-border-radius: var(--r-md);
+  gap: var(--sp-1);
+}
+
+/* Accordion */
+.accordion {
+  --bs-accordion-border-color: var(--ga-border);
+  --bs-accordion-border-radius: var(--r-md);
+  --bs-accordion-inner-border-radius: calc(var(--r-md) - 1px);
+  --bs-accordion-active-bg: var(--ga-surface-2);
+  --bs-accordion-active-color: var(--ga-forest);
+  --bs-accordion-btn-focus-box-shadow: var(--focus-ring);
+}
+
+/* Nav tabs/pills */
+.nav-pills { --bs-nav-pills-link-active-bg: var(--ga-forest); --bs-nav-pills-border-radius: var(--r-pill); }
+.nav-link { color: var(--ga-text); }
+
+/* Alerts */
+.alert { border-radius: var(--r-md); }
+
+/* Progress */
+.progress { --bs-progress-bar-bg: var(--ga-leaf); --bs-progress-bg: var(--ga-surface-3); }
+
+/* Toastify: on-brand success colour */
+.Toastify__toast { border-radius: var(--r-md); font-family: var(--ga-font-body); }
+.Toastify__progress-bar--success { background: var(--ga-leaf); }

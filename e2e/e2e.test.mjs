@@ -177,10 +177,10 @@ try {
   await step(admin, 'admin dashboard shows counts', async () => { await routeRenders(admin, '/admin-dashboard', 'Overview'); });
   await step(admin, 'list users shows all 4', async () => {
     await go(admin, '/list-users'); await settle(admin);
-    expect(await admin.locator('.list-group-item').count() === 4, 'expected 4 users listed');
+    expect(await admin.locator('.user-row').count() === 4, 'expected 4 users listed');
   });
   await step(admin, 'promote user to moderator via dropdown', async () => {
-    const row = admin.locator('.list-group-item', { hasText: users.mod.email });
+    const row = admin.locator('.user-row', { hasText: users.mod.email });
     await row.locator('select').selectOption('moderator'); await settle(admin);
     const u = await db.collection('users').findOne({ email: users.mod.email });
     expect(u.role === 'moderator', `role is ${u.role}`);
@@ -196,18 +196,25 @@ try {
   await step(seller, 'create property via form with image', async () => {
     await go(seller, '/property');
     const f = seller.locator('form');
-    await f.locator('select[name=type]').selectOption('sale');
-    await f.locator('select[name=propertyType]').selectOption('Farm Land');
+    // 6-step wizard: purpose → details → address → map → photo & price → review
+    await f.getByText('For Sale', { exact: true }).click();
+    await f.getByText('Farm Land', { exact: true }).click();
+    await f.getByRole('button', { name: 'Next' }).click();
+    await f.locator('[name=description]').fill('Fertile farm land with borewell');
+    await f.locator('input[name=area]').fill('5');
+    await f.locator('select[name=unitMeasurement]').selectOption('acres');
+    await f.locator('select[name=ownerShip]').selectOption('owned');
+    await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('select[name=state]').selectOption('Telangana');
     await f.locator('select[name=city]').selectOption({ index: 1 });
     await f.locator('input[name=pincode]').fill('502001');
-    await f.locator('select[name=ownerShip]').selectOption('owned');
-    await f.locator('[name=description]').fill('Fertile farm land with borewell');
     await f.locator('input[name=address]').fill('Survey 12, Medak');
-    await f.locator('input[name=area]').fill('5');
-    await f.locator('select[name=unitMeasurement]').selectOption('acres');
-    await f.locator('input[name=price]').fill('2500000');
+    await f.getByRole('button', { name: 'Next' }).click();
+    await f.locator('.leaflet-container').click(); // drop the pin
+    await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('input[type=file]').setInputFiles(IMG);
+    await f.locator('input[name=price]').fill('2500000');
+    await f.getByRole('button', { name: 'Next' }).click();
     await f.locator('button[type=submit]').click();
     await toast(seller, /created successfully/i);
     await seller.waitForURL('**/home');
@@ -217,6 +224,7 @@ try {
     expect(prop && prop.approved === false, 'not saved or already approved');
     expect(/^\/uploads\/\d+-[0-9a-f]{16}\.png$/.test(prop.file), `file=${prop.file}`);
     expect(prop.state === 'Telangana' && prop.price === 2500000, JSON.stringify(prop));
+    expect(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(String(prop.mapLocation?.[0])), `mapLocation=${prop.mapLocation}`);
   });
   await step(anon, 'unapproved property not listed publicly', async () => {
     await go(anon, '/home'); await settle(anon);
@@ -303,14 +311,16 @@ try {
   await step(seller, 'my auctions shows it', async () => { await go(seller, '/my-auctions'); await seller.getByText('Mango orchard').first().waitFor({ timeout: 4000 }); });
   await step(admin, 'admin approves auction', async () => {
     await go(admin, '/all-auctions');
-    await admin.getByRole('button', { name: 'Show Not Approved Auctions' }).click();
-    admin.once('dialog', d => d.accept());
-    await admin.getByRole('button', { name: 'Approve Auction' }).first().click(); await settle(admin, 800);
+    await admin.getByRole('tab', { name: /Pending approval/ }).click();
+    await admin.getByRole('button', { name: 'Approve', exact: true }).first().click(); await settle(admin, 800);
     expect((await db.collection('auctions').findOne({ _id: auction._id })).approved === true, 'not approved');
   });
-  await step(buyer, 'active auctions list shows it + subscribe modal', async () => {
+  await step(buyer, 'active auctions list shows it + subscribe banner/modal', async () => {
     await go(buyer, '/auctions'); await buyer.getByText('Mango orchard').first().waitFor({ timeout: 4000 });
+    // Unsubscribed users get a banner; its Subscribe button opens the modal.
+    await buyer.locator('.auc-banner').getByRole('button', { name: 'Subscribe' }).click();
     await buyer.locator('.modal.show').waitFor({ timeout: 4000 });
+    await buyer.locator('.modal.show').getByRole('button', { name: 'Maybe later' }).click();
   });
   await step(buyer, 'cancelled checkout -> failed page, status failed', async () => {
     fs.writeFileSync(STRIPE_CTRL, 'cancel');
@@ -378,7 +388,7 @@ try {
   // ---------------------------------------------------------------- account
   area = 'Account & passwords';
   await step(buyer, 'profile shows details + edit name', async () => {
-    await go(buyer, '/profile'); await buyer.getByText(users.buyer.email).first().waitFor({ timeout: 4000 });
+    await go(buyer, '/profile'); await buyer.locator('main').getByText(users.buyer.email).first().waitFor({ timeout: 4000 });
     await buyer.getByRole('button', { name: 'Edit' }).click();
     await buyer.fill('#name', 'Bina B'); await buyer.getByRole('button', { name: 'Save' }).click(); await settle(buyer, 800);
     expect((await db.collection('users').findOne({ email: users.buyer.email })).name === 'Bina B', 'name not saved');
@@ -461,31 +471,31 @@ try {
   area = 'Delete actions';
   await step(admin, 'delete article', async () => {
     await go(admin, '/articles');
-    admin.once('dialog', d => d.accept());
-    await admin.getByRole('button', { name: 'Delete', exact: true }).first().click(); await settle(admin, 800);
+    await admin.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await admin.locator('.modal.show').getByRole('button', { name: 'Delete article' }).click(); await settle(admin, 800);
     expect(await db.collection('articles').countDocuments() === 0, 'article not deleted');
     expect(!fs.existsSync(`${UPLOADS}/${article.file.split('/').pop()}`), 'article image not removed');
   });
   await step(seller, 'delete own property', async () => {
     await go(seller, '/my-properties');
-    seller.once('dialog', d => d.accept());
-    await seller.getByRole('button', { name: 'Delete' }).first().click(); await settle(seller, 800);
+    await seller.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await seller.locator('.modal.show').getByRole('button', { name: 'Delete property' }).click(); await settle(seller, 800);
     expect(await db.collection('posts').countDocuments() === 0, 'property not deleted');
   });
   await step(seller, 'delete own auction (removes its bids)', async () => {
     await go(seller, '/my-auctions');
-    seller.once('dialog', d => d.accept());
-    await seller.getByRole('button', { name: 'Delete' }).first().click(); await settle(seller, 800);
+    await seller.getByRole('button', { name: 'Delete', exact: true }).first().click();
+    await seller.locator('.modal.show').getByRole('button', { name: 'Delete auction' }).click(); await settle(seller, 800);
     expect(await db.collection('auctions').countDocuments() === 0 && await db.collection('bidders').countDocuments() === 0, 'auction/bids not deleted');
   });
   await step(admin, 'admin removes a user', async () => {
     await go(admin, '/list-users');
-    admin.once('dialog', d => d.accept());
-    await admin.locator('.list-group-item', { hasText: users.mod.email }).getByRole('button', { name: 'Remove' }).click(); await settle(admin, 800);
+    await admin.locator('.user-row', { hasText: users.mod.email }).getByRole('button', { name: 'Remove' }).click();
+    await admin.locator('.modal.show').getByRole('button', { name: 'Remove user' }).click(); await settle(admin, 800);
     expect(!(await db.collection('users').findOne({ email: users.mod.email })), 'user not removed');
   });
   await step(admin, 'admin logout', async () => {
-    await go(admin, '/'); await admin.getByRole('button', { name: 'Logout' }).click(); await admin.waitForURL('**/login');
+    await go(admin, '/'); await admin.locator('#accountDropdown').click(); await admin.getByRole('button', { name: 'Logout' }).click(); await admin.waitForURL('**/login');
   });
 } catch (e) {
   results.push({ area, name: 'test harness', ok: false, detail: e.stack });

@@ -1,287 +1,188 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Page, Text, View, Document, StyleSheet, PDFDownloadLink, Image } from '@react-pdf/renderer';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import logo from '../bgImgs/Green_Acre.png'; // Adjust the path as necessary
+import logo from '../bgImgs/Green_Acre.png';
+import { PageHeader } from '../components/ui';
+import '../styles/pages/tools.css';
 
-// Define styles for the PDF document
+const FOREST = '#173f2a';
+
+// Styles for the PDF document (brand colours; same fields as before).
 const styles = StyleSheet.create({
-  page: {
-    padding: 40,
-    fontSize: 12,
-    fontFamily: 'Helvetica',
-    backgroundColor: '#fff',
-    color: '#000',
-  },
-  section: {
-    marginBottom: 20,
-    padding: 15,
-    border: '1px solid #000',
-    borderRadius: 3,
-  },
-  heading: {
-    fontSize: 24,
-    marginBottom: 10,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    textDecoration: 'underline',
-  },
-  row: {
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  label: {
-    fontWeight: 'bold',
-    fontSize: 12,
-    width: '40%',
-  },
-  value: {
-    fontSize: 12,
-    width: '60%',
-    textAlign: 'left',
-  },
-  longText: {
-    fontSize: 12,
-    width: '100%',
-    flexWrap: 'wrap',
-    wordWrap: 'break-word',
-  },
-  logoContainer: {
-    display: 'flex',
-    justifyContent: 'left',
-    alignItems: 'left',
-    marginBottom: 25,          
-  },
-  logo: {
-    width: 120,               
-    height: 60,               
-    marginBottom: 15,         
-  },
-  signature: {
-    marginTop: 40,
-    borderTop: '1px solid #000',
-    width: '50%',
-    textAlign: 'center',
-    paddingTop: 5,
-    alignSelf: 'flex-end',
-  },
-  footer: {
-    marginTop: 30,
-    textAlign: 'center',
-    fontSize: 10,
-    color: '#777',
-  },
+  page: { padding: 0, fontSize: 11, fontFamily: 'Helvetica', backgroundColor: '#fff', color: '#1c2a21' },
+  band: { backgroundColor: FOREST, paddingVertical: 18, paddingHorizontal: 40, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  logoBox: { backgroundColor: '#fff', borderRadius: 4, padding: 4 },
+  logo: { width: 96, height: 28, objectFit: 'contain' },
+  bandTitle: { color: '#fff', fontSize: 20, fontFamily: 'Helvetica-Bold' },
+  body: { paddingHorizontal: 40, paddingTop: 28 },
+  intro: { fontSize: 11, lineHeight: 1.6, marginBottom: 18 },
+  bold: { fontFamily: 'Helvetica-Bold' },
+  table: { borderWidth: 1, borderColor: '#d5ddd5', borderRadius: 4 },
+  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#e6ece6' },
+  rowLast: { flexDirection: 'row' },
+  label: { width: '38%', padding: 9, backgroundColor: '#f3f6f2', fontFamily: 'Helvetica-Bold', fontSize: 10, color: '#4a5a4f' },
+  value: { width: '62%', padding: 9, fontSize: 11 },
+  signature: { marginTop: 56, borderTopWidth: 1, borderTopColor: '#1c2a21', width: '40%', textAlign: 'center', paddingTop: 6, alignSelf: 'flex-end' },
+  footer: { position: 'absolute', bottom: 24, left: 40, right: 40, textAlign: 'center', fontSize: 9, color: '#7a867e' },
 });
+
+const FIELDS = [
+  ['tenantName', 'Tenant Name'],
+  ['ownerName', 'Owner Name'],
+  ['rentAmount', 'Rent Amount (Rs)'],
+  ['ownerPan', 'Owner PAN'],
+  ['rentedAddress', 'Rented Property Address'],
+  ['ownerAddress', 'Owner Address'],
+  ['startDate', 'Receipt Start Date'],
+  ['endDate', 'Receipt End Date'],
+];
 
 // PDF Document component
 const RentReceiptDocument = ({ receiptData }) => (
   <Document>
     <Page size="A4" style={styles.page}>
-      <View style={styles.logoContainer}>
-        <Image src={logo} style={styles.logo} />
+      <View style={styles.band}>
+        <View style={styles.logoBox}>
+          <Image src={logo} style={styles.logo} />
+        </View>
+        <Text style={styles.bandTitle}>Rent Receipt</Text>
       </View>
-
-      <Text style={styles.heading}>Rent Receipt</Text>
-
-      <View style={styles.section}>
-        <View style={styles.row}>
-          <Text style={styles.label}>Tenant Name:</Text>
-          <Text style={styles.value}>{receiptData.tenantName}</Text>
+      <View style={styles.body}>
+        <Text style={styles.intro}>
+          Received a sum of <Text style={styles.bold}>Rs {receiptData.rentAmount}</Text> from <Text style={styles.bold}>{receiptData.tenantName}</Text> towards
+          the rent of the property described below, for the period {receiptData.startDate} to {receiptData.endDate}.
+        </Text>
+        <View style={styles.table}>
+          {FIELDS.map(([key, label], i) => (
+            <View key={key} style={i === FIELDS.length - 1 ? styles.rowLast : styles.row}>
+              <Text style={styles.label}>{label}</Text>
+              <Text style={styles.value}>{receiptData[key]}</Text>
+            </View>
+          ))}
         </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Owner Name:</Text>
-          <Text style={styles.value}>{receiptData.ownerName}</Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Rent Amount (Rs):</Text>
-          <Text style={styles.value}>{receiptData.rentAmount}</Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Owner PAN:</Text>
-          <Text style={styles.value}>{receiptData.ownerPan}</Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Rented Property Address:</Text>
-          <Text style={styles.longText}>{receiptData.rentedAddress}</Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Owner Address:</Text>
-          <Text style={styles.longText}>{receiptData.ownerAddress}</Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Receipt Start Date:</Text>
-          <Text style={styles.value}>{receiptData.startDate}</Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.label}>Receipt End Date:</Text>
-          <Text style={styles.value}>{receiptData.endDate}</Text>
+        <View style={styles.signature}>
+          <Text>Signature</Text>
+          <Text>{receiptData.ownerName}</Text>
         </View>
       </View>
-
-      <View style={styles.signature}>
-        <Text>Signature</Text>
-      </View>
+      <Text style={styles.footer}>Generated with the GreenAcre rent receipt tool.</Text>
     </Page>
   </Document>
 );
 
-// Main Component
-const RentReceipt = () => {
-  const [formData, setFormData] = useState({
-    tenantName: '',
-    ownerName: '',
-    rentAmount: '',
-    ownerPan: '',
-    rentedAddress: '',
-    ownerAddress: '',
-    startDate: '',
-    endDate: '',
-  });
+const EMPTY = { tenantName: '', ownerName: '', rentAmount: '', ownerPan: '', rentedAddress: '', ownerAddress: '', startDate: '', endDate: '' };
+
+const GROUPS = [
+  { title: 'Landlord', fields: [['ownerName', 'Owner name', 'text', 'name'], ['ownerPan', 'Owner PAN', 'text'], ['ownerAddress', 'Owner address', 'text', 'street-address']] },
+  { title: 'Tenant', fields: [['tenantName', 'Tenant name', 'text', 'name']] },
+  { title: 'Property', fields: [['rentedAddress', 'Rented property address', 'text']] },
+  { title: 'Payment', fields: [['rentAmount', 'Rent amount (Rs)', 'text'], ['startDate', 'Receipt start date', 'date'], ['endDate', 'Receipt end date', 'date']] },
+];
+
+const fmtDate = (v) => (v ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+
+export default function RentReceipt() {
+  const [formData, setFormData] = useState(EMPTY);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
+    setFormData((f) => ({ ...f, [name]: value }));
   };
 
-  const handleClearForm = () => {
-    setFormData({
-      tenantName: '',
-      ownerName: '',
-      rentAmount: '',
-      ownerPan: '',
-      rentedAddress: '',
-      ownerAddress: '',
-      startDate: '',
-      endDate: '',
-    });
-  };
+  const handleClearForm = () => setFormData(EMPTY);
+
+  const missing = FIELDS.filter(([k]) => !String(formData[k]).trim());
+  const dateError = formData.startDate && formData.endDate && formData.endDate < formData.startDate ? 'End date must be on or after the start date' : '';
+  const ready = missing.length === 0 && !dateError;
 
   return (
-    <div className="container my-5">
-      <h2 className="mb-4 text-center"  style={{ color: 'black' }}>Generate Rent Receipt Online</h2>
-      <form>
-        <div className="row mb-3">
-          <div className="col-md-6">
-            <label className="form-label" style={{ color: 'black' }}>Tenant Name:</label>
-            <input
-              type="text"
-              name="tenantName"
-              className="form-control"
-              value={formData.tenantName}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label" style={{ color: 'black' }}>Owner Name:</label>
-            <input
-              type="text"
-              name="ownerName"
-              className="form-control"
-              value={formData.ownerName}
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </div>
+    <div className="page-tools page-receipt ga-container ga-page">
+      <PageHeader
+        breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Rent Receipt' }]}
+        eyebrow="Free tool"
+        title="Rent Receipt Generator"
+        subtitle="Fill in the details, check the preview and download a ready-to-sign PDF. Nothing is stored on our servers."
+      />
 
-        <div className="row mb-3">
-          <div className="col-md-6">
-            <label className="form-label" style={{ color: 'black' }}>Rent Amount (Rs):</label>
-            <input
-              type="text"
-              name="rentAmount"
-              className="form-control"
-              value={formData.rentAmount}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label" style={{ color: 'black' }}>Owner PAN:</label>
-            <input
-              type="text"
-              name="ownerPan"
-              className="form-control"
-              value={formData.ownerPan}
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </div>
+      <div className="tl-receipt">
+        <form className="ga-card tl-receipt__form" onSubmit={(e) => e.preventDefault()}>
+          {GROUPS.map((g) => (
+            <fieldset key={g.title} className="tl-group">
+              <legend>{g.title}</legend>
+              <div className="tl-group__grid">
+                {g.fields.map(([name, label, type, ac]) => (
+                  <div key={name} className={name.endsWith('Address') ? 'tl-span' : ''}>
+                    <label className="form-label" htmlFor={`rr-${name}`}>{label}</label>
+                    <input
+                      id={`rr-${name}`}
+                      type={type}
+                      name={name}
+                      className={`form-control ${name === 'endDate' && dateError ? 'is-invalid' : ''}`}
+                      value={formData[name]}
+                      onChange={handleChange}
+                      autoComplete={ac || 'off'}
+                      inputMode={name === 'rentAmount' ? 'decimal' : undefined}
+                      required
+                    />
+                    {name === 'endDate' && dateError && <div className="invalid-feedback">{dateError}</div>}
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          ))}
 
-        <div className="row mb-3">
-          <div className="col-md-6"> 
-            <label className="form-label" style={{ color: 'black' }}>Rented Property Address:</label>
-            <input
-              type="text"
-              name="rentedAddress"
-              className="form-control"
-              value={formData.rentedAddress}
-              onChange={handleChange}
-              required
-            />
+          <div className="tl-receipt__actions">
+            {ready ? (
+              <PDFDownloadLink
+                document={<RentReceiptDocument receiptData={formData} />}
+                fileName="Rent_Receipt.pdf"
+                className="btn btn-primary btn-lg"
+                onClick={handleClearForm}
+              >
+                {({ loading }) => (loading ? 'Preparing PDF…' : 'Generate Receipt')}
+              </PDFDownloadLink>
+            ) : (
+              <button type="button" className="btn btn-primary btn-lg" disabled>
+                Generate Receipt
+              </button>
+            )}
+            <button type="button" className="btn btn-outline-secondary" onClick={handleClearForm}>
+              Clear
+            </button>
+            {!ready && (
+              <p className="tl-receipt__hint">
+                {dateError || `Fill in all ${FIELDS.length} fields to download (${missing.length} left).`}
+              </p>
+            )}
           </div>
-          <div className="col-md-6">
-            <label className="form-label" style={{ color: 'black' }}>Owner Address:</label>
-            <input
-              type="text"
-              name="ownerAddress"
-              className="form-control"
-              value={formData.ownerAddress}
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </div>
+        </form>
 
-        <div className="row mb-3">
-          <div className="col-md-6">
-            <label className="form-label" style={{ color: 'black' }}>Receipt Start Date:</label>
-            <input
-              type="date"
-              name="startDate"
-              className="form-control"
-              value={formData.startDate}
-              onChange={handleChange}
-              required
-            />
+        <aside className="tl-preview" aria-label="Receipt preview">
+          <div className="tl-preview__paper">
+            <div className="tl-preview__band">
+              <img src={logo} alt="GreenAcre" />
+              <span>Rent Receipt</span>
+            </div>
+            <div className="tl-preview__body">
+              <p>
+                Received a sum of <strong>Rs {formData.rentAmount || '—'}</strong> from <strong>{formData.tenantName || '—'}</strong> towards the rent of the
+                property described below, for the period {fmtDate(formData.startDate)} to {fmtDate(formData.endDate)}.
+              </p>
+              <dl className="tl-preview__table">
+                {FIELDS.map(([key, label]) => (
+                  <div key={key}>
+                    <dt>{label}</dt>
+                    <dd>{(key.endsWith('Date') ? (formData[key] ? formData[key] : '') : formData[key]) || '—'}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="tl-preview__sign">
+                <span>Signature</span>
+                <span>{formData.ownerName}</span>
+              </div>
+            </div>
           </div>
-          <div className="col-md-6">
-            <label className="form-label" style={{ color: 'black' }}>Receipt End Date:</label>
-            <input
-              type="date"
-              name="endDate"
-              className="form-control"
-              value={formData.endDate}
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </div>
-
-        <PDFDownloadLink
-          document={<RentReceiptDocument receiptData={formData} />}
-          fileName="Rent_Receipt.pdf"
-          className="btn btn-primary"
-          onClick={handleClearForm} // Clear the form after PDF generation
-        >
-          {({ loading }) => loading ? 'Generating document...' : 'Generate Receipt'}
-        </PDFDownloadLink>
-      </form>
+        </aside>
+      </div>
     </div>
   );
-};
-
-export default RentReceipt;
+}

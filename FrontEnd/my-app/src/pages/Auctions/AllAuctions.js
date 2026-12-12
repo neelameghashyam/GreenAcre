@@ -1,165 +1,307 @@
-import { useState, useEffect } from "react";
-import axios from "../../config/axios";
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pie } from 'react-chartjs-2'; // Import Pie chart from Chart.js
-import "../../css/AllAuctions.css"; // Import your custom CSS
+import { toast } from 'react-toastify';
+import axios from '../../config/axios';
 import fileUrl from '../../utils/fileUrl';
+import { AUCTION_CATEGORIES, auctionCategoryLabel } from '../../utils/labels';
+import { auctionStatus, formatDate, formatINR, formatNumber } from '../../utils/format';
+import {
+    ConfirmModal,
+    DataTable,
+    EmptyState,
+    ErrorState,
+    Loader,
+    PageHeader,
+    Pagination,
+    SearchBar,
+    StatCard,
+    StatusBadge,
+    paginate,
+} from '../../components/ui';
+import '../../styles/pages/properties.css';
+
+const PER_PAGE = 15;
+const auth = () => ({ headers: { Authorization: localStorage.getItem('token') } });
+const norm = (s) => (s || '').toString().toLowerCase();
 
 export default function AllAuctions() {
-  const [auctions, setAuctions] = useState([]);
-  const [showNotApproved, setShowNotApproved] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [postsPerPage] = useState(3); // Adjust the number of posts per page
-  const token = localStorage.getItem('token');
+    const [auctions, setAuctions] = useState(null);
+    const [error, setError] = useState(false);
+    const [tab, setTab] = useState(null);
+    const [query, setQuery] = useState('');
+    const [category, setCategory] = useState('');
+    const [page, setPage] = useState(1);
+    const [busyId, setBusyId] = useState(null);
+    const [toDelete, setToDelete] = useState(null);
 
-  useEffect(() => {
-    const fetchAuctions = async () => {
-      try {
-        const response = await axios.get("/api/auction/all", {
-          headers: { 'Authorization': token }
-        });
-        setAuctions(response.data);
-      } catch (err) {
-        console.log(err);
-      }
+    const load = useCallback(async () => {
+        setError(false);
+        setAuctions(null);
+        try {
+            const response = await axios.get('/api/auction/all', auth());
+            const data = Array.isArray(response.data) ? response.data : [];
+            setAuctions(data);
+            setTab((t) => t || (data.some((a) => !a.approved) ? 'pending' : 'all'));
+        } catch (err) {
+            console.log(err);
+            setError(true);
+        }
+    }, []);
+
+    useEffect(() => {
+        load();
+    }, [load]);
+
+    const approveAuction = async (id) => {
+        setBusyId(id);
+        try {
+            await axios.put(`/api/auction/approve/${id}`, {}, auth());
+            toast.success('Auction approved');
+            setAuctions((list) => list.map((auction) => (auction._id === id ? { ...auction, approved: true } : auction)));
+        } catch (err) {
+            console.error('Error approving auction:', err.response ? err.response.data : err.message);
+            toast.error('Failed to approve auction');
+        } finally {
+            setBusyId(null);
+        }
     };
-    fetchAuctions();
-  }, [token]);
 
-  const formatDate = (dateString) => {
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
+    const deleteAuction = async () => {
+        const id = toDelete._id;
+        setBusyId(id);
+        try {
+            await axios.delete(`/api/auction/delete/${id}`, auth());
+            toast.success('Auction deleted');
+            setAuctions((list) => list.filter((auction) => auction._id !== id));
+            setToDelete(null);
+        } catch (err) {
+            console.error('Error deleting auction:', err.response ? err.response.data : err.message);
+            toast.error('Failed to delete auction');
+        } finally {
+            setBusyId(null);
+        }
+    };
 
-  const approveAuction = async (id) => {
-    try {
-      await axios.put(`/api/auction/approve/${id}`, {}, {
-        headers: { 'Authorization': token }
-      });
-      alert('Auction approved successfully');
-      setAuctions(auctions.map(auction => auction._id === id ? { ...auction, approved: true } : auction));
-    } catch (error) {
-      console.error("Error approving auction:", error.response ? error.response.data : error.message);
-      alert('Failed to approve auction');
-    }
-  };
+    const list = useMemo(() => auctions || [], [auctions]);
+    const statusOf = (a) => auctionStatus(a);
 
-  const deleteAuction = async (id) => {
-    if (window.confirm('Are you sure you want to delete this auction?')) {
-      try {
-        await axios.delete(`/api/auction/delete/${id}`, {
-          headers: { 'Authorization': token }
+    const counts = useMemo(() => {
+        const c = { all: list.length, pending: 0, live: 0, upcoming: 0, ended: 0, finalized: 0 };
+        list.forEach((a) => {
+            c[auctionStatus(a)] += 1;
         });
-        alert('Auction deleted successfully');
-        setAuctions(auctions.filter(auction => auction._id !== id));
-      } catch (error) {
-        console.error("Error deleting auction:", error.response ? error.response.data : error.message);
-        alert('Failed to delete auction');
-      }
-    }
-  };
+        return c;
+    }, [list]);
 
-  // Calculate counts for approved and not approved auctions
-  const totalAuctions = auctions.length;
-  const approvedCount = auctions.filter(auction => auction.approved).length;
-  const notApprovedCount = totalAuctions - approvedCount;
+    const rows = useMemo(() => {
+        const q = norm(query).trim();
+        return list
+            .filter((a) => tab === 'all' || !tab || auctionStatus(a) === tab)
+            .filter((a) => !category || a.category === category)
+            .filter((a) => !q || [a.title, a.description, a._id].some((v) => norm(v).includes(q)))
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }, [list, tab, category, query]);
 
-  // Data for the pie chart
-  const chartData = {
-    labels: ['Approved', 'Not Approved'],
-    datasets: [
-      {
-        data: [approvedCount, notApprovedCount],
-        backgroundColor: ['#4caf50', '#f44336'], // Green for approved, red for not approved
-        hoverBackgroundColor: ['#66bb6a', '#ef5350'], // Lighter shades on hover
-      },
-    ],
-  };
+    const totalPages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+    const current = Math.min(page, totalPages);
 
-  // Pagination Logic
-  const filteredAuctions = auctions.filter(auction => (showNotApproved ? !auction.approved : auction.approved));
-  const indexOfLastAuction = currentPage * postsPerPage;
-  const indexOfFirstAuction = indexOfLastAuction - postsPerPage;
-  const currentAuctions = filteredAuctions.slice(indexOfFirstAuction, indexOfLastAuction);
-  
-  const totalPages = Math.ceil(filteredAuctions.length / postsPerPage);
-
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
-
-  return (
-    <div className="container mt-4">
-      <div className="mb-4 text-center">
-        <h2 style={{ color: 'black' }}>Auction Statistics</h2>
-        <div className="stats">
-          <div className="stat-item">
-            <strong>Total Auctions: </strong>{totalAuctions}
-          </div>
-          <div className="stat-item">
-            <strong>Approved Auctions: </strong>{approvedCount}
-          </div>
-          <div className="stat-item">
-            <strong>Not Approved Auctions: </strong>{notApprovedCount}
-          </div>
-        </div>
-      </div>
-
-      {/* Pie Chart for Auction Approval Status */}
-      <div className="mb-4 text-center">
-        <Pie data={chartData} options={{ maintainAspectRatio: false }} height={250} />
-      </div>
-
-      <div className="mb-3 text-center">
-        <button className="btn btn-secondary toggle-button" onClick={() => setShowNotApproved(!showNotApproved)}>
-          {showNotApproved ? 'Show Approved Auctions' : 'Show Not Approved Auctions'}
-        </button>
-      </div>
-
-      <div className="row">
-        {currentAuctions.map((auction) => (
-          <div key={auction._id} className="col-md-4 mb-4">
-            <div className="card h-100 shadow-sm">
-              {auction.file && (
-                <img
-                  src={fileUrl(auction.file)}
-                  alt={auction.title}
-                  className="card-img-top"
-                  style={{ maxHeight: "200px", objectFit: "cover" }}
-                />
-              )}
-              <div className="card-body">
-                <h5 className="card-title">{auction.title}</h5>
-                <p className="card-text">{auction.description}</p>
-                <p className="card-text"><strong>Category:</strong> {auction.category}</p>
-                <p className="card-text"><strong>Start Date:</strong> {formatDate(auction.startDate)}</p>
-                <p className="card-text"><strong>End Date:</strong> {formatDate(auction.endDate)}</p>
-                <p className="card-text"><strong>Starting Bid:</strong> ₹{auction.startBid}</p>
-                <div className="d-grid gap-2">
-                  <Link to={`/auction/${auction._id}`} className="btn btn-primary">Show Auction</Link>
-                  {!auction.approved && (
-                    <button className="btn btn-success" onClick={() => approveAuction(auction._id)}>Approve Auction</button>
-                  )}
-                  <button className="btn btn-danger" onClick={() => deleteAuction(auction._id)}>Delete Auction</button>
+    const columns = [
+        {
+            key: 'thumb',
+            header: 'Photo',
+            render: (a) =>
+                a.file ? (
+                    <img className="mod-thumb" src={fileUrl(a.file)} alt="" loading="lazy" />
+                ) : (
+                    <span className="mod-thumb" aria-hidden="true">
+                        <i className="fa-solid fa-gavel" />
+                    </span>
+                ),
+        },
+        {
+            key: 'title',
+            header: 'Auction',
+            sortValue: (a) => norm(a.title),
+            render: (a) => (
+                <div>
+                    <span className="mod-cell-title">{a.title}</span>
+                    <span className="mod-cell-sub">{auctionCategoryLabel(a.category)}</span>
                 </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            ),
+        },
+        {
+            key: 'owner',
+            header: 'Owner ID',
+            render: (a) => (a.user ? <span className="mod-id" title={a.user}>…{String(a.user).slice(-6)}</span> : '—'),
+        },
+        { key: 'startBid', header: 'Start bid', sortValue: (a) => a.startBid || 0, render: (a) => <span className="ga-price">{formatINR(a.startBid)}</span> },
+        {
+            key: 'window',
+            header: 'Bidding window',
+            sortValue: (a) => new Date(a.startDate).getTime() || 0,
+            render: (a) => (
+                <div>
+                    {formatDate(a.startDate)}
+                    <span className="mod-cell-sub">to {formatDate(a.endDate)}</span>
+                </div>
+            ),
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            sortValue: (a) => statusOf(a),
+            render: (a) => (
+                <div>
+                    <StatusBadge status={statusOf(a)} />
+                    {statusOf(a) === 'finalized' && <span className="mod-cell-sub">{formatINR(a.finalBid)} · {a.bidderName}</span>}
+                </div>
+            ),
+        },
+        {
+            key: 'actions',
+            header: 'Actions',
+            className: 'text-md-end',
+            render: (a) => (
+                <div className="mod-actions">
+                    <Link to={`/auction/${a._id}`} className="btn btn-sm btn-outline-primary">
+                        View
+                    </Link>
+                    {!a.approved && (
+                        <button type="button" className="btn btn-sm btn-success" onClick={() => approveAuction(a._id)} disabled={busyId === a._id}>
+                            Approve
+                        </button>
+                    )}
+                    {statusOf(a) === 'ended' && (
+                        <Link to={`/auction-calculation/${a._id}`} className="btn btn-sm btn-gold">
+                            Result
+                        </Link>
+                    )}
+                    <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setToDelete(a)} disabled={busyId === a._id}>
+                        Delete
+                    </button>
+                </div>
+            ),
+        },
+    ];
 
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <nav>
-          <ul className="pagination justify-content-center mt-4">
-            {[...Array(totalPages).keys()].map((page) => (
-              <li key={page + 1} className={`page-item ${currentPage === page + 1 ? 'active' : ''}`}>
-                <button onClick={() => paginate(page + 1)} className="page-link">
-                  {page + 1}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </div>
-  );
+    const tabs = [
+        { key: 'pending', label: 'Pending approval' },
+        { key: 'live', label: 'Live' },
+        { key: 'upcoming', label: 'Upcoming' },
+        { key: 'ended', label: 'Awaiting result' },
+        { key: 'finalized', label: 'Finalized' },
+        { key: 'all', label: 'All' },
+    ];
+
+    return (
+        <div className="page-moderation ga-container ga-page">
+            <PageHeader
+                breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Auction moderation' }]}
+                eyebrow="Staff"
+                title="Auction moderation"
+                subtitle="Approve new auctions, keep an eye on live ones and record results."
+                actions={
+                    <Link to="/results-calculation-auctions" className="btn btn-outline-primary">
+                        Results to calculate
+                        {counts.ended > 0 && <span className="badge bg-warning text-dark ms-2">{counts.ended}</span>}
+                    </Link>
+                }
+            />
+
+            {error ? (
+                <ErrorState title="Couldn't load auctions" onRetry={load} />
+            ) : auctions === null ? (
+                <Loader label="Loading auctions" />
+            ) : (
+                <>
+                    <div className="ga-stats mod-stats">
+                        <StatCard label="Total" value={formatNumber(counts.all)} icon="fa-solid fa-layer-group" tone="info" />
+                        <StatCard label="Pending approval" value={formatNumber(counts.pending)} icon="fa-solid fa-hourglass-half" tone="gold" />
+                        <StatCard label="Live" value={formatNumber(counts.live)} icon="fa-solid fa-bolt" tone="forest" />
+                        <StatCard label="Upcoming" value={formatNumber(counts.upcoming)} icon="fa-regular fa-calendar" tone="neutral" />
+                        <StatCard label="Awaiting result" value={formatNumber(counts.ended)} icon="fa-solid fa-flag-checkered" tone="danger" />
+                        <StatCard label="Finalized" value={formatNumber(counts.finalized)} icon="fa-solid fa-trophy" tone="forest" />
+                    </div>
+
+                    <div className="ga-tabs mb-3" role="tablist" aria-label="Auction status">
+                        {tabs.map((t) => (
+                            <button
+                                key={t.key}
+                                type="button"
+                                role="tab"
+                                className="ga-tabs__tab"
+                                aria-selected={tab === t.key}
+                                onClick={() => {
+                                    setTab(t.key);
+                                    setPage(1);
+                                }}
+                            >
+                                {t.label}
+                                <span className="ga-tabs__count">{counts[t.key]}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="ga-toolbar">
+                        <SearchBar
+                            id="aa-search"
+                            value={query}
+                            onSearch={(v) => {
+                                setQuery(v);
+                                setPage(1);
+                            }}
+                            placeholder="Search title, description or ID"
+                            label="Search auctions"
+                        />
+                        <label htmlFor="aa-category" className="ga-visually-hidden">
+                            Category
+                        </label>
+                        <select
+                            id="aa-category"
+                            className="form-select"
+                            value={category}
+                            onChange={(e) => {
+                                setCategory(e.target.value);
+                                setPage(1);
+                            }}
+                        >
+                            <option value="">All categories</option>
+                            {Object.entries(AUCTION_CATEGORIES).map(([v, l]) => (
+                                <option key={v} value={v}>
+                                    {l}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <DataTable
+                        caption="Auctions"
+                        columns={columns}
+                        rows={paginate(rows, current, PER_PAGE)}
+                        empty={
+                            <EmptyState icon="fa-regular fa-circle-check" title={tab === 'pending' && !query && !category ? 'Nothing waiting for approval' : 'No auctions match'}>
+                                {tab === 'pending' && !query && !category ? 'New auctions will appear here for review.' : 'Try another tab or search.'}
+                            </EmptyState>
+                        }
+                    />
+                    <Pagination page={current} totalPages={totalPages} onChange={setPage} label="Auction pages" className="mt-4" />
+                </>
+            )}
+
+            <ConfirmModal
+                show={!!toDelete}
+                title="Delete this auction?"
+                confirmLabel="Delete auction"
+                busy={!!toDelete && busyId === toDelete._id}
+                onConfirm={deleteAuction}
+                onCancel={() => setToDelete(null)}
+            >
+                {toDelete && (
+                    <>
+                        <strong>{toDelete.title}</strong> and all of its bids will be removed permanently. This can't be undone.
+                    </>
+                )}
+            </ConfirmModal>
+        </div>
+    );
 }

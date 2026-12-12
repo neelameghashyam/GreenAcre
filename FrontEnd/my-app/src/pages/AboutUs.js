@@ -1,58 +1,105 @@
-import React from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
+import { Link } from 'react-router-dom';
+import heroImg from '../bgImgs/growthAg.jpeg';
+import '../styles/pages/static.css';
+
+const OFFERS = [
+    { icon: 'fa-map-location-dot', title: 'Land listings', text: 'Farm land, dairy and poultry farms and agri-industrial plots for sale, rent or lease across India.', to: '/home' },
+    { icon: 'fa-shield-halved', title: 'Moderated approvals', text: 'Every listing and auction is reviewed by our team before it goes live.', to: null },
+    { icon: 'fa-gavel', title: 'Online auctions', text: 'Sellers reach a wide audience; subscribed buyers bid in real time.', to: '/auctions' },
+    { icon: 'fa-calculator', title: 'Free tools', text: 'Convert land area units and generate rent receipts in seconds.', to: '/area-converter' },
+    { icon: 'fa-newspaper', title: 'Insights', text: 'News, guides and research for farmers, buyers and investors.', to: '/articles' },
+];
+
+const WHY = [
+    {
+        title: 'Expertise in Agricultural Realty',
+        text: 'Our team consists of professionals with extensive knowledge in agriculture and real estate, ensuring that we understand and cater to the unique needs of our clients.',
+    },
+    {
+        title: 'Transforming Agricultural Lands',
+        text: 'We are passionate about helping farmers transform barren lands into productive ecosystems. Our focus on sustainable farming practices ensures that we contribute positively to the environment while empowering farmers.',
+    },
+    {
+        title: 'Transparency Without Intermediaries',
+        text: 'We eliminate the need for third-party involvement, ensuring total transparency in all transactions.',
+    },
+    {
+        title: 'Seamless Experience',
+        text: "Our dedicated team works diligently to provide creative and effective solutions tailored to our clients' needs.",
+    },
+];
 
 export default function AboutUs() {
-  return (
-    <div className="container my-5">
-      <h2 className="text-center mb-4" style={{ color: 'black' }}>About Us</h2>
-      <p className="lead text-center mb-4">
-        Welcome to <strong>Green Acre</strong> - Your Trusted Partner in Agricultural Realty
-      </p>
-      
-      <div className="mb-4">
-        <h5>Our Vision: A Liquidity Platform for Agricultural Lands</h5>
-        <p>
-          Green Acre is here to change the game. As a pioneering agri land marketplace, we have developed a liquidity platform specifically designed to facilitate the buying and selling of agricultural lands, dairy farms, and eco-friendly properties. Unlike traditional realty portals that predominantly focus on urban properties, our mission is to bridge the gap in the agri land market, providing a seamless experience for both sellers and buyers.
-        </p>
-      </div>
-      
-      <div className="mb-4">
-        <h5>Why Choose Green Acre?</h5>
-        <ul className="list-unstyled">
-          <li><strong>Expertise in Agricultural Realty:</strong> Our team consists of professionals with extensive knowledge in agriculture and real estate, ensuring that we understand and cater to the unique needs of our clients. We pride ourselves on reaching high levels of client satisfaction and trust.</li>
-          <li><strong>Transforming Agricultural Lands:</strong> We are passionate about helping farmers transform barren lands into productive ecosystems. Our focus on sustainable farming practices ensures that we contribute positively to the environment while empowering farmers.</li>
-          <li><strong>Innovative Auction Services:</strong> Our platform features auction services that allow sellers to showcase their properties to a broad audience, maximizing visibility and potential sales.</li>
-        </ul>
-      </div>
+    return (
+        <div className="page-static page-about">
+            <section className="st-hero">
+                <img src={heroImg} alt="" className="st-hero__img" />
+                <div className="st-hero__inner ga-container">
+                    <span className="eyebrow st-hero__eyebrow">About us</span>
+                    <h1 className="st-hero__title">About GreenAcre</h1>
+                    <p className="st-hero__lead">Your trusted partner in agricultural realty: a marketplace built for farm land, not city flats.</p>
+                </div>
+            </section>
 
-      <div className="mb-4">
-        <h5>Our Special Features</h5>
-        <p>
-          At Green Acre, we do more than just list properties. We act as a bridge between agri realtors and buyers across India, fostering a peer-to-peer marketplace that leverages smart property mechanisms for efficient transactions. Our commitment to integrating technology with agricultural experience enables us to provide exceptional service to our clients.
-        </p>
-      </div>
+            <div className="ga-container ga-page">
+                <div className="st-two">
+                    <article className="ga-card st-card">
+                        <span className="st-card__icon" aria-hidden="true"><i className="fa-solid fa-bullseye" /></span>
+                        <h2>Our mission</h2>
+                        <p>
+                            Unlike traditional realty portals that predominantly focus on urban properties, our mission is to bridge the gap in the agri land market,
+                            providing a seamless experience for both sellers and buyers.
+                        </p>
+                    </article>
+                    <article className="ga-card st-card">
+                        <span className="st-card__icon" aria-hidden="true"><i className="fa-solid fa-seedling" /></span>
+                        <h2>Our vision</h2>
+                        <p>
+                            A liquidity platform for agricultural lands: a pioneering agri land marketplace that makes buying and selling agricultural lands, dairy
+                            farms and eco-friendly properties as easy as any other property.
+                        </p>
+                    </article>
+                </div>
 
-      <div className="mb-4">
-        <h5>What We Aspire to Achieve</h5>
-        <p>
-          While we have made significant strides, our ambition is to establish Green Acre as the go-to destination for anyone interested in agricultural realty. We continuously seek to innovate and improve our services, ensuring that our clients receive the best support possible.
-        </p>
-      </div>
+                <section className="st-section" aria-labelledby="offer-title">
+                    <h2 id="offer-title" className="st-h2">What we offer</h2>
+                    <ul className="st-offers">
+                        {OFFERS.map((o) => (
+                            <li key={o.title} className="ga-card st-offer">
+                                <span className="st-card__icon" aria-hidden="true"><i className={`fa-solid ${o.icon}`} /></span>
+                                <h3>{o.to ? <Link to={o.to}>{o.title}</Link> : o.title}</h3>
+                                <p>{o.text}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
 
-      <div className="mb-4">
-        <h5>Why List with Green Acre?</h5>
-        <ul className="list-unstyled">
-          <li><strong>Transparency Without Intermediaries:</strong> We eliminate the need for third-party involvement, ensuring total transparency in all transactions. Our platform respects both our clients and employees, fostering a trustworthy environment.</li>
-          <li><strong>Seamless Experience:</strong> Our dedicated team works diligently to provide creative and effective solutions tailored to our clients' needs. We prioritize success and efficiency in every transaction.</li>
-          <li><strong>Robust Infrastructure:</strong> Green Acre is built on a solid foundation designed to facilitate smooth interactions between farmers, buyers, and realtors. Our infrastructure promotes effective communication, reducing inconsistencies and barriers.</li>
-        </ul>
-      </div>
+                <section className="st-section" aria-labelledby="why-title">
+                    <h2 id="why-title" className="st-h2">Why GreenAcre?</h2>
+                    <dl className="st-why">
+                        {WHY.map((w) => (
+                            <div key={w.title}>
+                                <dt>
+                                    <i className="fa-solid fa-circle-check" aria-hidden="true" />
+                                    {w.title}
+                                </dt>
+                                <dd>{w.text}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
 
-      <div className="text-center">
-        <p>
-          Join us at <strong>Green Acre</strong>, where we are committed to redefining agricultural realty and creating a brighter future for farmers and investors alike.
-        </p>
-      </div>
-    </div>
-  );
+                <section className="st-cta">
+                    <div>
+                        <h2>Ready to find your land?</h2>
+                        <p>Browse verified listings or post your own property for free.</p>
+                    </div>
+                    <div className="st-cta__actions">
+                        <Link to="/home" className="btn btn-light">Browse properties</Link>
+                        <Link to="/property" className="btn btn-outline-light">Post a property</Link>
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
 }

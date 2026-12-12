@@ -1,0 +1,38 @@
+/* My properties (/my-properties). */
+
+.page-my-properties .myp-stats { margin-bottom: var(--sp-8); }
+.page-my-properties .myp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+.page-my-properties .myp-controls .ga-toolbar { margin: 0; flex: 1 1 380px; justify-content: flex-end; }
+.page-my-properties .myp-list { display: flex; flex-direction: column; gap: var(--sp-4); }
+.page-my-properties .myp-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* Edit dialog photo row */
+.myp-photo { display: flex; align-items: center; gap: var(--sp-4); }
+.myp-photo__img {
+  flex: none;
+  width: 120px;
+  height: 80px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  background: var(--ga-surface-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ga-text-3);
+  font-size: 1.5rem;
+}
+.myp-photo__input { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+
+@media (max-width: 575.98px) {
+  .page-my-properties .myp-actions { width: 100%; }
+  .page-my-properties .myp-actions .btn { flex: 1; }
+  .myp-photo { flex-direction: column; align-items: stretch; }
+  .myp-photo__img { width: 100%; height: 160px; }
+}

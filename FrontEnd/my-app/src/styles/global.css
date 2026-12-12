@@ -1,0 +1,71 @@
+/* Base layout and resets. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  margin: 0;
+  background-color: var(--ga-bg);
+}
+
+/* html is exactly the viewport; body is at least that tall and grows with the
+   page (a fixed body height left a grey band behind long pages). */
+html { height: 100%; scroll-padding-top: calc(var(--nav-h) + 16px); }
+body { min-height: 100%; }
+
+img, video, svg { max-width: 100%; }
+img { height: auto; }
+
+::selection { background: rgba(168, 198, 134, 0.45); color: var(--ga-forest); }
+
+:focus-visible {
+  outline: 2px solid var(--ga-gold);
+  outline-offset: 2px;
+}
+
+/* Standard page container */
+.ga-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--sp-4);
+}
+@media (min-width: 768px) {
+  .ga-container { padding-inline: var(--sp-6); }
+}
+
+/* Skip link for keyboard users */
+.ga-skip-link {
+  position: absolute;
+  left: var(--sp-4);
+  top: -100px;
+  z-index: 2100;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--ga-forest);
+  color: #fff;
+  border-radius: var(--r-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ga-skip-link:focus { top: var(--sp-2); color: #fff; }
+
+/* Page content fades in on route change */
+.ga-page-enter { animation: ga-fade-in var(--dur) var(--ease) both; }
+@keyframes ga-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
