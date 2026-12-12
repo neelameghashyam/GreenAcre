@@ -50,48 +50,12 @@
 .cp-coords { display: flex; flex-wrap: wrap; gap: var(--sp-5); margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ga-text-2); }
 .cp-coords strong { color: var(--ga-text); font-variant-numeric: tabular-nums; margin-left: var(--sp-1); }
 
-/* Photo drop zone */
-.cp-drop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  min-height: 180px;
-  padding: var(--sp-6);
-  border: 1px dashed var(--ga-border-strong);
-  border-radius: var(--r-lg);
-  background: var(--ga-surface-2);
-  text-align: center;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
-}
-.cp-drop:hover, .cp-drop.is-over { border-color: var(--ga-leaf); background: var(--ga-success-bg); }
-.cp-drop.is-invalid { border-color: var(--ga-error); }
-#cp-file:focus-visible + .cp-file-name, .page-create-property label.cp-drop:focus-within { box-shadow: var(--focus-ring); }
-.cp-drop__icon { font-size: 2.25rem; color: var(--ga-leaf); }
-.cp-drop__title { font-weight: 600; }
-.cp-drop__hint { font-size: var(--fs-sm); color: var(--ga-text-2); }
-.cp-drop.has-preview { padding: 0; min-height: 0; aspect-ratio: 16 / 9; border-style: solid; }
-.cp-drop__preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cp-drop__change {
-  position: absolute;
-  bottom: var(--sp-3);
-  right: var(--sp-3);
-  padding: 0.4rem 0.85rem;
-  border-radius: var(--r-sm);
-  background: #fff;
-  color: var(--ga-forest);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-.cp-file-name { font-size: var(--fs-sm); color: var(--ga-text-2); margin: var(--sp-2) 0 0; overflow-wrap: anywhere; }
 .cp-price .form-control { max-width: 320px; }
 
 /* Review */
-.cp-review__img { width: 100%; max-height: 280px; object-fit: cover; border-radius: var(--r-lg); margin-bottom: var(--sp-5); }
+.cp-review__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); list-style: none; padding: 0; margin: 0 0 var(--sp-5); }
+.cp-review__photos li { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-md); background: var(--ga-surface-2); }
+.cp-review__photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cp-review__group { border-top: 1px solid var(--ga-border-strong); padding: var(--sp-4) 0; }
 .cp-review__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-2); }
 .cp-review__head h3 { font-size: var(--fs-md); margin: 0; }

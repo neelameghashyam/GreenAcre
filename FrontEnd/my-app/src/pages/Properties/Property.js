@@ -9,31 +9,28 @@ import iconLoc from '../../bgImgs/iconLoc.png';
 import debounce from 'lodash.debounce';
 import { OWNERSHIP, PROPERTY_TYPES, PURPOSES, UNITS } from '../../utils/labels';
 import { formatArea, formatINR } from '../../utils/format';
-import { PageHeader, Stepper } from '../../components/ui';
+import { MAX_LISTING_PHOTOS } from '../../utils/images';
+import { PageHeader, Photo, PhotoPicker, Stepper, usePhotos } from '../../components/ui';
 import '../../styles/pages/create-property.css';
 
 // CRA only exposes REACT_APP_* variables to the browser.
 const LOCATIONIQ_KEY = process.env.REACT_APP_LOCATIONIQ_KEY;
-
-// Same limits as the API's upload middleware.
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 const STEPS = [
     { label: 'Purpose', fields: ['type', 'propertyType'] },
     { label: 'Details', fields: ['description', 'area', 'unitMeasurement', 'ownerShip'] },
     { label: 'Address', fields: ['state', 'city', 'pincode', 'address'] },
     { label: 'Map', fields: ['mapLocation'] },
-    { label: 'Photo & price', fields: ['file', 'price'] },
+    { label: 'Photos & price', fields: ['price'] },
     { label: 'Review', fields: [] },
 ];
 
 const STEP_TITLES = [
-    ['What are you listing?', 'Choose why you are listing and what kind of property it is. Every field in this form is required.'],
+    ['What are you listing?', 'Choose why you are listing and what kind of property it is. Every field except the photos is required.'],
     ['Tell buyers about it', 'Describe the land and give its size.'],
     ['Where is it?', 'The address helps buyers find the property.'],
     ['Pin the exact spot', 'Buyers see this point on the map.'],
-    ['Add a photo and price', 'The photo and price are the first things buyers see.'],
+    ['Add photos and a price', 'The cover photo and price are the first things buyers see.'],
     ['Review your listing', 'Check everything before you submit. A moderator reviews new listings before they go live.'],
 ];
 
@@ -71,8 +68,7 @@ export default function Property() {
     const { handlePropertyCreation } = useContext(AuthContext);
     const [selectedState, setSelectedState] = useState('');
     const [selectedDistrict, setSelectedDistrict] = useState('');
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [previewUrl, setPreviewUrl] = useState('');
+    const photos = usePhotos(MAX_LISTING_PHOTOS);
     const [mapLocation, setMapLocation] = useState([15.961329081596647, 75.9375]);
     const [pincode, setPincode] = useState('');
     const [position, setPosition] = useState(null);
@@ -81,7 +77,6 @@ export default function Property() {
     const [step, setStep] = useState(0);
     const [reached, setReached] = useState(0);
     const [submitting, setSubmitting] = useState(false);
-    const [dragOver, setDragOver] = useState(false);
     const headingRef = useRef(null);
     const firstRender = useRef(true);
 
@@ -136,19 +131,8 @@ export default function Property() {
     // Drop a pending lookup when leaving the page.
     useEffect(() => () => fetchCoordinates.cancel(), [fetchCoordinates]);
 
-    // Image preview; the object URL is released when the file changes or the page closes.
-    useEffect(() => {
-        if (!selectedFile) {
-            setPreviewUrl('');
-            return undefined;
-        }
-        const url = URL.createObjectURL(selectedFile);
-        setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url);
-    }, [selectedFile]);
-
     // Warn before closing the tab with unsaved input.
-    const dirty = Object.values(formValues).some(Boolean) || !!pincode || !!selectedFile;
+    const dirty = Object.values(formValues).some(Boolean) || !!pincode || photos.items.length > 0;
     useEffect(() => {
         if (!dirty || submitting) return undefined;
         const onUnload = (e) => {
@@ -192,14 +176,6 @@ export default function Property() {
         clearError(name);
     };
 
-    const pickFile = (file) => {
-        if (!file) return;
-        setSelectedFile(file);
-        clearError('file');
-    };
-
-    const handleFileChange = (event) => pickFile(event.target.files[0]);
-
     const handleStateChange = (event) => {
         const selected = event.target.value;
         setSelectedState(selected);
@@ -234,8 +210,6 @@ export default function Property() {
         if (!v.address) e.address = 'Address is required';
         else if (v.address.trim().length < 10 || v.address.length > 300) e.address = 'Address must be between 10 and 300 characters';
         if (!position) e.mapLocation = 'Place the pin on the map';
-        if (selectedFile && !IMAGE_TYPES.includes(selectedFile.type)) e.file = 'Choose a JPG, PNG, WebP or GIF image';
-        else if (selectedFile && selectedFile.size > MAX_FILE_BYTES) e.file = 'The image must be 5 MB or smaller';
         if (!v.price) e.price = 'Price is required';
         else if (!(Number(v.price) >= 0)) e.price = 'Price must be a positive number';
         return e;
@@ -270,15 +244,13 @@ export default function Property() {
             setStep(firstBad);
             return;
         }
-        if (submitting) return;
+        if (submitting || photos.busy) return;
 
         const formData = new FormData();
         for (const key in formValues) {
             formData.append(key, formValues[key]);
         }
-        if (selectedFile) {
-            formData.append('file', selectedFile);
-        }
+        photos.appendTo(formData);
         if (mapLocation) {
             formData.append('mapLocation', mapLocation);
         }
@@ -333,9 +305,9 @@ export default function Property() {
         },
         {
             step: 4,
-            title: 'Photo & price',
+            title: 'Photos & price',
             items: [
-                ['Photo', selectedFile ? selectedFile.name : 'No photo'],
+                ['Photos', photos.items.length ? `${photos.items.length} added` : 'No photos'],
                 ['Price', formValues.price ? formatINR(formValues.price) : ''],
             ],
         },
@@ -616,50 +588,7 @@ export default function Property() {
 
                     {step === 4 && (
                         <div className="cp-step">
-                            <span className="form-label d-block">Photo</span>
-                            <label
-                                htmlFor="cp-file"
-                                className={`cp-drop ${dragOver ? 'is-over' : ''} ${errors.file ? 'is-invalid' : ''} ${previewUrl ? 'has-preview' : ''}`}
-                                onDragOver={(e) => {
-                                    e.preventDefault();
-                                    setDragOver(true);
-                                }}
-                                onDragLeave={() => setDragOver(false)}
-                                onDrop={(e) => {
-                                    e.preventDefault();
-                                    setDragOver(false);
-                                    pickFile(e.dataTransfer.files[0]);
-                                }}
-                            >
-                                {previewUrl ? (
-                                    <>
-                                        <img src={previewUrl} alt="Selected property" className="cp-drop__preview" />
-                                        <span className="cp-drop__change">
-                                            Change photo
-                                        </span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <i className="fa-regular fa-image cp-drop__icon" aria-hidden="true" />
-                                        <span className="cp-drop__title">Drag a photo here or click to browse</span>
-                                        <span className="cp-drop__hint">JPG, PNG, WebP or GIF, up to 5 MB</span>
-                                    </>
-                                )}
-                            </label>
-                            <input
-                                id="cp-file"
-                                type="file"
-                                accept={IMAGE_TYPES.join(',')}
-                                className="ga-visually-hidden"
-                                onChange={handleFileChange}
-                                aria-describedby={describedBy('file')}
-                            />
-                            {selectedFile && (
-                                <p className="cp-file-name">
-                                    {selectedFile.name}
-                                </p>
-                            )}
-                            <FieldError id="file-error">{errors.file}</FieldError>
+                            <PhotoPicker photos={photos} id="cp-file" label="Photos (optional)" />
 
                             <div className="mt-4 cp-price">
                                 <label htmlFor="cp-price" className="form-label">
@@ -686,7 +615,16 @@ export default function Property() {
 
                     {step === 5 && (
                         <div className="cp-step cp-review">
-                            {previewUrl && <img src={previewUrl} alt="" className="cp-review__img" />}
+                            {photos.items.length > 0 && (
+                                <ul className="cp-review__photos" aria-label="Photos">
+                                    {photos.items.map((item, i) => (
+                                        <li key={item.key}>
+                                            <Photo src={item.src} alt={i === 0 ? 'Cover photo' : `Photo ${i + 1}`} loading="eager" />
+                                            {i === 0 && photos.items.length > 1 && <span className="ga-photos__cover">Cover</span>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                             {review.map((group) => (
                                 <section key={group.title} className="cp-review__group">
                                     <div className="cp-review__head">
@@ -717,11 +655,11 @@ export default function Property() {
                             <span />
                         )}
                         {step < STEPS.length - 1 ? (
-                            <button type="button" className="btn btn-primary" onClick={next}>
+                            <button type="button" className="btn btn-primary" onClick={next} disabled={photos.busy}>
                                 Next
                             </button>
                         ) : (
-                            <button type="submit" className="btn btn-primary" disabled={submitting}>
+                            <button type="submit" className="btn btn-primary" disabled={submitting || photos.busy}>
                                 {submitting && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
                                 {submitting ? 'Submitting…' : 'Submit listing'}
                             </button>

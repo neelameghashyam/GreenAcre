@@ -4,8 +4,9 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { fetchArticles, editArticle, deleteArticle } from '../../redux-slices/articlesSlice';
 import AuthContext from '../../context/AuthContext';
-import { CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader } from '../../components/ui';
+import { CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, PhotoPicker, usePhotos } from '../../components/ui';
 import fileUrl from '../../utils/fileUrl';
+import { imagesOf } from '../../utils/images';
 import { formatDate, readingTime } from '../../utils/format';
 import { ARTICLE_CATEGORIES } from '../../utils/labels';
 import '../../styles/pages/articles.css';
@@ -34,7 +35,7 @@ export default function ArticlesAll() {
     const [category, setCategory] = useState('');
     const [editing, setEditing] = useState(null);
     const [formData, setFormData] = useState({ title: '', body: '', category: '' });
-    const [selectedFile, setSelectedFile] = useState(null);
+    const photos = usePhotos(1);
     const [saving, setSaving] = useState(false);
     const [toDelete, setToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
@@ -61,7 +62,7 @@ export default function ArticlesAll() {
     const startEdit = (article) => {
         setEditing(article);
         setFormData({ title: article.title || '', body: article.body || '', category: article.category || '' });
-        setSelectedFile(null);
+        photos.reset(imagesOf(article));
     };
 
     const handleUpdate = async (e) => {
@@ -70,7 +71,7 @@ export default function ArticlesAll() {
         articleData.append('title', formData.title);
         articleData.append('body', formData.body);
         articleData.append('category', formData.category);
-        if (selectedFile) articleData.append('file', selectedFile);
+        photos.appendTo(articleData);
         setSaving(true);
         const resultAction = await dispatch(editArticle({ id: editing._id, formData: articleData }));
         setSaving(false);
@@ -79,7 +80,8 @@ export default function ArticlesAll() {
             setEditing(null);
             dispatch(fetchArticles());
         } else {
-            toast.error('Failed to update article');
+            const data = resultAction.payload;
+            toast.error(data?.errors?.[0]?.msg || data?.error || 'Failed to update article');
         }
     };
 
@@ -229,14 +231,13 @@ export default function ArticlesAll() {
                         <textarea id="edit-body" name="body" className="form-control" rows={8} value={formData.body} onChange={change} />
                     </div>
                     <div className="mb-3">
-                        <label className="form-label" htmlFor="edit-file">Replace image (optional)</label>
-                        <input id="edit-file" type="file" accept="image/*" className="form-control" onChange={(e) => setSelectedFile(e.target.files[0] || null)} />
+                        <PhotoPicker photos={photos} id="edit-file" label="Cover image (optional)" disabled={saving} />
                     </div>
                     <div className="d-flex justify-content-end gap-2">
                         <button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)}>
                             Cancel
                         </button>
-                        <button type="submit" className="btn btn-primary" disabled={saving}>
+                        <button type="submit" className="btn btn-primary" disabled={saving || photos.busy}>
                             {saving && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
                             Save changes
                         </button>

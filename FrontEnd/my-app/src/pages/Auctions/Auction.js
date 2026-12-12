@@ -1,14 +1,12 @@
 import { useFormik } from 'formik';
-import { useContext, useEffect, useState } from 'react';
+import { useContext } from 'react';
 import AuthContext from '../../context/AuthContext';
 import { AUCTION_CATEGORIES } from '../../utils/labels';
 import { formatINR } from '../../utils/format';
-import { PageHeader } from '../../components/ui';
+import { MAX_LISTING_PHOTOS } from '../../utils/images';
+import { PageHeader, PhotoPicker, usePhotos } from '../../components/ui';
 import '../../styles/pages/create-property.css';
 import '../../styles/pages/auctions.css';
-
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 // "Runs for 4 days" between two yyyy-mm-dd dates.
 const durationLabel = (start, end) => {
@@ -20,10 +18,7 @@ const durationLabel = (start, end) => {
 
 export default function AuctionForm() {
     const { handleAuctionCreation } = useContext(AuthContext);
-    const [file, setFile] = useState(null);
-    const [fileError, setFileError] = useState('');
-    const [previewUrl, setPreviewUrl] = useState('');
-    const [dragOver, setDragOver] = useState(false);
+    const photos = usePhotos(MAX_LISTING_PHOTOS);
 
     const formik = useFormik({
         initialValues: {
@@ -55,7 +50,7 @@ export default function AuctionForm() {
         },
 
         onSubmit: async (values) => {
-            if (fileError) return;
+            if (photos.busy) return;
             const formData = new FormData();
             formData.append('title', values.title);
             formData.append('description', values.description);
@@ -63,32 +58,10 @@ export default function AuctionForm() {
             formData.append('startDate', values.startDate);
             formData.append('endDate', values.endDate);
             formData.append('startBid', values.startBid);
-            if (file) {
-                formData.append('file', file);
-            }
+            photos.appendTo(formData);
             await handleAuctionCreation(formData); // navigates to /auctions on success
         },
     });
-
-    useEffect(() => {
-        if (!file) {
-            setPreviewUrl('');
-            return undefined;
-        }
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
-
-    const pickFile = (f) => {
-        if (!f) return;
-        setFile(f);
-        if (!IMAGE_TYPES.includes(f.type)) setFileError('Choose a JPG, PNG, WebP or GIF image');
-        else if (f.size > MAX_FILE_BYTES) setFileError('The image must be 5 MB or smaller');
-        else setFileError('');
-    };
-
-    const handleFileChange = (event) => pickFile(event.target.files[0]);
 
     const v = formik.values;
     const showErr = (name) => (formik.touched[name] || formik.submitCount > 0) && formik.errors[name];
@@ -181,46 +154,15 @@ export default function AuctionForm() {
                     </fieldset>
 
                     <fieldset className="ca-section">
-                        <legend className="ca-section__title">Photo</legend>
+                        <legend className="ca-section__title">Photos</legend>
                         <div className="ca-section__fields">
-                            <label
-                                htmlFor="ca-file"
-                                className={`cp-drop ${dragOver ? 'is-over' : ''} ${fileError ? 'is-invalid' : ''} ${previewUrl ? 'has-preview' : ''}`}
-                                onDragOver={(e) => {
-                                    e.preventDefault();
-                                    setDragOver(true);
-                                }}
-                                onDragLeave={() => setDragOver(false)}
-                                onDrop={(e) => {
-                                    e.preventDefault();
-                                    setDragOver(false);
-                                    pickFile(e.dataTransfer.files[0]);
-                                }}
-                            >
-                                {previewUrl ? (
-                                    <>
-                                        <img src={previewUrl} alt="Selected item" className="cp-drop__preview" />
-                                        <span className="cp-drop__change">
-                                            Change photo
-                                        </span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <i className="fa-regular fa-image cp-drop__icon" aria-hidden="true" />
-                                        <span className="cp-drop__title">Drag a photo here or click to browse</span>
-                                        <span className="cp-drop__hint">JPG, PNG, WebP or GIF, up to 5 MB</span>
-                                    </>
-                                )}
-                            </label>
-                            <input id="ca-file" type="file" name="file" accept={IMAGE_TYPES.join(',')} className="ga-visually-hidden" onChange={handleFileChange} />
-                            {file && <p className="cp-file-name">{file.name}</p>}
-                            {fileError && <div className="invalid-feedback d-block">{fileError}</div>}
+                            <PhotoPicker photos={photos} id="ca-file" label="Photos of the item" disabled={formik.isSubmitting} />
                         </div>
                     </fieldset>
 
                     <div className="cp-footer ca-footer">
-                        <span className="cp-counter">All fields except the photo are required.</span>
-                        <button type="submit" className="btn btn-primary" disabled={formik.isSubmitting}>
+                        <span className="cp-counter">All fields except the photos are required.</span>
+                        <button type="submit" className="btn btn-primary" disabled={formik.isSubmitting || photos.busy}>
                             {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
                             Submit
                         </button>
