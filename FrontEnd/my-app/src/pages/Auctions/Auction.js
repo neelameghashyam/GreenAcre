@@ -100,120 +100,125 @@ export default function AuctionForm() {
         <div className="page-create-auction ga-container ga-page">
             <PageHeader breadcrumb={[{ label: 'Auctions', to: '/auctions' }, { label: 'Create auction' }]} title="Create Auction" />
 
-            <div className="cp-card ga-card">
+            <div className="ca-form">
                 <p className="ca-note">
-                    <i className="fa-solid fa-circle-info" aria-hidden="true" />
                     Your auction goes live after a moderator approves it. Bidding runs between the start and end dates you choose.
                 </p>
 
                 <form onSubmit={formik.handleSubmit} encType="multipart/form-data" noValidate>
                     <fieldset className="ca-section">
                         <legend className="ca-section__title">Item</legend>
-                        <div className="mb-3">
-                            <label htmlFor="ca-title" className="form-label">
-                                Title
-                            </label>
-                            <input id="ca-title" type="text" maxLength={255} className={cls('form-control', 'title')} placeholder="e.g. 10 acre mango orchard, Ratnagiri" {...field('title')} />
-                            {err('title')}
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="ca-category" className="form-label">
-                                Category
-                            </label>
-                            <select id="ca-category" className={cls('form-select', 'category')} {...field('category')}>
-                                <option value="">Select category</option>
-                                {Object.entries(AUCTION_CATEGORIES).map(([value, label]) => (
-                                    <option key={value} value={value}>
-                                        {label}
-                                    </option>
-                                ))}
-                            </select>
-                            {err('category')}
-                        </div>
-                        <div>
-                            <label htmlFor="ca-description" className="form-label">
-                                Description
-                            </label>
-                            <textarea id="ca-description" rows={5} maxLength={5000} className={cls('form-control', 'description')} {...field('description')} />
-                            <div className="cp-counter">{v.description.length} / 5000 characters</div>
-                            {err('description')}
+                        <div className="ca-section__fields">
+                            <div className="mb-3">
+                                <label htmlFor="ca-title" className="form-label">
+                                    Title
+                                </label>
+                                <input id="ca-title" type="text" maxLength={255} className={cls('form-control', 'title')} placeholder="e.g. 10 acre mango orchard, Ratnagiri" {...field('title')} />
+                                {err('title')}
+                            </div>
+                            <div className="mb-3">
+                                <label htmlFor="ca-category" className="form-label">
+                                    Category
+                                </label>
+                                <select id="ca-category" className={cls('form-select', 'category')} {...field('category')}>
+                                    <option value="">Select category</option>
+                                    {Object.entries(AUCTION_CATEGORIES).map(([value, label]) => (
+                                        <option key={value} value={value}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
+                                {err('category')}
+                            </div>
+                            <div>
+                                <label htmlFor="ca-description" className="form-label">
+                                    Description
+                                </label>
+                                <textarea id="ca-description" rows={5} maxLength={5000} className={cls('form-control', 'description')} {...field('description')} />
+                                <div className="cp-counter">{v.description.length} / 5000 characters</div>
+                                {err('description')}
+                            </div>
                         </div>
                     </fieldset>
 
                     <fieldset className="ca-section">
                         <legend className="ca-section__title">Schedule</legend>
-                        <div className="row g-3">
-                            <div className="col-sm-6">
-                                <label htmlFor="ca-start" className="form-label">
-                                    Start Date
-                                </label>
-                                <input id="ca-start" type="date" className={cls('form-control', 'startDate')} {...field('startDate')} />
-                                {err('startDate')}
+                        <div className="ca-section__fields">
+                            <div className="row g-3">
+                                <div className="col-sm-6">
+                                    <label htmlFor="ca-start" className="form-label">
+                                        Start Date
+                                    </label>
+                                    <input id="ca-start" type="date" className={cls('form-control', 'startDate')} {...field('startDate')} />
+                                    {err('startDate')}
+                                </div>
+                                <div className="col-sm-6">
+                                    <label htmlFor="ca-end" className="form-label">
+                                        End Date
+                                    </label>
+                                    <input id="ca-end" type="date" min={v.startDate || undefined} className={cls('form-control', 'endDate')} {...field('endDate')} />
+                                    {err('endDate')}
+                                </div>
                             </div>
-                            <div className="col-sm-6">
-                                <label htmlFor="ca-end" className="form-label">
-                                    End Date
-                                </label>
-                                <input id="ca-end" type="date" min={v.startDate || undefined} className={cls('form-control', 'endDate')} {...field('endDate')} />
-                                {err('endDate')}
-                            </div>
+                            {durationLabel(v.startDate, v.endDate) && (
+                                <p className="cp-counter mt-2">
+                                    {durationLabel(v.startDate, v.endDate)}
+                                </p>
+                            )}
                         </div>
-                        {durationLabel(v.startDate, v.endDate) && (
-                            <p className="cp-counter mt-2">
-                                <i className="fa-regular fa-clock me-1" aria-hidden="true" />
-                                {durationLabel(v.startDate, v.endDate)}
-                            </p>
-                        )}
                     </fieldset>
 
                     <fieldset className="ca-section">
                         <legend className="ca-section__title">Pricing</legend>
-                        <label htmlFor="ca-startbid" className="form-label">
-                            Start Bid (₹)
-                        </label>
-                        <input id="ca-startbid" type="number" min="0" inputMode="numeric" className={cls('form-control form-control-lg ca-bid', 'startBid')} {...field('startBid')} />
-                        <div className="cp-counter">{v.startBid ? formatINR(v.startBid) : 'Bids must be higher than this amount.'}</div>
-                        {err('startBid')}
+                        <div className="ca-section__fields">
+                            <label htmlFor="ca-startbid" className="form-label">
+                                Start Bid (₹)
+                            </label>
+                            <input id="ca-startbid" type="number" min="0" inputMode="numeric" className={cls('form-control form-control-lg ca-bid', 'startBid')} {...field('startBid')} />
+                            <div className="cp-counter">{v.startBid ? formatINR(v.startBid) : 'Bids must be higher than this amount.'}</div>
+                            {err('startBid')}
+                        </div>
                     </fieldset>
 
                     <fieldset className="ca-section">
                         <legend className="ca-section__title">Photo</legend>
-                        <label
-                            htmlFor="ca-file"
-                            className={`cp-drop ${dragOver ? 'is-over' : ''} ${fileError ? 'is-invalid' : ''} ${previewUrl ? 'has-preview' : ''}`}
-                            onDragOver={(e) => {
-                                e.preventDefault();
-                                setDragOver(true);
-                            }}
-                            onDragLeave={() => setDragOver(false)}
-                            onDrop={(e) => {
-                                e.preventDefault();
-                                setDragOver(false);
-                                pickFile(e.dataTransfer.files[0]);
-                            }}
-                        >
-                            {previewUrl ? (
-                                <>
-                                    <img src={previewUrl} alt="Selected item" className="cp-drop__preview" />
-                                    <span className="cp-drop__change">
-                                        <i className="fa-solid fa-arrows-rotate me-2" aria-hidden="true" />
-                                        Change photo
-                                    </span>
-                                </>
-                            ) : (
-                                <>
-                                    <i className="fa-regular fa-image cp-drop__icon" aria-hidden="true" />
-                                    <span className="cp-drop__title">Drag a photo here or click to browse</span>
-                                    <span className="cp-drop__hint">JPG, PNG, WebP or GIF, up to 5 MB</span>
-                                </>
-                            )}
-                        </label>
-                        <input id="ca-file" type="file" name="file" accept={IMAGE_TYPES.join(',')} className="ga-visually-hidden" onChange={handleFileChange} />
-                        {file && <p className="cp-file-name">{file.name}</p>}
-                        {fileError && <div className="invalid-feedback d-block">{fileError}</div>}
+                        <div className="ca-section__fields">
+                            <label
+                                htmlFor="ca-file"
+                                className={`cp-drop ${dragOver ? 'is-over' : ''} ${fileError ? 'is-invalid' : ''} ${previewUrl ? 'has-preview' : ''}`}
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                    setDragOver(true);
+                                }}
+                                onDragLeave={() => setDragOver(false)}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    setDragOver(false);
+                                    pickFile(e.dataTransfer.files[0]);
+                                }}
+                            >
+                                {previewUrl ? (
+                                    <>
+                                        <img src={previewUrl} alt="Selected item" className="cp-drop__preview" />
+                                        <span className="cp-drop__change">
+                                            Change photo
+                                        </span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <i className="fa-regular fa-image cp-drop__icon" aria-hidden="true" />
+                                        <span className="cp-drop__title">Drag a photo here or click to browse</span>
+                                        <span className="cp-drop__hint">JPG, PNG, WebP or GIF, up to 5 MB</span>
+                                    </>
+                                )}
+                            </label>
+                            <input id="ca-file" type="file" name="file" accept={IMAGE_TYPES.join(',')} className="ga-visually-hidden" onChange={handleFileChange} />
+                            {file && <p className="cp-file-name">{file.name}</p>}
+                            {fileError && <div className="invalid-feedback d-block">{fileError}</div>}
+                        </div>
                     </fieldset>
 
-                    <div className="cp-footer">
+                    <div className="cp-footer ca-footer">
                         <span className="cp-counter">All fields except the photo are required.</span>
                         <button type="submit" className="btn btn-primary" disabled={formik.isSubmitting}>
                             {formik.isSubmitting && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}

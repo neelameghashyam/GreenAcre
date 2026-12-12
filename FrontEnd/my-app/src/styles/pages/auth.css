@@ -1,63 +1,46 @@
-/* Auth pages: split layout (Login, Register, Forgot password) */
+/* Auth pages: field photo beside the form (Login, Register, Forgot password) */
 .ga-auth {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     min-height: calc(100vh - var(--nav-h));
-    background: var(--ga-surface-2);
 }
 
 .ga-auth__aside {
     position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 128px;
     background-color: var(--ga-deep);
     background-size: cover;
     background-position: center;
     color: #fff;
 }
+/* Only the foot of the photo is shaded, for the words */
 .ga-auth__aside::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(160deg, rgba(35, 75, 53, 0.92) 0%, rgba(35, 75, 53, 0.72) 55%, rgba(35, 75, 53, 0.88) 100%);
+    background: linear-gradient(to top, rgba(18, 38, 27, 0.88) 0%, rgba(18, 38, 27, 0.6) 35%, rgba(18, 38, 27, 0.08) 75%);
 }
-.ga-auth__aside-inner {
-    position: relative;
-    padding: var(--sp-5) var(--sp-5);
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-}
-.ga-auth__brand img {
-    height: 40px;
-    width: auto;
-    display: block;
-    background: #fff;
-    border-radius: var(--r-sm);
-    padding: 4px 8px;
-}
+.ga-auth__aside-inner { position: relative; padding: var(--sp-4) var(--sp-5); }
 .ga-auth__headline {
     margin: 0;
     font-family: var(--ga-font-heading);
-    font-size: var(--fs-md, 1.05rem);
+    font-size: var(--fs-lg);
     font-weight: 600;
+    line-height: 1.2;
     color: #fff;
 }
-.ga-auth__points { display: none; }
+.ga-auth__lead { display: none; }
 
 .ga-auth__main {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: var(--sp-8) var(--sp-4) var(--sp-16);
+    padding: var(--sp-8) var(--sp-5) var(--sp-16);
 }
-.ga-auth__card {
-    width: 100%;
-    max-width: 420px;
-    background: var(--ga-surface);
-    border: 1px solid var(--ga-border);
-    border-radius: var(--r-lg);
-    box-shadow: var(--sh-2);
-    padding: var(--sp-6) var(--sp-5);
-}
+.ga-auth__form { width: 100%; max-width: 400px; }
 .ga-auth__title {
     font-size: var(--fs-2xl);
     margin: 0 0 var(--sp-2);
@@ -67,8 +50,8 @@
     color: var(--ga-text-2);
     margin: 0 0 var(--sp-6);
 }
-.ga-auth__card form > * + * { margin-top: var(--sp-4); }
-.ga-auth__card .ga-field { margin-bottom: 0; }
+.ga-auth__form form > * + * { margin-top: var(--sp-4); }
+.ga-auth__form .ga-field { margin-bottom: 0; }
 .ga-auth__row {
     display: flex;
     justify-content: space-between;
@@ -103,7 +86,6 @@
     margin-top: var(--sp-6);
     padding-top: var(--sp-4);
     border-top: 1px solid var(--ga-border);
-    text-align: center;
     color: var(--ga-text-2);
     font-size: var(--fs-sm);
 }
@@ -160,35 +142,12 @@
 }
 
 @media (min-width: 992px) {
-    .ga-auth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-    .ga-auth__aside-inner {
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        gap: var(--sp-6);
-        height: 100%;
-        padding: var(--sp-16) var(--sp-12);
-        max-width: 560px;
-    }
-    .ga-auth__brand img { height: 52px; }
-    .ga-auth__headline { font-size: var(--fs-4xl); line-height: 1.15; }
-    .ga-auth__points {
-        display: grid;
-        gap: var(--sp-4);
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-    .ga-auth__points li {
-        display: flex;
-        gap: var(--sp-3);
-        align-items: flex-start;
-        color: rgba(255, 255, 255, 0.92);
-    }
-    .ga-auth__points i { color: var(--ga-gold); margin-top: 4px; width: 20px; text-align: center; }
+    .ga-auth { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); grid-template-rows: auto; }
+    .ga-auth__aside-inner { max-width: 520px; padding: var(--sp-12); }
+    .ga-auth__headline { font-size: var(--fs-3xl); }
+    .ga-auth__lead { display: block; margin: var(--sp-3) 0 0; color: rgba(255, 255, 255, 0.92); }
     .ga-auth__main { align-items: center; padding: var(--sp-12) var(--sp-8); }
-    .ga-auth__card { padding: var(--sp-8); }
 }
 
-/* Logged-in reset password: centred card in the app shell */
-.page-reset-password .ga-auth__card { margin-inline: auto; }
+/* Logged-in reset password: centred in the app shell */
+.page-reset-password .ga-auth__form { margin-inline: auto; }

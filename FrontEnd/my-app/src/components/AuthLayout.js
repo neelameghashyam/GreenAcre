@@ -1,39 +1,18 @@
-import { Link } from 'react-router-dom';
-import logo from '../bgImgs/Green_Acre.png';
 import loginBg from '../bgImgs/LoginBg.jpg';
-import registerBg from '../bgImgs/rebg.jpeg';
 import '../styles/pages/auth.css';
 
-const POINTS = [
-    { icon: 'fa-map-location-dot', text: 'Browse verified farm land, dairy and poultry listings across India' },
-    { icon: 'fa-gavel', text: 'Bid in live land and equipment auctions' },
-    { icon: 'fa-calculator', text: 'Free tools: area converter and rent receipts' },
-];
-
-// Split auth screen: photo + brand on the left (desktop), form on the right.
-// On small screens the photo becomes a short header band.
-export default function AuthLayout({ title, subtitle, image = 'login', children, footer }) {
-    const photo = image === 'register' ? registerBg : loginBg;
+// Auth screens: a field photo beside the form. On small screens the photo becomes a short band above it.
+export default function AuthLayout({ title, subtitle, children, footer }) {
     return (
         <div className="ga-auth">
-            <aside className="ga-auth__aside" style={{ backgroundImage: `url(${photo})` }}>
+            <aside className="ga-auth__aside" style={{ backgroundImage: `url(${loginBg})` }}>
                 <div className="ga-auth__aside-inner">
-                    <Link to="/" className="ga-auth__brand">
-                        <img src={logo} alt="GreenAcre home" />
-                    </Link>
                     <p className="ga-auth__headline">Find Land. Grow Opportunities.</p>
-                    <ul className="ga-auth__points">
-                        {POINTS.map((p) => (
-                            <li key={p.icon}>
-                                <i className={`fa-solid ${p.icon}`} aria-hidden="true" />
-                                <span>{p.text}</span>
-                            </li>
-                        ))}
-                    </ul>
+                    <p className="ga-auth__lead">Farm land, dairy and poultry farms and agri-industrial plots across India, with auctions for land, machinery and livestock.</p>
                 </div>
             </aside>
             <section className="ga-auth__main">
-                <div className="ga-auth__card">
+                <div className="ga-auth__form">
                     <h1 className="ga-auth__title">{title}</h1>
                     {subtitle && <p className="ga-auth__subtitle">{subtitle}</p>}
                     {children}

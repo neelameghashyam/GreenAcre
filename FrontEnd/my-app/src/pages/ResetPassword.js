@@ -24,7 +24,7 @@ export default function ResetPassword() {
   return (
     <div className="page-reset-password ga-page">
       <div className="ga-container">
-        <div className="ga-auth__card">
+        <div className="ga-auth__form">
           <h1 className="ga-auth__title">Reset Password</h1>
           <p className="ga-auth__subtitle">Enter your current password, then choose a new one.</p>
           <form onSubmit={handleSubmit}>
