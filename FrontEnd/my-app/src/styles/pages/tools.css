@@ -1,14 +1,14 @@
 /* Tools: area converter + rent receipt */
 
 /* Converter */
-.page-tools .tl-converter { padding: var(--sp-6); max-width: 980px; }
+.page-tools .tl-converter { max-width: 980px; padding: var(--sp-6) 0; border-block: 1px solid var(--ga-border-strong); }
 .page-tools .tl-conv-grid { display: grid; gap: var(--sp-4); align-items: start; }
 .page-tools .tl-pane { min-width: 0; }
 .page-tools .tl-swap {
     justify-self: center;
     width: 48px;
     height: 48px;
-    border-radius: 50%;
+    border-radius: var(--r-md);
     border: 1px solid var(--ga-border-strong);
     background: var(--ga-surface);
     color: var(--ga-forest);
@@ -41,7 +41,7 @@
 .page-tools .tl-result__text { font-size: var(--fs-sm); color: var(--ga-text-2); margin-top: var(--sp-2); }
 .page-tools .tl-result__hint { color: var(--ga-text-2); }
 .page-tools .tl-result__error { margin: 0; color: #a3332f; font-weight: 600; }
-.page-tools .tl-actions { margin-top: var(--sp-5); display: flex; justify-content: flex-end; }
+.page-tools .tl-actions { margin-top: var(--sp-5); display: flex; }
 @media (min-width: 768px) {
     .page-tools .tl-conv-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
     .page-tools .tl-swap { transform: none; margin-top: 30px; }
@@ -58,9 +58,7 @@
 .page-tools .tl-table td { padding: 10px var(--sp-4); border-bottom: 1px solid var(--ga-border); }
 .page-tools .tl-table thead th {
     background: var(--ga-surface-2);
-    font-size: var(--fs-xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
     color: var(--ga-text-2);
 }
 .page-tools .tl-table tbody th { font-weight: 500; }
@@ -78,15 +76,13 @@
 .page-tools .tl-copy:hover { background: var(--ga-surface-2); color: var(--ga-forest); }
 
 /* Rent receipt */
-.page-receipt .tl-receipt { display: grid; gap: var(--sp-6); align-items: start; }
-.page-receipt .tl-receipt__form { padding: var(--sp-6); }
+.page-receipt .tl-receipt { display: grid; gap: var(--sp-10); align-items: start; }
+.page-receipt .tl-receipt__form { padding: 0; }
 .page-receipt .tl-group { border: 0; padding: 0; margin: 0 0 var(--sp-6); min-width: 0; }
 .page-receipt .tl-group legend {
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ga-leaf);
+    font-family: var(--ga-font-heading);
+    font-size: var(--fs-lg);
+    font-weight: 600;
     margin-bottom: var(--sp-3);
 }
 .page-receipt .tl-group__grid { display: grid; gap: var(--sp-4); }
@@ -101,7 +97,7 @@
     background: #fff;
     border: 1px solid var(--ga-border);
     border-radius: var(--r-md);
-    box-shadow: var(--sh-2);
+    box-shadow: var(--sh-1);
     overflow: hidden;
     font-size: var(--fs-sm);
 }

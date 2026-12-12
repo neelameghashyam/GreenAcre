@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import axios from '../../config/axios';
 import fileUrl from '../../utils/fileUrl';
 import { AUCTION_CATEGORIES, auctionCategoryLabel } from '../../utils/labels';
-import { auctionStatus, formatDate, formatINR, formatNumber } from '../../utils/format';
+import { auctionStatus, formatDate, formatINR } from '../../utils/format';
 import {
     ConfirmModal,
     DataTable,
@@ -14,7 +14,6 @@ import {
     PageHeader,
     Pagination,
     SearchBar,
-    StatCard,
     StatusBadge,
     paginate,
 } from '../../components/ui';
@@ -197,7 +196,6 @@ export default function AllAuctions() {
         <div className="page-moderation ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Auction moderation' }]}
-                eyebrow="Staff"
                 title="Auction moderation"
                 subtitle="Approve new auctions, keep an eye on live ones and record results."
                 actions={
@@ -214,15 +212,6 @@ export default function AllAuctions() {
                 <Loader label="Loading auctions" />
             ) : (
                 <>
-                    <div className="ga-stats mod-stats">
-                        <StatCard label="Total" value={formatNumber(counts.all)} icon="fa-solid fa-layer-group" tone="info" />
-                        <StatCard label="Pending approval" value={formatNumber(counts.pending)} icon="fa-solid fa-hourglass-half" tone="gold" />
-                        <StatCard label="Live" value={formatNumber(counts.live)} icon="fa-solid fa-bolt" tone="forest" />
-                        <StatCard label="Upcoming" value={formatNumber(counts.upcoming)} icon="fa-regular fa-calendar" tone="neutral" />
-                        <StatCard label="Awaiting result" value={formatNumber(counts.ended)} icon="fa-solid fa-flag-checkered" tone="danger" />
-                        <StatCard label="Finalized" value={formatNumber(counts.finalized)} icon="fa-solid fa-trophy" tone="forest" />
-                    </div>
-
                     <div className="ga-tabs mb-3" role="tablist" aria-label="Auction status">
                         {tabs.map((t) => (
                             <button

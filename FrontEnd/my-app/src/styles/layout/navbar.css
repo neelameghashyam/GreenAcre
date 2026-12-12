@@ -11,7 +11,7 @@
   border-bottom: 1px solid var(--ga-deep);
   transition: box-shadow var(--dur) var(--ease);
 }
-.ga-nav.is-scrolled { box-shadow: 0 6px 20px rgba(23, 63, 42, 0.25); }
+.ga-nav.is-scrolled { box-shadow: 0 6px 20px rgba(35, 75, 53, 0.25); }
 .ga-nav__inner { display: flex; align-items: center; height: 100%; gap: var(--sp-10); }
 
 .ga-nav__brand { flex: none; display: flex; align-items: center; height: 44px; border-radius: var(--r-sm); }
@@ -45,7 +45,6 @@
   position: absolute;
   inset: auto 0 -1px;
   height: 3px;
-  border-radius: 3px 3px 0 0;
   background: var(--ga-gold);
 }
 .ga-nav :is(.ga-nav__link, .ga-nav__brand, .ga-nav__account, .ga-nav__me, .ga-nav__compact-login, .ga-nav__toggle):focus-visible,
@@ -62,8 +61,8 @@
 .ga-nav__chevron { margin-left: 0.45rem; font-size: 0.65rem; transition: transform var(--dur) var(--ease); }
 .ga-nav .show > .ga-nav__chevron { transform: rotate(180deg); }
 
-.ga-nav .ga-nav__post { display: inline-flex; align-items: center; border: 0; background: var(--ga-gold); color: var(--ga-forest); white-space: nowrap; }
-.ga-nav .ga-nav__post:is(:hover, .show, :active) { background: #f0d08c; color: var(--ga-forest); }
+.ga-nav .ga-nav__post { display: inline-flex; align-items: center; border: 0; background: var(--ga-gold); color: var(--ga-deep); white-space: nowrap; }
+.ga-nav .ga-nav__post:is(:hover, .show, :active) { background: #e3bf74; color: var(--ga-deep); }
 .ga-nav .ga-nav__post:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
 
 .ga-nav__account {
@@ -100,16 +99,7 @@
 .ga-nav .dropdown-item.active > i { color: var(--ga-leaf); }
 .ga-nav .dropdown-item:focus-visible { outline: 2px solid var(--ga-leaf); outline-offset: -2px; }
 
-.ga-nav__tile {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-md);
-  background: var(--ga-success-bg);
-  color: var(--ga-leaf);
-}
+.ga-nav__tile { flex: none; align-self: flex-start; width: 22px; padding-top: 1px; text-align: center; color: var(--ga-leaf); }
 .ga-nav__rich-label { display: block; font-weight: 600; color: var(--ga-text); }
 .ga-nav__rich-hint { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--ga-text-2); }
 .ga-nav__note { margin: var(--sp-2) 0 0; padding: var(--sp-3) 0.75rem var(--sp-1); border-top: 1px solid var(--ga-border); font-size: 0.8125rem; color: var(--ga-text-2); }

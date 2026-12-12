@@ -70,7 +70,7 @@ export default function AdminDashboard() {
 
   return (
     <DashboardLayout role="admin" groups={staffGroups('admin')}>
-      <PageHeader eyebrow="Admin dashboard" title="Overview" subtitle="Live numbers from users, listings, auctions and payments." />
+      <PageHeader title="Overview" subtitle="What is waiting for you, then how the marketplace is doing." />
 
       {loading ? (
         <Loader label="Loading dashboard" />
@@ -83,8 +83,6 @@ export default function AdminDashboard() {
               <StatCard
                 label="Users"
                 value={formatNumber(users.length)}
-                icon="fa-solid fa-users"
-                tone="info"
                 to="/list-users"
                 hint={`${stats.roles[0]} admin · ${stats.roles[1]} moderator · ${stats.roles[2]} user`}
               />
@@ -93,8 +91,6 @@ export default function AdminDashboard() {
               <StatCard
                 label="Properties"
                 value={formatNumber(posts.length)}
-                icon="fa-solid fa-house"
-                tone="forest"
                 to="/all-properties"
                 hint={`${stats.pendingPosts} pending approval`}
               />
@@ -103,8 +99,6 @@ export default function AdminDashboard() {
               <StatCard
                 label="Auctions"
                 value={formatNumber(auctions.length)}
-                icon="fa-solid fa-gavel"
-                tone="gold"
                 to="/all-auctions"
                 hint={`${ac.live} live · ${ac.upcoming} upcoming · ${ac.pending} pending`}
               />
@@ -113,49 +107,20 @@ export default function AdminDashboard() {
               <StatCard
                 label="Awaiting result"
                 value={formatNumber(ac.ended)}
-                icon="fa-solid fa-hourglass-end"
-                tone={ac.ended ? 'danger' : 'neutral'}
+                attention={ac.ended > 0}
                 to="/results-calculation-auctions"
                 hint={`${ac.finalized} finalized`}
               />
             )}
-            {posts && <StatCard label="Property views" value={formatNumber(stats.views)} icon="fa-solid fa-eye" tone="neutral" hint="All listings combined" />}
+            {posts && <StatCard label="Property views" value={formatNumber(stats.views)} hint="All listings combined" />}
             {payments && (
               <StatCard
                 label="Subscriptions"
                 value={formatNumber(stats.paidCount)}
-                icon="fa-solid fa-credit-card"
-                tone="forest"
                 hint={`${formatINR(stats.revenue)} collected`}
               />
             )}
           </div>
-
-          <section className="dash-section" aria-labelledby="dash-charts">
-            <h2 id="dash-charts">Insights</h2>
-            <div className="dash-cols dash-cols--3">
-              <Card title="Properties by type" titleAs="h3">
-                {posts ? <DoughnutChart title="Properties by type" labels={PROPERTY_TYPES} values={typeValues} /> : <p className="dash-unavailable">Unavailable.</p>}
-              </Card>
-              <Card title="Auctions by category" titleAs="h3">
-                {auctions ? (
-                  <DoughnutChart title="Auctions by category" labels={categoryKeys.map((k) => AUCTION_CATEGORIES[k])} values={categoryValues} />
-                ) : (
-                  <p className="dash-unavailable">Unavailable.</p>
-                )}
-              </Card>
-              <Card title="New listings (last 6 months)" titleAs="h3">
-                <BarChart
-                  title="New listings per month"
-                  labels={monthly.labels}
-                  datasets={[
-                    { label: 'Properties', values: monthly.series[0] },
-                    { label: 'Auctions', values: monthly.series[1] },
-                  ]}
-                />
-              </Card>
-            </div>
-          </section>
 
           <section className="dash-section" aria-labelledby="dash-attention">
             <h2 id="dash-attention">Needs attention</h2>
@@ -189,6 +154,32 @@ export default function AdminDashboard() {
                   ),
                 })}
               />
+            </div>
+          </section>
+
+          <section className="dash-section" aria-labelledby="dash-charts">
+            <h2 id="dash-charts">Listings and auctions</h2>
+            <div className="dash-cols dash-cols--3">
+              <Card title="Properties by type" titleAs="h3">
+                {posts ? <DoughnutChart title="Properties by type" labels={PROPERTY_TYPES} values={typeValues} /> : <p className="dash-unavailable">Unavailable.</p>}
+              </Card>
+              <Card title="Auctions by category" titleAs="h3">
+                {auctions ? (
+                  <DoughnutChart title="Auctions by category" labels={categoryKeys.map((k) => AUCTION_CATEGORIES[k])} values={categoryValues} />
+                ) : (
+                  <p className="dash-unavailable">Unavailable.</p>
+                )}
+              </Card>
+              <Card title="New listings (last 6 months)" titleAs="h3">
+                <BarChart
+                  title="New listings per month"
+                  labels={monthly.labels}
+                  datasets={[
+                    { label: 'Properties', values: monthly.series[0] },
+                    { label: 'Auctions', values: monthly.series[1] },
+                  ]}
+                />
+              </Card>
             </div>
           </section>
 

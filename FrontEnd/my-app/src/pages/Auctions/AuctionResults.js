@@ -85,7 +85,6 @@ export default function AuctionsResults() {
         <div className="page-moderation ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Auction moderation', to: '/all-auctions' }, { label: 'Results to calculate' }]}
-                eyebrow="Staff"
                 title={
                     <>
                         Results to calculate

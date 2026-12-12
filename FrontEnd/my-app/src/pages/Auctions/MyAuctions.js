@@ -4,8 +4,8 @@ import axios from '../../config/axios';
 import { toast } from 'react-toastify';
 import fileUrl from '../../utils/fileUrl';
 import { AUCTION_CATEGORIES } from '../../utils/labels';
-import { auctionStatus, formatNumber } from '../../utils/format';
-import { AuctionCard, CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, Pagination, StatCard, paginate } from '../../components/ui';
+import { auctionStatus } from '../../utils/format';
+import { AuctionCard, CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader, Pagination, paginate } from '../../components/ui';
 import '../../styles/pages/my-properties.css';
 import '../../styles/pages/auctions.css';
 
@@ -188,12 +188,10 @@ export default function MyAuctions() {
         <div className="page-my-auctions ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'My auctions' }]}
-                eyebrow="Your auctions"
                 title="My Auctions"
                 subtitle="Track your auctions and their results. An auction can't be changed once it has bids."
                 actions={
                     <Link to="/auction" className="btn btn-primary">
-                        <i className="fa-solid fa-plus me-2" aria-hidden="true" />
                         Create auction
                     </Link>
                 }
@@ -217,14 +215,6 @@ export default function MyAuctions() {
                 </EmptyState>
             ) : (
                 <>
-                    <div className="ga-stats mya-stats">
-                        <StatCard label="Total" value={formatNumber(counts.all)} icon="fa-solid fa-layer-group" tone="info" />
-                        <StatCard label="Live" value={formatNumber(counts.live)} icon="fa-solid fa-bolt" tone="forest" />
-                        <StatCard label="Upcoming" value={formatNumber(counts.upcoming)} icon="fa-regular fa-calendar" tone="neutral" />
-                        <StatCard label="Ended" value={formatNumber(counts.ended)} icon="fa-solid fa-flag-checkered" tone="neutral" />
-                        <StatCard label="Pending approval" value={formatNumber(counts.pending)} icon="fa-solid fa-hourglass-half" tone="gold" />
-                    </div>
-
                     <div className="ga-tabs mb-4" role="tablist" aria-label="Auction status">
                         {tabs.map((t) => (
                             <button
@@ -260,8 +250,7 @@ export default function MyAuctions() {
                                             <Link to={`/auction/${auction._id}`} className="btn btn-sm btn-outline-primary">
                                                 View
                                             </Link>
-                                            <button type="button" className="btn btn-sm btn-primary" onClick={() => handleEdit(auction)}>
-                                                <i className="fa-solid fa-pen me-1" aria-hidden="true" />
+                                            <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => handleEdit(auction)}>
                                                 Edit
                                             </button>
                                             <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setToDelete(auction)}>

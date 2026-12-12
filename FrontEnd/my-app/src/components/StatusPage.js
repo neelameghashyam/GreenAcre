@@ -4,17 +4,14 @@ import AuthContext from '../context/AuthContext';
 import '../styles/pages/static.css';
 
 // Shared layout for 403 / 404 pages.
-export default function StatusPage({ code, title, text, icon }) {
+export default function StatusPage({ code, title, text }) {
     const { state } = useContext(AuthContext);
     const navigate = useNavigate();
     const loggedIn = !!(state && state.user);
     return (
         <div className="page-status ga-container ga-page">
             <div className="st-status">
-                <span className="st-status__icon" aria-hidden="true">
-                    <i className={icon} />
-                </span>
-                <p className="st-status__code" aria-hidden="true">{code}</p>
+                <p className="st-status__code" aria-hidden="true">Error {code}</p>
                 <h1 className="st-status__title">{title}</h1>
                 <p className="st-status__text">{text}</p>
                 <div className="st-status__actions">

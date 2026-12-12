@@ -100,16 +100,12 @@ export default function AuctionList() {
         <div className="page-auctions ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Auctions' }]}
-                eyebrow="Auctions"
                 title="Active Auctions"
                 subtitle="Land, farm machinery and livestock sold to the highest bidder. Every auction is approved by our team before it opens."
             />
 
             {isBidder && subscribed === false && (
                 <div className="auc-banner" role="region" aria-label="Subscription">
-                    <span className="auc-banner__icon" aria-hidden="true">
-                        <i className="fa-solid fa-gavel" />
-                    </span>
                     <div className="auc-banner__text">
                         <strong>Subscribe to start bidding</strong>
                         <span>A one-time subscription lets you bid on any auction and see sellers' contact details.</span>
@@ -134,7 +130,6 @@ export default function AuctionList() {
                                 resetPage();
                             }}
                         >
-                            {t.key === 'live' && <span className="auc-live-dot" aria-hidden="true" />}
                             {t.label}
                             {auctions && <span className="ga-tabs__count">{t.count}</span>}
                         </button>

@@ -81,9 +81,8 @@ export default function Register() {
 
   return (
     <AuthLayout
-      image="register"
       title="Register"
-      subtitle="Create a free account to list land, join auctions and save time."
+      subtitle="Create an account to list land and take part in auctions. All fields are required."
       footer={
         <>
           Already have an account? <Link to="/login" className="ga-auth__link">Log in</Link>

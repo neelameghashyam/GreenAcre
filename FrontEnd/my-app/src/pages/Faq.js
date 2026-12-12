@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Accordion from 'react-bootstrap/Accordion';
 import { EmptyState, PageHeader, SearchBar } from '../components/ui';
+import { contactDetails } from '../config/company';
 import '../styles/pages/static.css';
 
 // `text` is the searchable plain-text version of each answer.
@@ -115,7 +116,6 @@ export default function Faq() {
         <div className="page-static page-faq ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]}
-                eyebrow="Help"
                 title="Frequently Asked Questions"
                 subtitle="Answers about accounts, listings and auctions."
             />
@@ -124,7 +124,7 @@ export default function Faq() {
 
                 {groups.length === 0 ? (
                     <EmptyState icon="fa-regular fa-circle-question" title="No matching questions">
-                        Try different words, or contact us below.
+                        Try different words, or clear the search to see every question.
                     </EmptyState>
                 ) : (
                     groups.map((g, gi) => (
@@ -142,15 +142,19 @@ export default function Faq() {
                     ))
                 )}
 
-                <aside className="ga-card st-help">
-                    <h2>Still have questions?</h2>
-                    <p>Our support team is here to help.</p>
-                    <ul>
-                        <li><i className="fa-solid fa-phone" aria-hidden="true" /> Toll free: <a href="tel:18999999999">1899 99 99999</a></li>
-                        <li><i className="fa-regular fa-clock" aria-hidden="true" /> 9:30 AM to 6:30 PM (Mon–Sun)</li>
-                        <li><i className="fa-regular fa-envelope" aria-hidden="true" /> <a href="mailto:feedback@GreenAcre.com">feedback@GreenAcre.com</a></li>
-                    </ul>
-                </aside>
+                {contactDetails.length > 0 && (
+                    <aside className="st-help">
+                        <h2>Still have questions?</h2>
+                        <ul>
+                            {contactDetails.map((c) => (
+                                <li key={c.key}>
+                                    {c.label && `${c.label}: `}
+                                    {c.href ? <a href={c.href}>{c.value}</a> : c.value}
+                                </li>
+                            ))}
+                        </ul>
+                    </aside>
+                )}
             </div>
         </div>
     );

@@ -7,29 +7,29 @@ import { ROLE_LABELS } from '../../utils/labels';
 export const staffGroups = (role) => [
     {
         label: 'Overview',
-        links: [{ to: role === 'admin' ? '/admin-dashboard' : '/moderator-dashboard', label: 'Overview', icon: 'fa-gauge-high', end: true }],
+        links: [{ to: role === 'admin' ? '/admin-dashboard' : '/moderator-dashboard', label: 'Overview', end: true }],
     },
     {
         label: 'Moderation',
         links: [
-            { to: '/all-properties', label: role === 'admin' ? 'Properties' : 'Property queue', icon: 'fa-house-circle-check' },
-            { to: '/all-auctions', label: role === 'admin' ? 'Auctions' : 'Auction queue', icon: 'fa-gavel' },
-            { to: '/results-calculation-auctions', label: 'Results', icon: 'fa-trophy' },
-            { to: '/list-users', label: 'Users', icon: 'fa-users' },
+            { to: '/all-properties', label: role === 'admin' ? 'Properties' : 'Property queue' },
+            { to: '/all-auctions', label: role === 'admin' ? 'Auctions' : 'Auction queue' },
+            { to: '/results-calculation-auctions', label: 'Results' },
+            { to: '/list-users', label: 'Users' },
         ],
     },
     {
         label: 'Content',
         links: [
-            { to: '/articles', label: 'Articles', icon: 'fa-newspaper', end: true },
-            { to: '/article', label: 'New article', icon: 'fa-pen-to-square', end: true },
+            { to: '/articles', label: 'Articles', end: true },
+            { to: '/article', label: 'New article', end: true },
         ],
     },
     {
         label: 'My listings',
         links: [
-            { to: '/my-properties', label: 'My Properties', icon: 'fa-house' },
-            { to: '/my-auctions', label: 'My Auctions', icon: 'fa-clipboard-list' },
+            { to: '/my-properties', label: 'My Properties' },
+            { to: '/my-auctions', label: 'My Auctions' },
         ],
     },
 ];
@@ -68,13 +68,13 @@ export function AttentionCard({ title, items, render, emptyText, moreTo, moreLab
 export function recentActivity({ users, posts, auctions }, limit = 8) {
     const events = [];
     (users || []).forEach((u) =>
-        events.push({ id: `u${u._id}`, at: u.createdAt, icon: 'fa-user-plus', text: `${u.name || 'A user'} joined`, sub: ROLE_LABELS[u.role] || u.role })
+        events.push({ id: `u${u._id}`, at: u.createdAt, text: `${u.name || 'A user'} joined`, sub: ROLE_LABELS[u.role] || u.role })
     );
     (posts || []).forEach((p) =>
-        events.push({ id: `p${p._id}`, at: p.createdAt, icon: 'fa-house', text: `New listing: ${propertyTitle(p)}`, sub: p.approved ? 'Approved' : 'Pending approval', to: `/property/${p._id}` })
+        events.push({ id: `p${p._id}`, at: p.createdAt, text: `New listing: ${propertyTitle(p)}`, sub: p.approved ? 'Approved' : 'Pending approval', to: `/property/${p._id}` })
     );
     (auctions || []).forEach((a) =>
-        events.push({ id: `a${a._id}`, at: a.createdAt, icon: 'fa-gavel', text: `New auction: ${a.title}`, sub: a.approved ? 'Approved' : 'Pending approval', to: `/auction/${a._id}` })
+        events.push({ id: `a${a._id}`, at: a.createdAt, text: `New auction: ${a.title}`, sub: a.approved ? 'Approved' : 'Pending approval', to: `/auction/${a._id}` })
     );
     return events
         .filter((e) => e.at)
@@ -91,9 +91,6 @@ export function ActivityCard({ events }) {
                 <ul className="dash-list">
                     {events.map((e) => (
                         <li key={e.id}>
-                            <span className="dash-activity__icon" aria-hidden="true">
-                                <i className={`fa-solid ${e.icon}`} />
-                            </span>
                             <span className="dash-list__main">
                                 {e.to ? (
                                     <Link to={e.to} className="dash-list__title">{e.text}</Link>
@@ -101,9 +98,10 @@ export function ActivityCard({ events }) {
                                     <span className="dash-list__title">{e.text}</span>
                                 )}
                                 <span className="dash-list__sub">
-                                    {e.sub} · {formatDate(e.at)}
+                                    {e.sub}
                                 </span>
                             </span>
+                            <span className="dash-activity__date">{formatDate(e.at)}</span>
                         </li>
                     ))}
                 </ul>

@@ -82,7 +82,6 @@ export default function TermsAndCon() {
         <div className="page-static page-terms ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Terms' }]}
-                eyebrow="Legal"
                 title="Terms and Conditions for Green Acre"
                 subtitle="Welcome to Green Acre! These Terms and Conditions govern your use of our services, including property listings and auction services. By accessing or using our platform, you agree to comply with and be bound by these terms."
             />

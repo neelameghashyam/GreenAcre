@@ -18,11 +18,11 @@ export function CardGridSkeleton({ count = 6, className = 'ga-grid' }) {
         <div className={className} aria-busy="true" aria-label="Loading">
             {Array.from({ length: count }, (_, i) => (
                 <div key={i} className="ga-card ga-card--skeleton">
-                    <Skeleton height="190px" radius="0" />
+                    <div className="ga-skeleton ga-card__media-skeleton" aria-hidden="true" />
                     <div className="p-3">
-                        <Skeleton width="40%" height="0.8rem" className="mb-2" />
-                        <Skeleton width="80%" height="1.1rem" className="mb-3" />
-                        <Skeleton width="60%" height="0.8rem" />
+                        <Skeleton width="55%" height="1.4rem" className="mb-3" />
+                        <Skeleton width="75%" height="0.95rem" className="mb-2" />
+                        <Skeleton width="45%" height="0.8rem" />
                     </div>
                 </div>
             ))}

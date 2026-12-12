@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import axios from '../../config/axios';
 import fileUrl from '../../utils/fileUrl';
 import { OWNERSHIP, PURPOSES, UNITS } from '../../utils/labels';
-import { formatArea, formatDate, formatINR, formatNumber, propertyLocation } from '../../utils/format';
+import { formatArea, formatDate, formatINR, formatNumber, pricePerAcre, propertyLocation } from '../../utils/format';
 import { Avatar, EmptyState, ErrorState, Modal, PropertyCard, Skeleton, StatusBadge } from '../../components/ui';
 import '../../styles/pages/property-details.css';
 
@@ -187,14 +187,15 @@ export default function PropertyDetails() {
     const purposeLabel = PURPOSES[property.type] || property.type;
 
     const facts = [
-        { icon: 'fa-solid fa-ruler-combined', label: 'Area', value: formatArea(property.area, property.unitMeasurement) },
-        { icon: 'fa-solid fa-seedling', label: 'Property type', value: property.propertyType || '—' },
-        { icon: 'fa-solid fa-tag', label: 'Purpose', value: purposeLabel || '—' },
-        { icon: 'fa-solid fa-file-signature', label: 'Ownership', value: OWNERSHIP[property.ownerShip] || property.ownerShip || '—' },
-        { icon: 'fa-solid fa-hashtag', label: 'Pincode', value: property.pincode || '—' },
-        { icon: 'fa-regular fa-calendar', label: 'Listed on', value: formatDate(property.createdAt) },
+        { label: 'Area', value: formatArea(property.area, property.unitMeasurement) },
+        { label: 'Property type', value: property.propertyType || '—' },
+        { label: 'Purpose', value: purposeLabel || '—' },
+        { label: 'Ownership', value: OWNERSHIP[property.ownerShip] || property.ownerShip || '—' },
+        { label: 'Pincode', value: property.pincode || '—' },
+        { label: 'Listed on', value: formatDate(property.createdAt) },
     ];
 
+    const perAcre = pricePerAcre(property);
     const priceLabel = property.type === 'rent' ? 'Rent' : property.type === 'lease' ? 'Lease amount' : 'Asking price';
 
     const breadcrumb = [
@@ -223,13 +224,13 @@ export default function PropertyDetails() {
                     {property.type && <StatusBadge status={property.type} />}
                     {!property.approved && <StatusBadge status="pending" />}
                     <span className="pd-header__views">
-                        <i className="fa-regular fa-eye" aria-hidden="true" /> {formatNumber(property.views || 0)} views
+                        {formatNumber(property.views || 0)} views
                     </span>
                 </div>
                 <h1 className="pd-header__title">{heading}</h1>
                 {property.address && (
                     <p className="pd-header__address">
-                        <i className="fa-solid fa-location-dot" aria-hidden="true" /> {property.address}
+                        {property.address}
                     </p>
                 )}
             </header>
@@ -240,7 +241,7 @@ export default function PropertyDetails() {
                         <button type="button" className="pd-media__btn" onClick={() => setZoomed(true)} aria-label="Enlarge photo">
                             <img src={fileUrl(property.file)} alt={heading} onError={() => setImgFailed(true)} />
                             <span className="pd-media__zoom" aria-hidden="true">
-                                <i className="fa-solid fa-expand" />
+                                View full photo
                             </span>
                         </button>
                     ) : (
@@ -252,25 +253,16 @@ export default function PropertyDetails() {
                 </div>
 
                 <aside className="pd-aside" aria-label="Price and owner">
-                    <div className="pd-aside__inner">
-                        <section className="ga-card pd-card pd-price">
+                    <div className="pd-aside__inner ga-card">
+                        <section className="pd-card pd-price">
                             <span className="pd-price__label">{priceLabel}</span>
                             <span className="ga-price pd-price__value">{formatINR(property.price)}</span>
-                            <ul className="pd-price__facts">
-                                <li>
-                                    <i className="fa-solid fa-ruler-combined" aria-hidden="true" />
-                                    {formatArea(property.area, property.unitMeasurement)}
-                                </li>
-                                {place && (
-                                    <li>
-                                        <i className="fa-solid fa-location-dot" aria-hidden="true" />
-                                        {place}
-                                    </li>
-                                )}
-                            </ul>
+                            <p className="pd-price__facts">
+                                {[formatArea(property.area, property.unitMeasurement), perAcre].filter(Boolean).join(', ')}
+                            </p>
                         </section>
 
-                        <section className="ga-card pd-card pd-owner" aria-labelledby="pd-owner-title">
+                        <section className="pd-card pd-owner" aria-labelledby="pd-owner-title">
                             <h2 id="pd-owner-title" className="pd-card__title">
                                 Contact the owner
                             </h2>
@@ -286,13 +278,11 @@ export default function PropertyDetails() {
                                     <ul className="pd-owner__contacts">
                                         {ownerDetails.email && (
                                             <li>
-                                                <i className="fa-regular fa-envelope" aria-hidden="true" />
                                                 <a href={`mailto:${ownerDetails.email}`}>{ownerDetails.email}</a>
                                             </li>
                                         )}
                                         {ownerDetails.phone && (
                                             <li>
-                                                <i className="fa-solid fa-phone" aria-hidden="true" />
                                                 <a href={`tel:+91${ownerDetails.phone}`}>+91-{ownerDetails.phone}</a>
                                             </li>
                                         )}
@@ -300,13 +290,11 @@ export default function PropertyDetails() {
                                     <div className="pd-owner__actions">
                                         {ownerDetails.phone && (
                                             <a className="btn btn-primary" href={`tel:+91${ownerDetails.phone}`}>
-                                                <i className="fa-solid fa-phone me-2" aria-hidden="true" />
                                                 Call
                                             </a>
                                         )}
                                         {ownerDetails.email && (
                                             <a className="btn btn-outline-primary" href={`mailto:${ownerDetails.email}?subject=${encodeURIComponent(`Enquiry: ${heading}`)}`}>
-                                                <i className="fa-regular fa-envelope me-2" aria-hidden="true" />
                                                 Email
                                             </a>
                                         )}
@@ -338,11 +326,8 @@ export default function PropertyDetails() {
                         <dl className="pd-facts">
                             {facts.map((f) => (
                                 <div key={f.label} className="pd-fact">
-                                    <i className={f.icon} aria-hidden="true" />
-                                    <div>
-                                        <dt>{f.label}</dt>
-                                        <dd>{f.value}</dd>
-                                    </div>
+                                    <dt>{f.label}</dt>
+                                    <dd>{f.value}</dd>
                                 </div>
                             ))}
                         </dl>
@@ -372,7 +357,7 @@ export default function PropertyDetails() {
                                     rel="noopener noreferrer"
                                     className="pd-section__link"
                                 >
-                                    Open in Google Maps <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+                                    Open in Google Maps
                                 </a>
                             )}
                         </div>

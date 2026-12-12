@@ -1,6 +1,5 @@
 /* My properties (/my-properties). */
 
-.page-my-properties .myp-stats { margin-bottom: var(--sp-8); }
 .page-my-properties .myp-controls {
   display: flex;
   flex-wrap: wrap;
@@ -11,6 +10,7 @@
 }
 .page-my-properties .myp-controls .ga-toolbar { margin: 0; flex: 1 1 380px; justify-content: flex-end; }
 .page-my-properties .myp-list { display: flex; flex-direction: column; gap: var(--sp-4); }
+.page-my-properties .myp-views { margin: var(--sp-5) 0 0; color: var(--ga-text-2); }
 .page-my-properties .myp-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
 /* Edit dialog photo row */

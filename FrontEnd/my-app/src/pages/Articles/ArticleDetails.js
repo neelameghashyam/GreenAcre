@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
 import axios from '../../config/axios';
 import { fetchArticles } from '../../redux-slices/articlesSlice';
-import { Badge, EmptyState, ErrorState, Loader } from '../../components/ui';
+import { EmptyState, ErrorState, Loader } from '../../components/ui';
 import fileUrl from '../../utils/fileUrl';
 import { formatDate, readingTime } from '../../utils/format';
 import { ARTICLE_CATEGORIES } from '../../utils/labels';
@@ -86,7 +86,6 @@ export default function ArticleDetails() {
                             <li><span aria-current="page">{categoryLabel}</span></li>
                         </ol>
                     </nav>
-                    <Badge tone="gold">{categoryLabel}</Badge>
                     <h1 className="art-read-title">{article.title}</h1>
                     <p className="art-date">
                         {formatDate(article.createdAt)} · {readingTime(article.body)} min read
@@ -106,7 +105,7 @@ export default function ArticleDetails() {
                     <ul className="art-grid">
                         {more.map((a) => (
                             <li key={a._id}>
-                                <article className="art-card ga-card ga-card--hover">
+                                <article className="art-card">
                                     <Link to={`/article/${a._id}`} className="art-card__media" tabIndex={-1} aria-hidden="true">
                                         {a.file ? (
                                             <img src={fileUrl(a.file)} alt="" className="art-img" loading="lazy" />
@@ -116,7 +115,7 @@ export default function ArticleDetails() {
                                     </Link>
                                     <div className="art-card__body">
                                         <div className="art-meta">
-                                            <Badge tone="neutral">{ARTICLE_CATEGORIES[a.category] || a.category || 'Article'}</Badge>
+                                            <span className="art-cat">{ARTICLE_CATEGORIES[a.category] || a.category || 'Article'}</span>
                                             <span>{formatDate(a.createdAt)}</span>
                                         </div>
                                         <h3 className="art-card__title">

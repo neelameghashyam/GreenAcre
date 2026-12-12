@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { contactDetails, socialLinks } from '../config/company';
 import { Logo } from './ui';
 import '../styles/layout/footer.css';
 
@@ -24,21 +25,16 @@ const COLUMNS = [
             { to: '/about', label: 'About Us' },
             { to: '/faq', label: 'FAQ' },
             { to: '/terms', label: 'Terms And Conditions' },
+            { to: '/about#photo-credits', label: 'Photo credits' },
         ],
     },
-];
-
-const SOCIAL = [
-    { href: 'https://facebook.com', label: 'Facebook', icon: 'fa-brands fa-facebook-f' },
-    { href: 'https://twitter.com', label: 'Twitter', icon: 'fa-brands fa-x-twitter' },
-    { href: 'https://instagram.com', label: 'Instagram', icon: 'fa-brands fa-instagram' },
 ];
 
 function Footer() {
     return (
         <footer className="ga-footer">
             <div className="ga-container">
-                <div className="ga-footer__grid">
+                <div className={`ga-footer__grid${contactDetails.length ? ' has-contact' : ''}`}>
                     <div className="ga-footer__brand">
                         <Link to="/" className="ga-footer__logo" aria-label="GreenAcre home">
                             <Logo />
@@ -47,15 +43,17 @@ function Footer() {
                         <p className="ga-footer__about">
                             Green Acre is a marketplace for agricultural land, farms and agri-industrial plots: buy, sell, lease or bid with confidence.
                         </p>
-                        <ul className="ga-footer__social" aria-label="Social media">
-                            {SOCIAL.map((s) => (
-                                <li key={s.label}>
-                                    <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
-                                        <i className={s.icon} aria-hidden="true" />
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
+                        {socialLinks.length > 0 && (
+                            <ul className="ga-footer__social" aria-label="Social media">
+                                {socialLinks.map((s) => (
+                                    <li key={s.label}>
+                                        <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
+                                            <i className={s.icon} aria-hidden="true" />
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
 
                     {COLUMNS.map((col) => (
@@ -71,31 +69,24 @@ function Footer() {
                         </nav>
                     ))}
 
-                    <div className="ga-footer__col">
-                        <h2 className="ga-footer__heading">Contact Us</h2>
-                        <ul className="ga-footer__contact">
-                            <li>
-                                <i className="fa-solid fa-phone" aria-hidden="true" />
-                                <span>
-                                    Toll free: <a href="tel:18999999999">1899 99 99999</a>
-                                </span>
-                            </li>
-                            <li>
-                                <i className="fa-regular fa-clock" aria-hidden="true" />
-                                <span>9:30 AM to 6:30 PM (Mon–Sun)</span>
-                            </li>
-                            <li>
-                                <i className="fa-regular fa-envelope" aria-hidden="true" />
-                                <a href="mailto:feedback@GreenAcre.com">feedback@GreenAcre.com</a>
-                            </li>
-                        </ul>
-                    </div>
+                    {contactDetails.length > 0 && (
+                        <div className="ga-footer__col">
+                            <h2 className="ga-footer__heading">Contact Us</h2>
+                            <ul>
+                                {contactDetails.map((c) => (
+                                    <li key={c.key}>
+                                        {c.label && `${c.label}: `}
+                                        {c.href ? <a href={c.href}>{c.value}</a> : c.value}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </div>
             </div>
             <div className="ga-footer__bottom">
                 <div className="ga-container ga-footer__bottom-inner">
                     <p className="mb-0">© {new Date().getFullYear()} Green Acre. All rights reserved.</p>
-                    <Link to="/terms">Terms</Link>
                 </div>
             </div>
         </footer>

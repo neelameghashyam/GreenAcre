@@ -19,15 +19,6 @@ const LOCATIONIQ_KEY = process.env.REACT_APP_LOCATIONIQ_KEY;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-const PURPOSE_ICONS = { sale: 'fa-solid fa-tag', rent: 'fa-solid fa-key', lease: 'fa-solid fa-file-contract' };
-const TYPE_ICONS = {
-    'Farm Land': 'fa-solid fa-wheat-awn',
-    'Dairy Farm': 'fa-solid fa-cow',
-    'Poultry Farm': 'fa-solid fa-egg',
-    'Agri Industrial': 'fa-solid fa-industry',
-    Other: 'fa-solid fa-seedling',
-};
-
 const STEPS = [
     { label: 'Purpose', fields: ['type', 'propertyType'] },
     { label: 'Details', fields: ['description', 'area', 'unitMeasurement', 'ownerShip'] },
@@ -38,11 +29,11 @@ const STEPS = [
 ];
 
 const STEP_TITLES = [
-    ['What are you listing?', 'Choose why you are listing and what kind of property it is.'],
+    ['What are you listing?', 'Choose why you are listing and what kind of property it is. Every field in this form is required.'],
     ['Tell buyers about it', 'Describe the land and give its size.'],
     ['Where is it?', 'The address helps buyers find the property.'],
     ['Pin the exact spot', 'Buyers see this point on the map.'],
-    ['Add a photo and price', 'A clear photo gets far more attention.'],
+    ['Add a photo and price', 'The photo and price are the first things buyers see.'],
     ['Review your listing', 'Check everything before you submit. A moderator reviews new listings before they go live.'],
 ];
 
@@ -352,7 +343,7 @@ export default function Property() {
 
     return (
         <div className="page-create-property ga-container ga-page">
-            <PageHeader breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Post a property' }]} eyebrow="List your land" title="Post a property" />
+            <PageHeader breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Post a property' }]} title="Post a property" />
 
             <div className="cp-card ga-card">
                 <Stepper steps={STEPS} current={step} reached={reached} onStepClick={goTo} />
@@ -372,8 +363,7 @@ export default function Property() {
                                 <div className="cp-tiles cp-tiles--3">
                                     {Object.entries(PURPOSES).map(([value, label]) => (
                                         <label key={value} className={`cp-tile ${formValues.type === value ? 'is-selected' : ''}`}>
-                                            <input type="radio" name="type" value={value} checked={formValues.type === value} onChange={handleChange} className="ga-visually-hidden" />
-                                            <i className={PURPOSE_ICONS[value]} aria-hidden="true" />
+                                            <input type="radio" name="type" value={value} checked={formValues.type === value} onChange={handleChange} className="form-check-input" />
                                             <span>{label}</span>
                                         </label>
                                     ))}
@@ -386,8 +376,7 @@ export default function Property() {
                                 <div className="cp-tiles cp-tiles--5">
                                     {PROPERTY_TYPES.map((t) => (
                                         <label key={t} className={`cp-tile ${formValues.propertyType === t ? 'is-selected' : ''}`}>
-                                            <input type="radio" name="propertyType" value={t} checked={formValues.propertyType === t} onChange={handleChange} className="ga-visually-hidden" />
-                                            <i className={TYPE_ICONS[t]} aria-hidden="true" />
+                                            <input type="radio" name="propertyType" value={t} checked={formValues.propertyType === t} onChange={handleChange} className="form-check-input" />
                                             <span>{t}</span>
                                         </label>
                                     ))}
@@ -574,7 +563,6 @@ export default function Property() {
                     {step === 3 && (
                         <div className="cp-step">
                             <p className="cp-map-hint" aria-live="polite">
-                                <i className="fa-solid fa-hand-pointer" aria-hidden="true" />
                                 {lookupState === 'searching'
                                     ? 'Finding your pincode on the map…'
                                     : position
@@ -647,7 +635,6 @@ export default function Property() {
                                     <>
                                         <img src={previewUrl} alt="Selected property" className="cp-drop__preview" />
                                         <span className="cp-drop__change">
-                                            <i className="fa-solid fa-arrows-rotate me-2" aria-hidden="true" />
                                             Change photo
                                         </span>
                                     </>
@@ -669,7 +656,6 @@ export default function Property() {
                             />
                             {selectedFile && (
                                 <p className="cp-file-name">
-                                    <i className="fa-regular fa-file-image me-2" aria-hidden="true" />
                                     {selectedFile.name}
                                 </p>
                             )}
@@ -725,7 +711,6 @@ export default function Property() {
                     <div className="cp-footer">
                         {step > 0 ? (
                             <button type="button" className="btn btn-outline-primary" onClick={() => setStep(step - 1)} disabled={submitting}>
-                                <i className="fa-solid fa-arrow-left me-2" aria-hidden="true" />
                                 Back
                             </button>
                         ) : (
@@ -734,7 +719,6 @@ export default function Property() {
                         {step < STEPS.length - 1 ? (
                             <button type="button" className="btn btn-primary" onClick={next}>
                                 Next
-                                <i className="fa-solid fa-arrow-right ms-2" aria-hidden="true" />
                             </button>
                         ) : (
                             <button type="submit" className="btn btn-primary" disabled={submitting}>

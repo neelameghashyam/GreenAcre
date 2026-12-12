@@ -90,7 +90,6 @@ export default function AuctionResCalculation() {
                     { label: 'Results to calculate', to: '/results-calculation-auctions' },
                     { label: auction.title },
                 ]}
-                eyebrow="Auction result"
                 title={auction.title}
             />
 
@@ -121,9 +120,6 @@ export default function AuctionResCalculation() {
                 <section className="ga-card calc-panel" aria-live="polite">
                     {finalized ? (
                         <div className="calc-result">
-                            <span className="calc-result__icon" aria-hidden="true">
-                                <i className="fa-solid fa-trophy" />
-                            </span>
                             <h2 className="calc-result__title">Highest Bid</h2>
                             <p className="ga-price calc-result__amount">{formatINR(finalBid.bid)}</p>
                             <p className="calc-result__winner">
@@ -142,7 +138,6 @@ export default function AuctionResCalculation() {
                             </p>
                             {!ended && (
                                 <p className="calc-action__warn">
-                                    <i className="fa-solid fa-triangle-exclamation me-2" aria-hidden="true" />
                                     This auction hasn't ended yet.
                                 </p>
                             )}
@@ -154,7 +149,6 @@ export default function AuctionResCalculation() {
                     )}
                     {error && (
                         <p className="calc-error" role="alert">
-                            <i className="fa-solid fa-circle-exclamation me-2" aria-hidden="true" />
                             {error}
                         </p>
                     )}

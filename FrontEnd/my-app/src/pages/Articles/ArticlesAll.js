@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { fetchArticles, editArticle, deleteArticle } from '../../redux-slices/articlesSlice';
 import AuthContext from '../../context/AuthContext';
-import { Badge, CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader } from '../../components/ui';
+import { CardGridSkeleton, ConfirmModal, EmptyState, ErrorState, Modal, PageHeader } from '../../components/ui';
 import fileUrl from '../../utils/fileUrl';
 import { formatDate, readingTime } from '../../utils/format';
 import { ARTICLE_CATEGORIES } from '../../utils/labels';
@@ -116,13 +116,11 @@ export default function ArticlesAll() {
     return (
         <div className="page-articles ga-container ga-page">
             <PageHeader
-                eyebrow="Articles"
                 title="Insights"
                 subtitle="News, guides and research on farming, land and agri-business in India."
                 actions={
                     isStaff && (
                         <Link to="/article" className="btn btn-primary">
-                            <i className="fa-solid fa-pen-to-square me-2" aria-hidden="true" />
                             New article
                         </Link>
                     )
@@ -150,13 +148,13 @@ export default function ArticlesAll() {
                 </EmptyState>
             ) : (
                 <>
-                    <article className="art-featured ga-card">
+                    <article className="art-featured">
                         <Link to={`/article/${featured._id}`} className="art-featured__media" tabIndex={-1} aria-hidden="true">
                             <ArticleImage article={featured} className="art-img" />
                         </Link>
                         <div className="art-featured__body">
                             <div className="art-meta">
-                                <Badge tone="gold">{ARTICLE_CATEGORIES[featured.category] || featured.category || 'Article'}</Badge>
+                                <span className="art-cat">{ARTICLE_CATEGORIES[featured.category] || featured.category || 'Article'}</span>
                                 <span>Latest</span>
                             </div>
                             <h2 className="art-featured__title">
@@ -179,13 +177,13 @@ export default function ArticlesAll() {
                         <ul className="art-grid">
                             {rest.map((article) => (
                                 <li key={article._id}>
-                                    <article className="art-card ga-card ga-card--hover">
+                                    <article className="art-card">
                                         <Link to={`/article/${article._id}`} className="art-card__media" tabIndex={-1} aria-hidden="true">
                                             <ArticleImage article={article} className="art-img" />
                                         </Link>
                                         <div className="art-card__body">
                                             <div className="art-meta">
-                                                <Badge tone="neutral">{ARTICLE_CATEGORIES[article.category] || article.category || 'Article'}</Badge>
+                                                <span className="art-cat">{ARTICLE_CATEGORIES[article.category] || article.category || 'Article'}</span>
                                                 <span>{formatDate(article.createdAt)}</span>
                                             </div>
                                             <h3 className="art-card__title">
@@ -194,7 +192,7 @@ export default function ArticlesAll() {
                                             <p className="art-card__excerpt ga-truncate-2">{excerpt(article.body, 160)}</p>
                                             <div className="art-actions">
                                                 <Link to={`/article/${article._id}`} className="art-read">
-                                                    Read article <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                                                    Read article
                                                 </Link>
                                                 {staffControls(article)}
                                             </div>

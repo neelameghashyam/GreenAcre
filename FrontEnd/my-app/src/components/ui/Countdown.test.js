@@ -9,14 +9,18 @@ afterEach(() => {
     jest.useRealTimers();
 });
 
-test('shows days, hours, minutes and seconds and ticks every second', () => {
-    const to = new Date('2026-01-03T04:05:06Z');
-    render(<Countdown to={to} />);
-    expect(screen.getByText('2d 04h 05m 06s')).toBeInTheDocument();
+test('shows days and hours while more than a day is left', () => {
+    render(<Countdown to={new Date('2026-01-03T04:05:06Z')} />);
+    expect(screen.getByText('2 days 4 hrs')).toBeInTheDocument();
+});
+
+test('counts every second on the last day', () => {
+    render(<Countdown to={new Date('2026-01-01T04:05:06Z')} />);
+    expect(screen.getByText('04h 05m 06s')).toBeInTheDocument();
     act(() => {
         jest.advanceTimersByTime(1000);
     });
-    expect(screen.getByText('2d 04h 05m 05s')).toBeInTheDocument();
+    expect(screen.getByText('04h 05m 05s')).toBeInTheDocument();
 });
 
 test('shows the done label once the time has passed', () => {
@@ -24,8 +28,8 @@ test('shows the done label once the time has passed', () => {
     expect(screen.getByText('Auction ended')).toBeInTheDocument();
 });
 
-test('large variant shows unit names', () => {
-    render(<Countdown to={new Date('2026-01-01T01:00:00Z')} size="lg" prefix="Ends in" />);
+test('shows the prefix next to the time left', () => {
+    render(<Countdown to={new Date('2026-01-02T01:00:00Z')} size="lg" prefix="Ends in" />);
     expect(screen.getByText('Ends in')).toBeInTheDocument();
-    expect(screen.getByText('hrs')).toBeInTheDocument();
+    expect(screen.getByText('1 day 1 hr')).toBeInTheDocument();
 });

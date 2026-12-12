@@ -228,9 +228,7 @@ export default function AuctionDetails() {
             <header className="ad-header">
                 <div className="ad-header__badges">
                     <StatusBadge status={status} />
-                    <span className="ad-chip">
-                        <i className="fa-solid fa-tag" aria-hidden="true" /> {auctionCategoryLabel(auction.category)}
-                    </span>
+                    <span className="ad-header__category">{auctionCategoryLabel(auction.category)}</span>
                 </div>
                 <h1 className="ad-header__title">{auction.title}</h1>
             </header>
@@ -248,13 +246,10 @@ export default function AuctionDetails() {
                 </div>
 
                 <aside className="ad-aside" aria-label="Bidding">
-                    <div className="ad-aside__inner">
-                        <section className="ga-card ad-panel">
+                    <div className="ad-aside__inner ga-card">
+                        <section className="ad-panel">
                             {status === 'finalized' ? (
                                 <div className="ad-result">
-                                    <span className="ad-result__icon" aria-hidden="true">
-                                        <i className="fa-solid fa-trophy" />
-                                    </span>
                                     <span className="ad-panel__label">Auction result</span>
                                     <span className="ga-price ad-panel__price">{formatINR(auction.finalBid)}</span>
                                     <span className="ad-result__winner">
@@ -269,7 +264,6 @@ export default function AuctionDetails() {
                                     )}
                                     {(status === 'ended' || status === 'pending') && (
                                         <p className="ad-panel__closed">
-                                            <i className="fa-regular fa-calendar me-2" aria-hidden="true" />
                                             {status === 'ended' ? `Ended ${formatDateTime(auction.endDate)}` : 'Awaiting approval'}
                                         </p>
                                     )}
@@ -304,11 +298,11 @@ export default function AuctionDetails() {
                                 <div className="ad-panel__bid">
                                     {subscribed ? (
                                         <p className="ad-sub-chip">
-                                            <i className="fa-solid fa-circle-check" aria-hidden="true" /> Subscribed: you can bid
+                                            You are subscribed and can bid.
                                         </p>
                                     ) : (
                                         <p className="ad-panel__hint">
-                                            <i className="fa-solid fa-lock me-1" aria-hidden="true" /> A one-time subscription is needed to bid.{' '}
+                                            A one-time subscription is needed to bid.{' '}
                                             <button type="button" className="btn btn-link p-0 align-baseline" onClick={() => setShowModal(true)}>
                                                 Subscribe
                                             </button>
@@ -320,8 +314,7 @@ export default function AuctionDetails() {
                                     ) : status !== 'live' ? (
                                         <p className="ad-panel__hint">{notLiveReason}</p>
                                     ) : !bidForm ? (
-                                        <button type="button" className="btn btn-success btn-lg w-100" onClick={handleBid}>
-                                            <i className="fa-solid fa-gavel me-2" aria-hidden="true" />
+                                        <button type="button" className="btn btn-primary btn-lg w-100" onClick={handleBid}>
                                             Place a Bid
                                         </button>
                                     ) : (
@@ -369,7 +362,7 @@ export default function AuctionDetails() {
                         </section>
 
                         {state.isLoggedIn && state.user?.role === 'user' && (
-                            <section className="ga-card ad-mybids" aria-labelledby="ad-mybids-title">
+                            <section className="ad-mybids" aria-labelledby="ad-mybids-title">
                                 <h2 id="ad-mybids-title" className="ad-card-title">
                                     Your Previous Bids
                                 </h2>
@@ -429,10 +422,6 @@ export default function AuctionDetails() {
                                 <dd>{formatINR(auction.startBid)}</dd>
                             </div>
                             <div className="ad-fact">
-                                <dt>Category</dt>
-                                <dd>{auctionCategoryLabel(auction.category)}</dd>
-                            </div>
-                            <div className="ad-fact">
                                 <dt>Listed on</dt>
                                 <dd>{formatDate(auction.createdAt)}</dd>
                             </div>
@@ -443,7 +432,7 @@ export default function AuctionDetails() {
                         <h2 id="ad-owner-title" className="ad-section__title">
                             Seller
                         </h2>
-                        <div className="ga-card ad-owner">
+                        <div className="ad-owner">
                             {ownerDetails ? (
                                 <div className="ad-owner__info">
                                     <Avatar name={ownerDetails.name} size={48} />
@@ -456,7 +445,6 @@ export default function AuctionDetails() {
                             ) : (
                                 <div className="ad-owner__locked">
                                     <p className="mb-0">
-                                        <i className="fa-solid fa-user-lock me-2" aria-hidden="true" />
                                         Subscribers can see the seller's name, email and phone number.
                                     </p>
                                     <button type="button" className="btn btn-outline-primary" onClick={handleView}>

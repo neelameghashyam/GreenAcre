@@ -2,8 +2,8 @@ import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import axios from '../config/axios';
 import AuthContext from '../context/AuthContext';
-import { Avatar, Badge, ConfirmModal, DataTable, EmptyState, ErrorState, Loader, PageHeader, Pagination, SearchBar, StatCard, paginate } from '../components/ui';
-import { formatDate, formatNumber } from '../utils/format';
+import { Avatar, Badge, ConfirmModal, DataTable, EmptyState, ErrorState, Loader, PageHeader, Pagination, SearchBar, paginate } from '../components/ui';
+import { formatDate } from '../utils/format';
 import { ROLE_LABELS } from '../utils/labels';
 import '../styles/pages/properties.css';
 import '../styles/pages/users.css';
@@ -167,7 +167,6 @@ export default function ListUsers() {
         <div className="page-moderation page-users ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Users' }]}
-                eyebrow="Staff"
                 title="Users"
                 subtitle={isAdmin ? 'Everyone with a GreenAcre account. Change roles or remove accounts.' : 'Everyone with a GreenAcre account. Only admins can change roles or remove accounts.'}
             />
@@ -178,13 +177,6 @@ export default function ListUsers() {
                 <Loader label="Loading users" />
             ) : (
                 <>
-                    <div className="ga-stats mod-stats users-stats">
-                        <StatCard label="Total accounts" value={formatNumber(counts.all)} icon="fa-solid fa-users" tone="info" />
-                        <StatCard label="Admins" value={formatNumber(counts.admin)} icon="fa-solid fa-user-shield" tone="gold" />
-                        <StatCard label="Moderators" value={formatNumber(counts.moderator)} icon="fa-solid fa-user-check" tone="forest" />
-                        <StatCard label="Users" value={formatNumber(counts.user)} icon="fa-solid fa-user" tone="neutral" />
-                    </div>
-
                     <div className="mod-controls">
                         <div className="ga-tabs" role="tablist" aria-label="Filter by role">
                             {tabs.map((t) => (

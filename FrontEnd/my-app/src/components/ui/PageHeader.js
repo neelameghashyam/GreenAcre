@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
-// Page title block: optional breadcrumb, eyebrow, subtitle and right-hand actions.
-export default function PageHeader({ eyebrow, title, subtitle, actions, breadcrumb, className = '', children }) {
+// Page title block: optional breadcrumb, subtitle and right-hand actions.
+export default function PageHeader({ title, subtitle, actions, breadcrumb, className = '', children }) {
     return (
         <header className={`ga-page-header ${className}`}>
             {breadcrumb && breadcrumb.length > 0 && (
@@ -17,7 +17,6 @@ export default function PageHeader({ eyebrow, title, subtitle, actions, breadcru
             )}
             <div className="ga-page-header__row">
                 <div className="ga-page-header__text">
-                    {eyebrow && <span className="eyebrow">{eyebrow}</span>}
                     <h1 className="ga-page-header__title">{title}</h1>
                     {subtitle && <p className="ga-page-header__subtitle">{subtitle}</p>}
                 </div>

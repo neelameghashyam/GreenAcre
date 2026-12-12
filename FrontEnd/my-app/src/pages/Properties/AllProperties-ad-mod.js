@@ -14,7 +14,6 @@ import {
     PageHeader,
     Pagination,
     SearchBar,
-    StatCard,
     StatusBadge,
     paginate,
 } from '../../components/ui';
@@ -173,7 +172,6 @@ export default function AllProperties() {
         <div className="page-moderation ga-container ga-page">
             <PageHeader
                 breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Property moderation' }]}
-                eyebrow="Staff"
                 title="Property moderation"
                 subtitle="Review new listings before they appear in the public marketplace."
             />
@@ -184,12 +182,6 @@ export default function AllProperties() {
                 <Loader label="Loading properties" />
             ) : (
                 <>
-                    <div className="ga-stats mod-stats">
-                        <StatCard label="Total listings" value={formatNumber(list.length)} icon="fa-solid fa-layer-group" tone="info" />
-                        <StatCard label="Approved" value={formatNumber(approvedCount)} icon="fa-solid fa-circle-check" tone="forest" />
-                        <StatCard label="Awaiting review" value={formatNumber(pendingCount)} icon="fa-solid fa-hourglass-half" tone="gold" />
-                    </div>
-
                     <div className="mod-controls">
                         <div className="ga-tabs" role="tablist" aria-label="Approval status">
                             {tabs.map((t) => (

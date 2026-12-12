@@ -442,7 +442,7 @@ try {
     const color = await anon.locator('.form-label').first().evaluate(e => getComputedStyle(e).color);
     expect(color !== 'rgb(255, 255, 255)', 'label is white: ' + color);
     await go(anon, '/forbidden');
-    const h = await anon.locator('h2').first().evaluate(e => getComputedStyle(e).color);
+    const h = await anon.locator('.page-status h1').first().evaluate(e => getComputedStyle(e).color);
     expect(h !== 'rgb(255, 255, 255)', 'heading is white');
   });
   await step(anon, 'area converter converts acres to hectares', async () => {

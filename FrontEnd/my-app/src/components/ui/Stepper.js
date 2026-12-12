@@ -20,9 +20,7 @@ export default function Stepper({ steps, current, reached = current, onStepClick
                     const clickable = onStepClick && i !== current && i <= reached;
                     const content = (
                         <>
-                            <span className="ga-stepper__num" aria-hidden="true">
-                                {i < current ? <i className="fa-solid fa-check" /> : i + 1}
-                            </span>
+                            <span className="ga-stepper__num" aria-hidden="true">{i + 1}</span>
                             <span className="ga-stepper__label">{s.label}</span>
                         </>
                     );
