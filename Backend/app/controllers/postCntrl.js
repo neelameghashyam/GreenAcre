@@ -1,6 +1,6 @@
 import Post from '../models/postModel.js';
 import { rejectIfInvalid, pick, assignDefined, ownedFilter, isStaff, canView } from '../utils/helpers.js';
-import { removeUpload } from '../utils/files.js';
+import { MAX_LISTING_IMAGES, saveWithImages, removeImages, currentImages } from '../utils/images.js';
 
 const postCntrl = {};
 
@@ -14,8 +14,7 @@ postCntrl.create = async (req, res) => {
     if (rejectIfInvalid(req, res)) return;
 
     const post = new Post({ ...pick(req.body, EDITABLE_FIELDS), user: req.userId });
-    if (req.file) post.file = `/uploads/${req.file.filename}`;
-    await post.save();
+    await saveWithImages(post, req, MAX_LISTING_IMAGES);
     res.status(201).json(post);
 };
 
@@ -25,17 +24,11 @@ postCntrl.edit = async (req, res) => {
 
     const post = await Post.findOne(ownedFilter(req, req.params.id));
     if (!post) {
-        if (req.file) removeUpload(`/uploads/${req.file.filename}`);
         return res.status(404).json({ error: "Post not found or you are not authorized to edit it" });
     }
 
     assignDefined(post, req.body, EDITABLE_FIELDS);
-    if (req.file) {
-        removeUpload(post.file);
-        post.file = `/uploads/${req.file.filename}`;
-    }
-
-    await post.save();
+    await saveWithImages(post, req, MAX_LISTING_IMAGES);
     res.status(200).json(post);
 };
 
@@ -45,7 +38,7 @@ postCntrl.deletePost = async (req, res) => {
     if (!post) {
         return res.status(404).json({ error: "Post not found" });
     }
-    removeUpload(post.file);
+    await removeImages(currentImages(post));
     res.status(200).json(post);
 };
 

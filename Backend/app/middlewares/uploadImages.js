@@ -1,11 +1,9 @@
 import multer from 'multer';
 import { IMAGE_TYPES } from '../models/imageModel.js';
-import { detectImageType } from '../utils/images.js';
+import { badRequest, detectImageType } from '../utils/images.js';
 
 const MAX_MB = 2;
 const TYPE_ERROR = 'Only JPEG, PNG, WebP or GIF images are allowed';
-
-const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
 
 const fileFilter = (req, file, cb) =>
     (IMAGE_TYPES.includes(file.mimetype) ? cb(null, true) : cb(badRequest(TYPE_ERROR)));

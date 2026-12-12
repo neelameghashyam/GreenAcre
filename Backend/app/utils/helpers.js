@@ -1,5 +1,4 @@
 import { validationResult } from 'express-validator';
-import { removeUpload } from './files.js';
 
 // Wraps an async route handler so rejected promises reach the error handler
 // instead of becoming unhandled rejections (which crash Node).
@@ -25,12 +24,11 @@ export const assignDefined = (target, source, fields) => {
 
 export const pick = (source, fields) => assignDefined({}, source, fields);
 
-// Sends a 400 with the validation errors (and discards any uploaded file).
+// Sends a 400 with the validation errors.
 // Returns true when the request was rejected.
 export const rejectIfInvalid = (req, res) => {
     const errors = validationResult(req);
     if (errors.isEmpty()) return false;
-    if (req.file) removeUpload(`/uploads/${req.file.filename}`);
     res.status(400).json({ errors: errors.array() });
     return true;
 };

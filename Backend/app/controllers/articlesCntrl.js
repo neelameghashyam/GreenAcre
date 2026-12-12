@@ -1,6 +1,6 @@
 import Article from "../models/articlesModel.js";
 import { rejectIfInvalid, pick, assignDefined } from "../utils/helpers.js";
-import { removeUpload } from "../utils/files.js";
+import { MAX_ARTICLE_IMAGES, saveWithImages, removeImages, currentImages } from "../utils/images.js";
 
 const articleCntrl = {};
 
@@ -11,8 +11,7 @@ articleCntrl.create = async (req, res) => {
     if (rejectIfInvalid(req, res)) return;
 
     const article = new Article({ ...pick(req.body, EDITABLE_FIELDS), user: req.userId });
-    if (req.file) article.file = `/uploads/${req.file.filename}`;
-    await article.save();
+    await saveWithImages(article, req, MAX_ARTICLE_IMAGES);
     res.status(201).json(article);
 };
 
@@ -22,17 +21,11 @@ articleCntrl.edit = async (req, res) => {
 
     const article = await Article.findById(req.params.id);
     if (!article) {
-        if (req.file) removeUpload(`/uploads/${req.file.filename}`);
         return res.status(404).json({ error: "Article not found" });
     }
 
     assignDefined(article, req.body, EDITABLE_FIELDS);
-    if (req.file) {
-        removeUpload(article.file);
-        article.file = `/uploads/${req.file.filename}`;
-    }
-
-    await article.save();
+    await saveWithImages(article, req, MAX_ARTICLE_IMAGES);
     res.status(200).json("Article edited successfully");
 };
 
@@ -42,7 +35,7 @@ articleCntrl.delete = async (req, res) => {
     if (!article) {
         return res.status(404).json({ error: "Article not found" });
     }
-    removeUpload(article.file);
+    await removeImages(currentImages(article));
     res.status(200).json("Article deleted successfully");
 };
 
