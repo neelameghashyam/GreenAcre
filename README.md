@@ -28,8 +28,8 @@ Welcome to **Green Acre** – a comprehensive platform for buying, selling, and 
 - 📊 **State Management with Redux Tool Kit**: 
   - Smooth and interactive user experience with efficient state management for property listings, filters, and auctions.
 
-- 📸 **File Uploads**: 
-  - Users can upload images and documents related to properties or auctions via **Multer**.
+- 📸 **Photos**: 
+  - Up to 5 photos per property or auction and a cover image per article, with a gallery on the details pages.
 
 - 💼 **Admin & Moderator Dashboards**: 
   - Comprehensive dashboards with moderation tools for managing users, properties, and auctions.
@@ -57,7 +57,7 @@ Welcome to **Green Acre** – a comprehensive platform for buying, selling, and 
 - 🔐 **Bcrypt.js**: Secure password hashing to protect user credentials.
 - 🌐 **CORS**: Secure cross-origin request management.
 - 🔑 **JWT (JSON Web Tokens)**: Secure authentication and session management.
-- 📤 **Multer**: Efficient file handling for image and document uploads.
+- 📤 **Multer**: Reads uploaded images, which are stored in MongoDB.
 - 📧 **Nodemailer**: Reliable email notifications and alerts.
 - 🔒 **Dotenv**: Environment variable management for sensitive configurations.
 
@@ -67,7 +67,7 @@ Welcome to **Green Acre** – a comprehensive platform for buying, selling, and 
 
 ### 🛡️ Middleware:
 - 🔑 **JWT (JSON Web Tokens)**: Used for secure authentication and role-based access control, protecting sensitive user data.
-- 📂 **Multer**: Handles file uploads, allowing users to upload images and documents related to properties and auctions with ease.
+- 📂 **Multer**: Handles image uploads for properties, auctions and articles.
 
 ### 🖥️ Additional Tools & Features:
 - 📐 **Area Converter Tool**: Easily calculate and convert area measurements for properties, helping users quickly understand property sizes.
@@ -111,7 +111,22 @@ npm run dev             # or: npm start
 | `STRIPE_KEY` | for payments | Stripe secret key |
 | `SUBSCRIPTION_AMOUNT` | no | Subscription price in INR (default `299`) |
 
-The first account to register becomes the **admin**. Uploaded images are stored in `Backend/uploads/` and are not committed to git.
+The first account to register becomes the **admin**.
+
+### Images
+
+Images are stored in MongoDB, in the `images` collection, so they survive server restarts and deploys. Each property, auction and article keeps an ordered list of paths (`/api/image/<id>`); the first one is the cover.
+
+- **Limits:** up to 5 photos per property or auction, 1 per article. JPEG, PNG, WebP or GIF. The browser shrinks photos to about 200 KB before upload; the API rejects images over 2 MB.
+- **Older data:** records made before this change hold a single `file` value that points at `Backend/uploads/`. Back up the database, then move them with:
+
+```bash
+cd Backend
+npm run migrate-images              # report only, changes nothing
+npm run migrate-images -- --apply   # make the changes
+```
+
+Add `--fill-samples` to give sample records whose image file is missing (`seed-*.jpeg`) a photo from the app. `--clean-orphans` lists stored images that no record uses; add `--apply` to delete them.
 
 ### Frontend
 
@@ -154,7 +169,7 @@ If `DB_URL` points at the live database, you'll be switching into real accounts,
 
 Both suites use an in-memory MongoDB, so they never touch your real database.
 
-**API tests** (`Backend/test/`): about 70 checks covering auth, the password-reset flow, uploads, listings, bidding, auction results and payments.
+**API tests** (`Backend/test/`): about 115 checks covering auth, the password-reset flow, images, listings, bidding, auction results, payments and the image migration script.
 
 ```bash
 cd Backend
