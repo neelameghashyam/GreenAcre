@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
-import heroImg from '../bgImgs/growthAg.jpeg';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import heroImg from '../bgImgs/rice-transplanting.jpg';
 import '../styles/pages/static.css';
 
 const OFFERS = [
@@ -29,7 +30,23 @@ const WHY = [
     },
 ];
 
+// Required by the CC BY and CC BY-SA licences. Same list as bgImgs/CREDITS.md.
+const PHOTO_CREDITS = [
+    { subject: 'Sunrise over paddy fields, Telangana', by: 'Mohammad Anees Qamar', licence: 'CC0', href: 'https://commons.wikimedia.org/wiki/File:Sunrise_over_paddy_fields_with_palm_trees_in_rural_Telangana,_India.jpg' },
+    { subject: 'Paddy and banana, Tiruchirappalli', by: 'rajaraman sundaram', licence: 'CC BY 3.0', href: 'https://commons.wikimedia.org/wiki/File:Banana_and_rice_greens,tiruchi,tamilnadu_-_panoramio.jpg' },
+    { subject: 'Rice transplanting, Kuttanad', by: 'Achuthan K V', licence: 'CC BY-SA 4.0', href: 'https://commons.wikimedia.org/wiki/File:FARMERS_ENGAGED_IN_RICE_CULTIVATION,_KUTTANAD.jpg' },
+    { subject: 'Ploughing red soil', by: 'Phil Bus', licence: 'CC BY-SA 2.0', href: 'https://commons.wikimedia.org/wiki/File:Plowing_the_land_in_India_-_modern_and_traditional.jpg' },
+    { subject: 'Coconut grove', by: 'Amol.Gaitonde', licence: 'CC BY-SA 3.0', href: 'https://commons.wikimedia.org/wiki/File:Area_Behind_Hindustan_Lever_BrookFields_Office_4-22-2012_6-52-46_AM.JPG' },
+    { subject: 'Dairy cows', by: 'USDA', licence: 'Public domain', href: 'https://commons.wikimedia.org/wiki/File:Animals_(20110419-RD-LSC-0621).jpg' },
+];
+
 export default function AboutUs() {
+    // The router doesn't scroll to #photo-credits (footer link) by itself.
+    const { hash } = useLocation();
+    useEffect(() => {
+        if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    }, [hash]);
+
     return (
         <div className="page-static page-about">
             <section className="st-hero">
@@ -86,6 +103,18 @@ export default function AboutUs() {
                             </div>
                         ))}
                     </dl>
+                </section>
+
+                <section className="st-section st-credits" aria-labelledby="photo-credits">
+                    <h2 id="photo-credits" className="st-h2">Photo credits</h2>
+                    <p>These photos come from Wikimedia Commons and were cropped and resized for this site.</p>
+                    <ul>
+                        {PHOTO_CREDITS.map((c) => (
+                            <li key={c.href}>
+                                <a href={c.href} target="_blank" rel="noopener noreferrer">{c.subject}</a> by {c.by} ({c.licence})
+                            </li>
+                        ))}
+                    </ul>
                 </section>
 
                 <section className="st-cta">

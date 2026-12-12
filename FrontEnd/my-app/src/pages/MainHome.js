@@ -6,13 +6,14 @@ import { PROPERTY_TYPES } from '../utils/labels';
 import { auctionStatus, formatDate, readingTime } from '../utils/format';
 import fileUrl from '../utils/fileUrl';
 import { AuctionCard, CardGridSkeleton, PropertyCard } from '../components/ui';
-import heroImg from '../bgImgs/homebg.jpg';
-import farmLandImg from '../bgImgs/circleLand.jpeg';
-import dairyImg from '../bgImgs/Isolatedfarm.jpeg';
+import heroImg from '../bgImgs/paddy-sunrise.jpg';
+import farmLandImg from '../bgImgs/paddy-banana.jpg';
+import dairyImg from '../bgImgs/dairy-cows.jpg';
 import poultryImg from '../bgImgs/poultry farm.jpeg';
 import agriIndustrialImg from '../bgImgs/Adv Agri.jpeg';
-import otherImg from '../bgImgs/Cheap Land.jpeg';
-import ctaImg from '../bgImgs/growthAg.jpeg';
+import otherImg from '../bgImgs/coconut-grove.jpg';
+import whyImg from '../bgImgs/Cheap Land.jpeg';
+import ctaImg from '../bgImgs/tractor-red-soil.jpg';
 import '../styles/pages/landing.css';
 
 const CATEGORY_IMAGES = {
@@ -24,26 +25,10 @@ const CATEGORY_IMAGES = {
 };
 
 const WHY = [
-    {
-        icon: 'fa-solid fa-shield-halved',
-        title: 'Reviewed listings',
-        text: 'Every property and auction is checked by a moderator before it goes live.',
-    },
-    {
-        icon: 'fa-solid fa-gavel',
-        title: 'Transparent auctions',
-        text: 'Bids are recorded as they happen and the winner is decided by the highest valid bid.',
-    },
-    {
-        icon: 'fa-solid fa-map-location-dot',
-        title: 'Exact locations',
-        text: 'Each listing is pinned on a map with its full address, state and district.',
-    },
-    {
-        icon: 'fa-solid fa-calculator',
-        title: 'Free tools',
-        text: 'Convert land units and generate rent receipts in seconds, no account needed.',
-    },
+    { title: 'Reviewed listings', text: 'Every property and auction is checked by a moderator before it goes live.' },
+    { title: 'Transparent auctions', text: 'Bids are recorded as they happen and the winner is decided by the highest valid bid.' },
+    { title: 'Exact locations', text: 'Each listing is pinned on a map with its full address, state and district.' },
+    { title: 'Free tools', text: 'Convert land units and generate rent receipts in seconds, no account needed.' },
 ];
 
 const STEPS = [
@@ -112,7 +97,7 @@ function HeroSearch() {
                     ))}
                 </select>
             </div>
-            <button type="submit" className="btn btn-primary btn-lg landing-search__submit">
+            <button type="submit" className="btn btn-primary landing-search__submit">
                 <i className="fa-solid fa-magnifying-glass me-2" aria-hidden="true" />
                 Search land
             </button>
@@ -120,16 +105,18 @@ function HeroSearch() {
     );
 }
 
-function SectionHead({ title, text, link }) {
+function SectionHead({ id, title, text, link }) {
     return (
         <div className="landing-head">
             <div>
-                <h2 className="landing-head__title">{title}</h2>
+                <h2 id={id} className="landing-head__title">
+                    {title}
+                </h2>
                 {text && <p className="landing-head__text">{text}</p>}
             </div>
             {link && (
                 <Link to={link.to} className="landing-head__link">
-                    {link.label} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                    {link.label}
                 </Link>
             )}
         </div>
@@ -220,12 +207,13 @@ const MainHome = () => {
             {/* Categories */}
             <section className="ga-section landing-categories" aria-labelledby="cat-title">
                 <div className="ga-container">
-                    <SectionHead title={<span id="cat-title">What are you looking for?</span>} />
+                    <SectionHead id="cat-title" title="What are you looking for?" />
                     <div className="landing-cats">
                         {PROPERTY_TYPES.map((t) => (
                             <Link key={t} to={`/home?type=${encodeURIComponent(t)}`} className="landing-cat">
-                                <img src={CATEGORY_IMAGES[t]} alt="" loading="lazy" />
-                                <span className="landing-cat__shade" aria-hidden="true" />
+                                <span className="landing-cat__photo">
+                                    <img src={CATEGORY_IMAGES[t]} alt="" loading="lazy" />
+                                </span>
                                 <span className="landing-cat__text">
                                     <span className="landing-cat__name">{t}</span>
                                     {properties && (
@@ -246,7 +234,7 @@ const MainHome = () => {
                     <div className="ga-container">
                         <SectionHead
                            
-                            title={<span id="featured-title">Most viewed listings</span>}
+                            id="featured-title" title="Most viewed listings"
                             link={{ to: '/home', label: 'View all properties' }}
                         />
                         {properties === null ? (
@@ -265,19 +253,19 @@ const MainHome = () => {
             {/* Featured auctions */}
             {(auctions === null || featuredAuctions.length > 0) && (
                 <section className="ga-section landing-auctions" aria-labelledby="auctions-title">
-                    <div className="ga-container">
+                    <div className="ga-container landing-auctions__inner">
                         <SectionHead
-                           
-                            title={<span id="auctions-title">Live and upcoming auctions</span>}
+                            id="auctions-title"
+                            title="Live and upcoming auctions"
                             text="Land, machinery and livestock sold to the highest bidder."
                             link={{ to: '/auctions', label: 'See all auctions' }}
                         />
                         {auctions === null ? (
-                            <CardGridSkeleton count={3} className="ga-grid ga-grid--3" />
+                            <CardGridSkeleton count={2} className="landing-auctions__list" />
                         ) : (
-                            <div className="ga-grid ga-grid--3">
+                            <div className="landing-auctions__list">
                                 {featuredAuctions.map((a) => (
-                                    <AuctionCard key={a._id} auction={a} />
+                                    <AuctionCard key={a._id} auction={a} layout="list" />
                                 ))}
                             </div>
                         )}
@@ -287,18 +275,20 @@ const MainHome = () => {
 
             {/* Why GreenAcre */}
             <section className="ga-section landing-why" aria-labelledby="why-title">
-                <div className="ga-container">
-                    <SectionHead title={<span id="why-title">A safer way to trade agricultural land</span>} />
-                    <div className="landing-why__grid">
-                        {WHY.map((w) => (
-                            <div key={w.title} className="landing-why__item">
-                                <span className="landing-why__icon" aria-hidden="true">
-                                    <i className={w.icon} />
-                                </span>
-                                <h3 className="landing-why__title">{w.title}</h3>
-                                <p className="landing-why__text">{w.text}</p>
-                            </div>
-                        ))}
+                <div className="ga-container landing-why__inner">
+                    <img src={whyImg} alt="A plot marked out in green paddy fields at the edge of a village" loading="lazy" className="landing-why__photo" />
+                    <div>
+                        <h2 id="why-title" className="landing-head__title">
+                            A safer way to trade agricultural land
+                        </h2>
+                        <dl className="landing-why__list">
+                            {WHY.map((w) => (
+                                <div key={w.title}>
+                                    <dt>{w.title}</dt>
+                                    <dd>{w.text}</dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
                 </div>
             </section>
@@ -306,7 +296,7 @@ const MainHome = () => {
             {/* How it works */}
             <section className="ga-section landing-how" aria-labelledby="how-title">
                 <div className="ga-container">
-                    <SectionHead title={<span id="how-title">From listing to deal in three steps</span>} />
+                    <SectionHead id="how-title" title="From listing to deal in three steps" />
                     <ol className="landing-steps">
                         {STEPS.map((s, i) => (
                             <li key={s.title} className="landing-step">
@@ -327,12 +317,12 @@ const MainHome = () => {
                     <div className="ga-container">
                         <SectionHead
                            
-                            title={<span id="insights-title">News and guides for land owners</span>}
+                            id="insights-title" title="News and guides for land owners"
                             link={{ to: '/articles', label: 'All articles' }}
                         />
-                        <div className="ga-grid ga-grid--3">
-                            {latestArticles.map((a) => (
-                                <article key={a._id} className="ga-card landing-article">
+                        <div className={`landing-articles${latestArticles.length === 1 ? ' is-single' : ''}`}>
+                            {latestArticles.map((a, i) => (
+                                <article key={a._id} className={`landing-article${i === 0 ? ' landing-article--lead' : ''}`}>
                                     <Link to={`/article/${a._id}`} className="landing-article__media" tabIndex={-1} aria-hidden="true">
                                         {a.file ? (
                                             <img src={fileUrl(a.file)} alt="" loading="lazy" />
@@ -343,13 +333,13 @@ const MainHome = () => {
                                         )}
                                     </Link>
                                     <div className="landing-article__body">
-                                        <span className="landing-article__meta">
-                                            <span className="text-capitalize">{a.category}</span> · {formatDate(a.createdAt)} · {readingTime(a.body)} min read
-                                        </span>
                                         <h3 className="landing-article__title">
                                             <Link to={`/article/${a._id}`}>{a.title}</Link>
                                         </h3>
-                                        <p className="landing-article__excerpt ga-truncate-3">{a.body}</p>
+                                        {i === 0 && <p className="landing-article__excerpt ga-truncate-3">{a.body}</p>}
+                                        <p className="landing-article__meta">
+                                            <span className="text-capitalize">{a.category}</span>, {formatDate(a.createdAt)}. {readingTime(a.body)} min read
+                                        </p>
                                     </div>
                                 </article>
                             ))}
@@ -359,26 +349,22 @@ const MainHome = () => {
             )}
 
             {/* Call to action */}
-            <section className="landing-cta-wrap" aria-labelledby="cta-title">
-                <div className="ga-container">
-                    <div className="landing-cta">
-                        <img src={ctaImg} alt="" loading="lazy" className="landing-cta__img" />
-                        <div className="landing-cta__content">
-                            <h2 id="cta-title" className="landing-cta__title">
-                                Have agricultural land to sell or lease?
-                            </h2>
-                            <p className="landing-cta__text">List it on GreenAcre and reach buyers and tenants across India. It takes a few minutes.</p>
-                            <div className="landing-cta__actions">
-                                <Link to="/property" className="btn btn-gold btn-lg">
-                                    Post Property
-                                </Link>
-                                <Link to="/auctions" className="btn btn-lg landing-hero__ghost">
-                                    Browse Auctions
-                                </Link>
-                            </div>
-                        </div>
+            <section className="landing-cta" aria-labelledby="cta-title">
+                <div className="landing-cta__content">
+                    <h2 id="cta-title" className="landing-cta__title">
+                        Have agricultural land to sell or lease?
+                    </h2>
+                    <p className="landing-cta__text">List it on GreenAcre and reach buyers and tenants across India. It takes a few minutes.</p>
+                    <div className="landing-cta__actions">
+                        <Link to="/property" className="btn btn-primary btn-lg">
+                            Post Property
+                        </Link>
+                        <Link to="/auctions" className="btn btn-outline-primary btn-lg">
+                            Browse Auctions
+                        </Link>
                     </div>
                 </div>
+                <img src={ctaImg} alt="A farmer ploughing red soil with a tractor" loading="lazy" className="landing-cta__photo" />
             </section>
         </div>
     );

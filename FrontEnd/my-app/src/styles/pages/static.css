@@ -161,3 +161,11 @@
 .page-status .st-status__title { font-size: var(--fs-2xl); margin: var(--sp-3) 0 var(--sp-2); }
 .page-status .st-status__text { color: var(--ga-text-2); margin-bottom: var(--sp-6); }
 .page-status .st-status__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+
+/* ---------- Photo credits ---------- */
+.page-about .st-credits { font-size: var(--fs-sm); color: var(--ga-text-2); }
+.page-about .st-credits .st-h2 { font-size: var(--fs-lg); }
+.page-about .st-credits p { margin-bottom: var(--sp-2); }
+.page-about .st-credits ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: var(--sp-8); }
+.page-about .st-credits li { break-inside: avoid; padding: 2px 0; }
+@media (max-width: 767.98px) { .page-about .st-credits ul { columns: 1; } }

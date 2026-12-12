@@ -30,8 +30,9 @@ fs.rmSync(SHOTS, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const MAIL = path.join(OUT, 'ui-mails.jsonl'); fs.writeFileSync(MAIL, '');
 const CTRL = path.join(OUT, 'ui-stripe.txt'); fs.writeFileSync(CTRL, 'paid');
-// A real photo from the app, so cards look like production
-const IMG = path.resolve(HERE, '../FrontEnd/my-app/src/bgImgs/circleLand.jpeg');
+// Real photos from the app, so cards look like production
+const photo = (name) => path.resolve(HERE, '../FrontEnd/my-app/src/bgImgs', name);
+const FIELD = photo('paddy-banana.jpg');
 
 const mongo = await MongoMemoryServer.create();
 const uri = mongo.getUri('greenacre-ui');
@@ -72,32 +73,43 @@ let tokens = { admin: await tokenOf('admin') };
 await api('PUT', `/api/user/role/${people.moderator.id}`, { token: tokens.admin, json: { role: 'moderator' } });
 tokens = { ...tokens, moderator: await tokenOf('moderator'), user: await tokenOf('user'), buyer: await tokenOf('buyer') };
 
-const withImage = (fields) => {
+const withImage = (fields, img = FIELD) => {
   const f = new FormData();
   Object.entries(fields).forEach(([k, v]) => f.append(k, v));
-  f.append('file', new Blob([fs.readFileSync(IMG)], { type: 'image/jpeg' }), 'photo.jpg');
+  f.append('file', new Blob([fs.readFileSync(img)], { type: 'image/jpeg' }), 'photo.jpg');
   return f;
 };
 const props = [];
-for (const [i, [state, city, type]] of [['Telangana', 'Medak', 'Farm Land'], ['Karnataka', 'Mysuru', 'Dairy Farm'], ['Kerala', 'Thrissur', 'Poultry Farm'], ['Maharashtra', 'Pune', 'Farm Land']].entries()) {
+for (const [i, [state, city, type, purpose, img]] of [
+  ['Telangana', 'Medak', 'Farm Land', 'sale', 'paddy-banana.jpg'],
+  ['Karnataka', 'Mysuru', 'Dairy Farm', 'lease', 'dairy-cows.jpg'],
+  ['Kerala', 'Thrissur', 'Poultry Farm', 'rent', 'poultry farm.jpeg'],
+  ['Punjab', 'Ludhiana', 'Farm Land', 'sale', 'Cheap Land.jpeg'],
+  ['Tamil Nadu', 'Coimbatore', 'Agri Industrial', 'sale', 'Adv Agri.jpeg'],
+  ['Maharashtra', 'Pune', 'Farm Land', 'sale', 'rebg.jpeg'],
+].entries()) {
   props.push(await api('POST', '/api/property/post-property', { token: tokens.user, form: withImage({
-    type: 'sale', propertyType: type, mapLocation: '17.38,78.48', description: `Well kept ${type.toLowerCase()} with water source and road access, plot ${i + 1}`,
-    state, city, pincode: '500001', address: `Survey ${10 + i}, ${city} village road`, area: String(5 + i), unitMeasurement: 'acres', ownerShip: 'owned', price: String(1500000 + i * 250000),
-  }) }));
+    type: purpose, propertyType: type, mapLocation: '17.38,78.48', description: `Well kept ${type.toLowerCase()} with water source and road access, plot ${i + 1}`,
+    state, city, pincode: '500001', address: `Survey ${10 + i}, ${city} village road`, area: String(5 + i), unitMeasurement: 'acres', ownerShip: 'owned', price: String(1500000 + i * 2350000),
+  }, photo(img)) }));
 }
-for (const p of props.slice(0, 3)) await api('PUT', `/api/property/approve/${p._id}`, { token: tokens.admin });
+for (const p of props.slice(0, 5)) await api('PUT', `/api/property/approve/${p._id}`, { token: tokens.admin });
 
 const day = 86400e3; const now = Date.now();
 const live = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Mango orchard 10 acres', description: 'Alphonso orchard with drip irrigation and borewell', category: 'realEstate', startDate: new Date(now - day).toISOString(), endDate: new Date(now + 3 * day).toISOString(), startBid: '100000' }) });
-const ended = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Tractor 45 HP', description: 'Well maintained tractor, 1200 hours', category: 'farmMachinery', startDate: new Date(now - 5 * day).toISOString(), endDate: new Date(now + day).toISOString(), startBid: '300000' }) });
-const pending = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Dairy cattle lot', description: '12 HF cows, vaccinated', category: 'livestock', startDate: new Date(now).toISOString(), endDate: new Date(now + 7 * day).toISOString(), startBid: '50000' }) });
-for (const a of [live, ended]) await api('PUT', `/api/auction/approve/${a._id}`, { token: tokens.admin });
+const ended = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Tractor 45 HP', description: 'Well maintained tractor, 1200 hours', category: 'farmMachinery', startDate: new Date(now - 5 * day).toISOString(), endDate: new Date(now + day).toISOString(), startBid: '300000' }, photo('LoginBg.jpg')) });
+const pending = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Dairy cattle lot', description: '12 HF cows, vaccinated', category: 'livestock', startDate: new Date(now).toISOString(), endDate: new Date(now + 7 * day).toISOString(), startBid: '50000' }, photo('dairy-cows.jpg')) });
+const upcoming = await api('POST', '/api/auction/create', { token: tokens.user, form: withImage({ title: 'Paddy land, 4 acres near canal', description: 'Two-crop wetland with canal water and tar road frontage', category: 'realEstate', startDate: new Date(now + 2 * day).toISOString(), endDate: new Date(now + 9 * day).toISOString(), startBid: '2400000' }, photo('rebg.jpeg')) });
+for (const a of [live, ended, upcoming]) await api('PUT', `/api/auction/approve/${a._id}`, { token: tokens.admin });
 await db.collection('payments').insertOne({ user: new mongoose.Types.ObjectId(people.buyer.id), amount: 299, paymentType: 'card', paymentStatus: 'success', transactionId: 'cs_seed', createdAt: new Date() });
 await api('POST', '/api/bidder/create', { token: tokens.buyer, json: { auction: live._id, bid: 120000 } });
 await api('POST', '/api/bidder/create', { token: tokens.buyer, json: { auction: ended._id, bid: 320000 } });
 await db.collection('auctions').updateOne({ _id: new mongoose.Types.ObjectId(ended._id) }, { $set: { endDate: new Date(now - 60000) } });
 await api('PUT', `/api/auction/final-bid/${ended._id}`, { token: tokens.admin });
-const art = await api('POST', '/api/article/create', { token: tokens.admin, form: withImage({ title: 'Drip irrigation basics', body: 'Drip irrigation delivers water directly to the roots, saving up to 60% water compared with flood irrigation. '.repeat(4), category: 'blog' }) });
+const art = await api('POST', '/api/article/create', { token: tokens.admin, form: withImage({ title: 'Drip irrigation basics', body: 'Drip irrigation delivers water directly to the roots, saving up to 60% water compared with flood irrigation. '.repeat(4), category: 'blog' }, photo('tractor-red-soil.jpg')) });
+for (const [title, category, img] of [['What to check before buying farm land', 'news', 'Cheap Land.jpeg'], ['Choosing a site for a dairy unit', 'research', 'dairy-cows.jpg']]) {
+  await api('POST', '/api/article/create', { token: tokens.admin, form: withImage({ title, category, body: 'Check the title deed, the survey number and the water source before you pay an advance. '.repeat(5) }, photo(img)) });
+}
 
 // ---------------------------------------------------------------- pages per role
 const publicPages = ['/', '/home', '/auctions', '/articles', `/article/${art._id}`, '/area-converter', '/rent-receipt', '/about', '/faq', '/terms', '/login', '/register', '/forgot-password', '/forbidden'];
@@ -111,9 +123,10 @@ const plan = [
 ];
 const viewports = {
   wide: { width: 1440, height: 900 },
-  desktop: { width: 1280, height: 800 },
-  tablet: { width: 834, height: 1112, isMobile: true, hasTouch: true },
+  desktop: { width: 1366, height: 768 },
+  tablet: { width: 768, height: 1024, isMobile: true, hasTouch: true },
   mobile: { width: 390, height: 844, isMobile: true, hasTouch: true },
+  compact: { width: 360, height: 780, isMobile: true, hasTouch: true },
   small: { width: 320, height: 640, isMobile: true, hasTouch: true },
 };
 const only = process.env.UI_VIEWPORTS ? process.env.UI_VIEWPORTS.split(',') : null;
@@ -191,6 +204,8 @@ for (const [vpName, vp] of Object.entries(viewports)) {
     for (const p of pages) {
       pageErrors = [];
       await page.goto(WEB + p, { waitUntil: 'networkidle' }).catch(e => pageErrors.push('navigation: ' + e.message.slice(0, 80)));
+      // Scroll through once so lazy images load before the checks and the screenshot
+      await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); }).catch(() => {});
       await page.waitForTimeout(700);
       // Close the subscription modal if it covers the page, so the page itself is audited
       const problems = [...await page.evaluate(inspect), ...pageErrors];
